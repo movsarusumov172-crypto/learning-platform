@@ -30,6 +30,7 @@ import {
   type LearningDraft,
 } from "@/lib/onboarding";
 import { useDirections } from "@/lib/use-directions";
+import { setMentorTopic } from "@/lib/mentor-context";
 
 const steps = ["Интерес", "Тема", "Уровень", "Цель"];
 const subscribeToHydration = () => () => {};
@@ -94,6 +95,10 @@ function OnboardingForm({
 
   const directions = catalog.kind === "ready" ? catalog.directions : [];
   const selectedDirection = directions.find(({ id }) => id === draft.category);
+  useEffect(() => {
+    setMentorTopic(draft.topic.trim() || selectedDirection?.title || "");
+    return () => setMentorTopic(null);
+  }, [draft.topic, selectedDirection?.title]);
   const topicOptions =
     selectedDirection &&
     (selectedDirection.specializations.length

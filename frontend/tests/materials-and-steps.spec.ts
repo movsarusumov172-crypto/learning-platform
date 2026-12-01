@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 test("текстовый конспект открывается и редактируется локально", async ({ page }) => {
   await page.goto("/materials");
-  await page.locator('input[type="file"]').setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Мой конспект") });
+  await page.getByRole("button", { name: "Открыть файл" }).setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Мой конспект") });
   await expect(page.getByLabel("Текст материала")).toHaveValue("Мой конспект");
   await expect(page.getByText("Открыт файл:")).toContainText("notes.txt");
   await page.getByLabel("Текст материала").fill("Дополненная заметка");
@@ -22,4 +22,29 @@ test("задания можно проходить по одному без по
   await expect(page.getByRole("button", { name: "Проверить ответы" })).toBeEnabled();
   await page.getByRole("navigation", { name: "Навигация по заданиям" }).getByRole("button", { name: "Назад" }).click();
   await expect(page.getByLabel("Первый ответ")).toHaveValue("Первый");
+});
+
+test("свой материал прикрепляется явно и не отправляется без контракта", async ({ page }) => {
+  let requests = 0;
+  await page.route("**/api/v1/mentor/messages", (route) => { requests++; return route.abort(); });
+  await page.goto("/materials");
+  await page.getByRole("button", { name: "Спросить наставника по тексту" }).click();
+  await expect(page.getByText("Сначала вставь текст или открой конспект.")).toBeVisible();
+  await page.getByLabel("Текст материала").fill("Моя заметка о циклах");
+  await page.getByRole("button", { name: "Спросить наставника по тексту" }).click();
+  await expect(page.getByText("Материал: Текст из заметки")).toBeVisible();
+  await page.getByLabel("Сообщение помощнику").fill("Объясни это");
+  await expect(page.getByRole("button", { name: "Отправить сообщение" })).toBeDisabled();
+  expect(requests).toBe(0);
+  await page.getByRole("button", { name: "Убрать материал" }).click();
+  await expect(page.getByRole("button", { name: "Отправить сообщение" })).toBeEnabled();
+});
+
+test("фото сжимается локально и ограничено 15 МБ", async ({ page }) => {
+  await page.goto("/materials");
+  const file = page.getByLabel("Выбрать фото материала");
+  await file.setInputFiles("public/study-poster.jpg");
+  await expect(page.getByAltText("Предпросмотр сжатого фото")).toBeVisible();
+  await file.setInputFiles({ name: "large.jpg", mimeType: "image/jpeg", buffer: Buffer.alloc(15 * 1024 * 1024 + 1) });
+  await expect(page.getByRole("region", { name: "Фото материала" }).getByRole("alert")).toContainText("15 МБ");
 });
