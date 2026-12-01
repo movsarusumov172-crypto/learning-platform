@@ -15,7 +15,7 @@ final class FeedbackView: UIStackView {
     }
 
     @available(*, unavailable)
-    required init?(coder: NSCoder) {
+    required init(coder: NSCoder) {
         fatalError("Экран создаётся только в коде")
     }
 
