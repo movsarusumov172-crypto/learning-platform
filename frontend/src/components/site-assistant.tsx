@@ -153,7 +153,7 @@ export function SiteAssistant() {
         <div ref={chat} className="assistant-chat" role="log" aria-label="Сообщения">
           <div className="assistant-chat-bubble">Привет! Я помогу тебе разобраться с платформой и учебной темой.</div>
           {messages.map((item, index) => <div key={index} className={`assistant-chat-bubble ${item.role === "user" ? "assistant-chat-user" : "assistant-chat-reply"}`}>{item.text}</div>)}
-          {pending && <p className="assistant-chat-status" role="status">Наставник думает…</p>}
+          {pending && <div className="assistant-thinking" role="status" aria-label="Ответ загружается"><span className="assistant-thinking-face" aria-hidden="true"><i /><i /><b /></span><span className="assistant-thinking-dots" aria-hidden="true"><i /><i /><i /></span></div>}
           {error && <p className="assistant-chat-error" role="alert">{error}</p>}
         </div>
         {material && <div className="assistant-material" role="status"><div><strong>Материал: {material.name}</strong><span>Текст будет передан наставнику вместе с вопросом, когда подключат обработку. Пока он остаётся в этой вкладке.</span></div><button type="button" onClick={() => setMaterial(null)} aria-label="Убрать материал"><X size={16} /></button></div>}

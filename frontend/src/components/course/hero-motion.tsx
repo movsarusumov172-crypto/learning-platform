@@ -24,9 +24,10 @@ export function HeroMotion() {
         loop
         playsInline
         preload="metadata"
-        poster="/study-poster.jpg"
+        poster="/learning-hero-poster.jpg"
       >
-        <source src="/study-video.mp4" type="video/mp4" />
+        {/* Footage: Pavel Danilyuk / Pexels, video 7189804. */}
+        <source src="/learning-hero.mp4" type="video/mp4" />
       </video>
     </div>
   );
