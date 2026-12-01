@@ -44,7 +44,7 @@ targets:
         # Разрешает http только для локальной сети и localhost: Backend в разработке без TLS.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
-        NSLocalNetworkUsageDescription: "Приложение подключается к серверу платформы в локальной сети."
+        NSLocalNetworkUsageDescription: "Приложение подключается к серверу платформы."
 
   LearningPlatformTests:
     type: bundle.unit-test

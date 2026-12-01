@@ -18,7 +18,14 @@ permissions:
 
 jobs:
   build-and-test:
-    runs-on: macos-15
+    # macos-15 несёт Xcode 16 (Swift 6.1): там проверяется запасной вариант без Liquid Glass.
+    # macos-26 несёт Xcode 26 (Swift 6.2): там компилируется код iOS 26 и Liquid Glass.
+    name: build-and-test (${{ matrix.runner }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26]
     timeout-minutes: 30
     defaults:
       run:
@@ -75,7 +82,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: xcodebuild-logs
+          name: xcodebuild-logs-${{ matrix.runner }}
           path: |
             ios/build.log
             ios/test.log

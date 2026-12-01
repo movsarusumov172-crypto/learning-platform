@@ -80,7 +80,8 @@ actor DemoLearningRepository: LearningRepository {
 
         let results = try evaluate(answers: answers, lesson: lesson, catalog: catalog)
         let correctCount = results.filter(\.isCorrect).count
-        let isCompleted = correctCount == results.count && !results.isEmpty
+        let isEveryBlockAnswered = results.count == lesson.answerableBlocks.count
+        let isCompleted = isEveryBlockAnswered && correctCount == results.count
 
         if isCompleted {
             completeLesson(id: lessonID)

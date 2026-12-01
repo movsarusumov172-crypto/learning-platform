@@ -150,7 +150,8 @@ final class LessonViewController: UIViewController {
 
     private func handleSubmission(_ result: SubmissionResult) {
         loadingOverlay.setLoading(false)
-        results = Dictionary(uniqueKeysWithValues: result.results.map { ($0.blockId, $0) })
+        // Данные с сервера: при повторе block_id берём первый результат, а не падаем.
+        results = Dictionary(result.results.map { ($0.blockId, $0) }) { first, _ in first }
         isCompleted = result.isLessonCompleted
 
         Motion.crossDissolve(tableView) { self.tableView.reloadData() }

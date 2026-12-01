@@ -80,6 +80,24 @@ final class LessonDecodingTests: XCTestCase {
         XCTAssertEqual((answers?[1]["value"] as? [String: String])?["text"], "hello")
     }
 
+    func testCreatePathRequestWritesUnusedSourceAsNull() throws {
+        let direction = Direction(id: "d1", title: "Programming", specializations: [])
+        let request = try CreatePathRequest.make(
+            source: .direction(direction),
+            specialization: nil,
+            customTopic: "",
+            level: .beginner,
+            goal: "Goal"
+        )
+
+        let data = try JSONCoding.makeEncoder().encode(request)
+        let object = try JSONSerialization.jsonObject(with: data) as? [String: Any]
+
+        XCTAssertEqual(object?["direction_id"] as? String, "d1")
+        XCTAssertTrue(object?["custom_topic"] is NSNull)
+        XCTAssertTrue(object?["specialization_id"] is NSNull)
+    }
+
     func testCreatePathRequestRequiresGoalAndTopic() {
         XCTAssertThrowsError(
             try CreatePathRequest.make(
