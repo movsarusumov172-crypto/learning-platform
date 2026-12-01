@@ -92,13 +92,15 @@ final class LessonResultViewController: UIViewController {
         iconView.isAccessibilityElement = false
 
         let titleLabel = UILabel.make(.title2, weight: .bold)
-        titleLabel.text = result.isLessonCompleted ? "Урок пройден" : "Есть над чем поработать"
+        titleLabel.text = result.isLessonCompleted
+            ? L("Урок пройден")
+            : L("Есть над чем поработать")
         titleLabel.textAlignment = .center
 
         let scoreLabel = UILabel.make(.headline, color: .secondaryLabel)
         let earned = result.score.value.formatted()
         let maximum = result.score.maximum.formatted()
-        scoreLabel.text = "Результат: \(earned) из \(maximum)"
+        scoreLabel.text = L("Результат: %@ из %@", earned, maximum)
         scoreLabel.textAlignment = .center
 
         let stack = UIStackView(arrangedSubviews: [iconView, titleLabel, scoreLabel])
@@ -116,7 +118,11 @@ final class LessonResultViewController: UIViewController {
         }
 
         let label = UILabel.make(.footnote, color: .secondaryLabel)
-        label.text = "Пройдено уроков: \(progress.completedLessons) из \(progress.totalLessons)"
+        label.text = L(
+            "Пройдено уроков: %ld из %ld",
+            progress.completedLessons,
+            progress.totalLessons
+        )
         label.textAlignment = .center
 
         let stack = UIStackView(arrangedSubviews: [progressView, label])
@@ -127,7 +133,7 @@ final class LessonResultViewController: UIViewController {
 
     private func makeHintsBlock() -> UIView {
         let titleLabel = UILabel.make(.headline)
-        titleLabel.text = "Подсказки"
+        titleLabel.text = L("Подсказки")
 
         let stack = UIStackView(arrangedSubviews: [titleLabel] + hints.map(makeHintRow))
         stack.axis = .vertical
@@ -152,7 +158,7 @@ final class LessonResultViewController: UIViewController {
     }
 
     private func makePrimaryButton() -> UIButton {
-        let title = result.isLessonCompleted ? "К карте пути" : "Исправить ответы"
+        let title = result.isLessonCompleted ? L("К карте пути") : L("Исправить ответы")
         let button = UIButton(type: .system)
         button.configuration = GlassStyle.prominentButton(title: title)
         button.addAction(

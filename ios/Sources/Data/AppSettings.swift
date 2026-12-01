@@ -30,6 +30,8 @@ extension Notification.Name {
     static let learningStateDidChange = Notification.Name("learningStateDidChange")
     /// Сменилось имя в профиле: приветствие на главной нужно обновить.
     static let profileDidChange = Notification.Name("profileDidChange")
+    /// Сменился язык интерфейса: экраны нужно пересобрать.
+    static let languageDidChange = Notification.Name("languageDidChange")
 }
 
 /// Пользовательские настройки в `UserDefaults`. Секретов здесь нет.
@@ -40,6 +42,7 @@ final class AppSettings {
         static let isHapticsEnabled = "settings.isHapticsEnabled"
         static let profileName = "settings.profileName"
         static let appearance = "settings.appearance"
+        static let language = "settings.language"
         static let isReminderEnabled = "settings.isReminderEnabled"
         static let reminderHour = "settings.reminderHour"
         static let reminderMinute = "settings.reminderMinute"
@@ -61,6 +64,7 @@ final class AppSettings {
             Key.serverURL: Self.defaultServerURL,
             Key.isHapticsEnabled: true,
             Key.appearance: AppearanceMode.system.rawValue,
+            Key.language: AppLanguage.systemDefault.rawValue,
             Key.isReminderEnabled: false,
             Key.reminderHour: Self.defaultReminderHour,
             Key.reminderMinute: 0
@@ -101,6 +105,11 @@ final class AppSettings {
     var appearance: AppearanceMode {
         get { AppearanceMode(rawValue: defaults.string(forKey: Key.appearance) ?? "") ?? .system }
         set { defaults.set(newValue.rawValue, forKey: Key.appearance) }
+    }
+
+    var language: AppLanguage {
+        get { AppLanguage(rawValue: defaults.string(forKey: Key.language) ?? "") ?? .russian }
+        set { defaults.set(newValue.rawValue, forKey: Key.language) }
     }
 
     var isReminderEnabled: Bool {

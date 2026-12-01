@@ -57,14 +57,14 @@ actor DemoLearningRepository: LearningRepository {
         guard let summary = path.lesson(withID: lessonID),
               let lesson = catalog.lessons.first(where: { $0.id == lessonID })
         else {
-            throw Self.notFoundError("Урок \(lessonID) не найден в демо-пути.")
+            throw Self.notFoundError(L("Урок %@ не найден в демо-пути.", lessonID))
         }
         guard summary.status != .locked else {
             throw AppError.server(
                 request: "start",
                 status: 409,
                 code: "lesson_locked",
-                message: "Этот урок откроется после предыдущего."
+                message: L("Этот урок откроется после предыдущего.")
             )
         }
 
@@ -80,7 +80,7 @@ actor DemoLearningRepository: LearningRepository {
         try await simulateLatency()
         let catalog = try loadCatalog()
         guard let lesson = catalog.lessons.first(where: { $0.id == lessonID }) else {
-            throw Self.notFoundError("Урок \(lessonID) не найден в демо-пути.")
+            throw Self.notFoundError(L("Урок %@ не найден в демо-пути.", lessonID))
         }
 
         let results = try evaluate(answers: answers, lesson: lesson, catalog: catalog)
@@ -111,12 +111,12 @@ actor DemoLearningRepository: LearningRepository {
         )
         let submittedIDs = answers.map(\.blockId)
         guard Set(submittedIDs).count == submittedIDs.count else {
-            throw AppError.validation("В ответе один и тот же блок указан дважды.")
+            throw AppError.validation(L("В ответе один и тот же блок указан дважды."))
         }
 
         return try answers.map { answer in
             guard let block = answerableBlocks[answer.blockId] else {
-                throw AppError.validation("Блок \(answer.blockId) не принимает ответ.")
+                throw AppError.validation(L("Блок %@ не принимает ответ.", answer.blockId))
             }
             return try evaluate(answer: answer, block: block, catalog: catalog)
         }
@@ -133,19 +133,19 @@ actor DemoLearningRepository: LearningRepository {
             return BlockResult(
                 blockId: block.id,
                 isCorrect: isCorrect,
-                feedback: isCorrect ? "Верно." : "Пока не то.",
-                hint: isCorrect ? nil : "Вернитесь к теории и примеру кода выше."
+                feedback: isCorrect ? L("Верно.") : L("Пока не то."),
+                hint: isCorrect ? nil : L("Вернитесь к теории и примеру кода выше.")
             )
         case (.textInput, .text(let text)), (.practice, .text(let text)):
             let isFilled = AnswerValue.text(text).isFilled
             return BlockResult(
                 blockId: block.id,
                 isCorrect: isFilled,
-                feedback: "Демо-режим: свободный ответ принят без оценки ИИ.",
+                feedback: L("Демо-режим: свободный ответ принят без оценки ИИ."),
                 hint: nil
             )
         default:
-            throw AppError.validation("Форма ответа для блока \(block.id) не подходит.")
+            throw AppError.validation(L("Форма ответа для блока %@ не подходит.", block.id))
         }
     }
 
@@ -161,8 +161,12 @@ actor DemoLearningRepository: LearningRepository {
             status: isCompleted ? .completed : .submitted,
             score: Score(value: Double(correctCount), maximum: Double(results.count)),
             feedback: isCompleted
-                ? "Все ответы верны. Следующий урок открыт."
-                : "Верно \(correctCount) из \(results.count). Исправьте ответы и проверьте снова.",
+                ? L("Все ответы верны. Следующий урок открыт.")
+                : L(
+                    "Верно %ld из %ld. Исправьте ответы и проверьте снова.",
+                    correctCount,
+                    results.count
+                ),
             results: results,
             progress: LessonProgress(
                 completedLessons: path?.completedLessonCount ?? 0,
@@ -218,7 +222,7 @@ actor DemoLearningRepository: LearningRepository {
         as type: Value.Type
     ) throws -> Value {
         guard let url = bundle.url(forResource: name, withExtension: "json") else {
-            throw AppError.demoData("в приложении нет файла \(name).json")
+            throw AppError.demoData(L("в приложении нет файла %@.json", name))
         }
         do {
             let data = try Data(contentsOf: url)
@@ -232,7 +236,7 @@ actor DemoLearningRepository: LearningRepository {
 
     private func requirePath(id: String) throws -> LearningPath {
         guard let path = currentPath, path.id == id else {
-            throw Self.notFoundError("Демо-путь не найден. Создайте его заново.")
+            throw Self.notFoundError(L("Демо-путь не найден. Создайте его заново."))
         }
         return path
     }

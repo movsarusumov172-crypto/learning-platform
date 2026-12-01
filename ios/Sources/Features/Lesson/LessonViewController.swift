@@ -65,7 +65,7 @@ final class LessonViewController: UIViewController {
         task?.cancel()
         emptyState.isHidden = true
         actionBar.isHidden = true
-        loadingOverlay.setLoading(true, message: "Открываем урок…")
+        loadingOverlay.setLoading(true, message: L("Открываем урок…"))
 
         task = Task { [weak self] in
             guard let self else { return }
@@ -99,9 +99,9 @@ final class LessonViewController: UIViewController {
         loadingOverlay.setLoading(false)
         emptyState.show(
             symbolName: SymbolName.warning,
-            title: "Урок не открылся",
+            title: L("Урок не открылся"),
             message: error.localizedDescription,
-            actionTitle: "Повторить",
+            actionTitle: L("Повторить"),
             action: { [weak self] in self?.startLesson() }
         )
         emptyState.isHidden = false
@@ -185,11 +185,11 @@ final class LessonViewController: UIViewController {
     /// Заголовок, полоса прогресса, кнопка «назад» и подпись главной кнопки.
     private func refreshStepChrome() {
         let total = steps.count
-        let prefix = isFixingMistakes ? "Исправляем" : "Шаг"
         if total == 0 {
             navigationItem.title = lessonSummary.title
         } else {
-            navigationItem.title = "\(prefix) \(stepPosition + 1) из \(total)"
+            let format = isFixingMistakes ? L("Исправляем %ld из %ld") : L("Шаг %ld из %ld")
+            navigationItem.title = String(format: format, stepPosition + 1, total)
         }
         progressView.setProgress(
             total == 0 ? 0 : Float(stepPosition + 1) / Float(total),
@@ -198,14 +198,14 @@ final class LessonViewController: UIViewController {
         navigationItem.rightBarButtonItem?.isEnabled = stepPosition > 0 && !isCompleted
 
         if isCompleted {
-            actionBar.setTitle("К карте пути", symbolName: "map")
+            actionBar.setTitle(L("К карте пути"), symbolName: "map")
         } else if isLastStep && lesson?.answerableBlocks.isEmpty == true {
-            actionBar.setTitle("Завершить урок", symbolName: "checkmark")
+            actionBar.setTitle(L("Завершить урок"), symbolName: "checkmark")
         } else if isLastStep {
-            let title = isFixingMistakes ? "Проверить снова" : "Проверить"
+            let title = isFixingMistakes ? L("Проверить снова") : L("Проверить")
             actionBar.setTitle(title, symbolName: "paperplane.fill")
         } else {
-            actionBar.setTitle("Дальше", symbolName: "arrow.right")
+            actionBar.setTitle(L("Дальше"), symbolName: "arrow.right")
         }
     }
 
@@ -216,7 +216,7 @@ final class LessonViewController: UIViewController {
             image: .symbol("xmark"),
             primaryAction: UIAction { [weak self] _ in self?.requestClose() }
         )
-        closeButton.accessibilityLabel = "Закрыть урок"
+        closeButton.accessibilityLabel = L("Закрыть урок")
         navigationItem.leftBarButtonItem = closeButton
 
         let previousButton = UIBarButtonItem(
@@ -226,7 +226,7 @@ final class LessonViewController: UIViewController {
                 self.goToStep(self.stepPosition - 1)
             }
         )
-        previousButton.accessibilityLabel = "Предыдущий шаг"
+        previousButton.accessibilityLabel = L("Предыдущий шаг")
         previousButton.isEnabled = false
         navigationItem.rightBarButtonItem = previousButton
     }
@@ -243,13 +243,13 @@ final class LessonViewController: UIViewController {
             return
         }
         let alert = UIAlertController(
-            title: "Выйти из урока?",
-            message: "Введённые ответы не сохранятся. Урок можно открыть снова.",
+            title: L("Выйти из урока?"),
+            message: L("Введённые ответы не сохранятся. Урок можно открыть снова."),
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Остаться", style: .cancel))
+        alert.addAction(UIAlertAction(title: L("Остаться"), style: .cancel))
         alert.addAction(
-            UIAlertAction(title: "Выйти", style: .destructive) { [weak self] _ in
+            UIAlertAction(title: L("Выйти"), style: .destructive) { [weak self] _ in
                 self?.navigationController?.popViewController(animated: true)
             }
         )
@@ -265,7 +265,7 @@ final class LessonViewController: UIViewController {
         }
         actionBar.button.isEnabled = false
         setNavigationButtonsEnabled(false)
-        loadingOverlay.setLoading(true, message: "Проверяем ответы…")
+        loadingOverlay.setLoading(true, message: L("Проверяем ответы…"))
 
         task = Task { [weak self] in
             guard let self else { return }
@@ -485,7 +485,7 @@ extension LessonViewController: UITableViewDataSource, UITableViewDelegate {
                 prompt: content.prompt,
                 instructions: content.instructions,
                 languageName: content.language,
-                placeholder: "Напишите решение",
+                placeholder: L("Напишите решение"),
                 style: .code
             )
             return textAnswerCell(for: block, configuration: configuration, at: indexPath)

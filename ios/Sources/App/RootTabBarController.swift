@@ -4,6 +4,7 @@ import UIKit
 final class RootTabBarController: UITabBarController {
     static let directionsTabIndex = 0
     static let pathTabIndex = 1
+    static let settingsTabIndex = 2
 
     init(environment: AppEnvironment) {
         super.init(nibName: nil, bundle: nil)
@@ -11,17 +12,17 @@ final class RootTabBarController: UITabBarController {
         viewControllers = [
             makeTab(
                 DirectionsViewController(environment: environment),
-                title: "Главная",
+                title: L("Главная"),
                 symbolName: SymbolName.directionsTab
             ),
             makeTab(
                 PathViewController(environment: environment),
-                title: "Мой маршрут",
+                title: L("Мой маршрут"),
                 symbolName: SymbolName.pathTab
             ),
             makeTab(
                 SettingsViewController(environment: environment),
-                title: "Настройки",
+                title: L("Настройки"),
                 symbolName: SymbolName.settingsTab
             )
         ]

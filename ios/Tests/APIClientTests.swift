@@ -42,6 +42,12 @@ final class APIClientTests: XCTestCase {
     private let serverURL = URL(string: "http://127.0.0.1:8000")!
     private let token = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQ"
 
+    override func setUp() {
+        super.setUp()
+        // Тексты ошибок сверяются по-русски, а язык приложения на симуляторе может быть другим.
+        Localization.language = .russian
+    }
+
     override func tearDown() {
         StubURLProtocol.handler = nil
         super.tearDown()

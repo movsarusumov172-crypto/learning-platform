@@ -28,18 +28,18 @@ final class NextLessonCell: UITableViewCell {
     func configure(lesson: LessonSummary?, onAction: @escaping () -> Void) {
         self.onAction = onAction
         guard let lesson else {
-            captionLabel.text = "МАРШРУТ ПРОЙДЕН"
-            titleLabel.text = "Все уроки пройдены"
+            captionLabel.text = L("МАРШРУТ ПРОЙДЕН")
+            titleLabel.text = L("Все уроки пройдены")
             actionButton.configuration = GlassStyle.prominentButton(
-                title: "Новый маршрут",
+                title: L("Новый маршрут"),
                 symbolName: SymbolName.add
             )
             return
         }
 
-        captionLabel.text = "СЛЕДУЮЩИЙ УРОК"
+        captionLabel.text = L("СЛЕДУЮЩИЙ УРОК")
         titleLabel.text = lesson.title
-        let title = lesson.status == .inProgress ? "Продолжить урок" : "Начать урок"
+        let title = lesson.status == .inProgress ? L("Продолжить урок") : L("Начать урок")
         actionButton.configuration = GlassStyle.prominentButton(
             title: title,
             symbolName: SymbolName.nodeStart

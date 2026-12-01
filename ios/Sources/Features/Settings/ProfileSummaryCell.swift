@@ -79,9 +79,10 @@ final class ProfileSummaryCell: UITableViewCell {
 
     func configure(name: String) {
         avatarView.configure(name: name, fontSize: Self.initialsFontSize)
-        nameLabel.text = name.isEmpty ? "Гость" : name
-        detailLabel.text = "Профиль и статистика"
-        accessibilityLabel = "\(nameLabel.text ?? ""). Профиль и статистика"
+        nameLabel.text = name.isEmpty ? L("Гость") : name
+        detailLabel.text = L("Профиль и статистика")
+        accessibilityLabel = [nameLabel.text ?? "", L("Профиль и статистика")]
+            .joined(separator: ". ")
     }
 
     private func setUpLayout() {

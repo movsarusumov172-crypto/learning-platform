@@ -11,48 +11,72 @@ enum AppError: LocalizedError {
     case guestSessionNotSaved(request: String)
     case demoData(String)
 
-    /// Русские тексты для кодов Backend. Серверные сообщения английские, как и на сайте
+    /// Тексты для кодов Backend. Серверные сообщения английские, как и на сайте
     /// (`learning-api.ts`), поэтому пользователю показывается перевод по коду.
-    private static let messagesByServerCode = [
-        "generation_unavailable": "Этот курс пока недоступен. Выберите Python из каталога.",
-        "assessment_unavailable": "Проверка ответов временно недоступна. Ваши ответы сохранены.",
-        "guest_session_required": "Гостевая сессия закончилась. Создайте новый курс.",
-        "path_not_found": "Курс не найден в этой гостевой сессии.",
-        "lesson_not_found": "Урок не найден.",
-        "lesson_completed": "Этот урок уже пройден.",
-        "lesson_locked": "Сначала пройдите предыдущий урок.",
-        "lesson_not_started": "Сначала откройте урок.",
-        "invalid_answers": "Сервис не смог принять ответы. Проверьте их и попробуйте снова.",
-        "incomplete_submission": "Ответьте на все задания перед проверкой.",
-        "direction_not_found": "Направление больше недоступно. Выберите тему заново.",
-        "origin_not_allowed": "Сервер не разрешил запрос с этого устройства.",
-        "storage_unavailable": "Хранилище сервера временно недоступно. Повторите чуть позже.",
-        "invalid_request": "Сервер не принял запрос. Обновите приложение или повторите позже.",
-        "internal_error": "На сервере произошла ошибка. Повторите чуть позже.",
-        "http_error": "Сервер не смог выполнить запрос. Повторите чуть позже."
-    ]
+    private static func message(forServerCode code: String) -> String? {
+        switch code {
+        case "generation_unavailable":
+            return L("Этот курс пока недоступен. Выберите Python из каталога.")
+        case "assessment_unavailable":
+            return L("Проверка ответов временно недоступна. Ваши ответы сохранены.")
+        case "guest_session_required":
+            return L("Гостевая сессия закончилась. Создайте новый курс.")
+        case "path_not_found":
+            return L("Курс не найден в этой гостевой сессии.")
+        case "lesson_not_found":
+            return L("Урок не найден.")
+        case "lesson_completed":
+            return L("Этот урок уже пройден.")
+        case "lesson_locked":
+            return L("Сначала пройдите предыдущий урок.")
+        case "lesson_not_started":
+            return L("Сначала откройте урок.")
+        case "invalid_answers":
+            return L("Сервис не смог принять ответы. Проверьте их и попробуйте снова.")
+        case "incomplete_submission":
+            return L("Ответьте на все задания перед проверкой.")
+        case "direction_not_found":
+            return L("Направление больше недоступно. Выберите тему заново.")
+        case "origin_not_allowed":
+            return L("Сервер не разрешил запрос с этого устройства.")
+        case "storage_unavailable":
+            return L("Хранилище сервера временно недоступно. Повторите чуть позже.")
+        case "invalid_request":
+            return L("Сервер не принял запрос. Обновите приложение или повторите позже.")
+        case "internal_error":
+            return L("На сервере произошла ошибка. Повторите чуть позже.")
+        case "http_error":
+            return L("Сервер не смог выполнить запрос. Повторите чуть позже.")
+        default:
+            return nil
+        }
+    }
 
     var errorDescription: String? {
         switch self {
         case .invalidServerURL(let text):
-            return "Адрес сервера «\(text)» не подходит. "
-                + "Нужен адрес вида http://192.168.0.10:8000."
+            return L(
+                "Адрес сервера «%@» не подходит. Нужен адрес вида http://192.168.0.10:8000.",
+                text
+            )
         case .validation(let message):
             return message
         case .network(let request, let reason):
-            return "Не удалось связаться с сервером (\(request)): \(reason)"
+            return L("Не удалось связаться с сервером (%@): %@", request, reason)
         case .server(let request, let status, let code, let message):
-            if let code, let translated = Self.messagesByServerCode[code] {
+            if let code, let translated = Self.message(forServerCode: code) {
                 return translated
             }
-            return message ?? "Сервер ответил ошибкой \(status) на запрос \(request)."
+            return message ?? L("Сервер ответил ошибкой %ld на запрос %@.", status, request)
         case .decoding(let request, let reason):
-            return "Ответ сервера на запрос \(request) не соответствует контракту: \(reason)"
+            return L("Ответ сервера на запрос %@ не соответствует контракту: %@", request, reason)
         case .guestSessionNotSaved(let request):
-            return "Сервер выдал гостевую сессию, но сохранить её не удалось (\(request)). "
-                + "Курс не восстановится после перезапуска."
+            return L(
+                "Не удалось сохранить гостевую сессию (%@): курс пропадёт после перезапуска.",
+                request
+            )
         case .demoData(let reason):
-            return "Не удалось прочитать демо-данные: \(reason)"
+            return L("Не удалось прочитать демо-данные: %@", reason)
         }
     }
 
@@ -79,20 +103,20 @@ extension DecodingError {
     var readableDescription: String {
         switch self {
         case .keyNotFound(let key, let context):
-            return "нет поля «\(key.stringValue)» (\(context.codingPath.pathText))"
+            return L("нет поля «%@» (%@)", key.stringValue, context.codingPath.pathText)
         case .typeMismatch(_, let context), .valueNotFound(_, let context):
             let place = context.codingPath.pathText
-            return "неверный тип данных (\(place)): \(context.debugDescription)"
+            return L("неверный тип данных (%@): %@", place, context.debugDescription)
         case .dataCorrupted(let context):
             return "\(context.debugDescription) (\(context.codingPath.pathText))"
         @unknown default:
-            return "неизвестная ошибка разбора"
+            return L("неизвестная ошибка разбора")
         }
     }
 }
 
 private extension Array where Element == CodingKey {
     var pathText: String {
-        isEmpty ? "корень" : map(\.stringValue).joined(separator: " → ")
+        isEmpty ? L("корень") : map(\.stringValue).joined(separator: " → ")
     }
 }

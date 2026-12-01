@@ -43,7 +43,7 @@ final class PathSetupViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemGroupedBackground
         navigationItem.largeTitleDisplayMode = .never
-        title = "Новый маршрут"
+        title = L("Новый маршрут")
         setUpSubviews()
         updateCreateButton()
     }
@@ -66,7 +66,7 @@ final class PathSetupViewController: UIViewController {
         }
 
         view.endEditing(true)
-        loadingOverlay.setLoading(true, message: "Собираем маршрут…")
+        loadingOverlay.setLoading(true, message: L("Собираем маршрут…"))
 
         createTask = Task { [weak self] in
             guard let self else { return }
@@ -119,7 +119,7 @@ final class PathSetupViewController: UIViewController {
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
 
-        actionBar.setTitle("Создать маршрут", symbolName: "wand.and.stars")
+        actionBar.setTitle(L("Создать маршрут"), symbolName: "wand.and.stars")
         actionBar.button.addAction(
             UIAction { [weak self] _ in self?.createPath() },
             for: .primaryActionTriggered
@@ -143,7 +143,7 @@ final class PathSetupViewController: UIViewController {
 
     private func makeSpecializationMenu(for direction: Direction) -> UIMenu {
         let noneAction = UIAction(
-            title: "Любая",
+            title: L("Любая"),
             state: selectedSpecialization == nil ? .on : .off
         ) { [weak self] _ in
             self?.selectedSpecialization = nil
@@ -184,11 +184,11 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch Section(rawValue: section) {
         case .topic:
-            return "Тема"
+            return L("Тема")
         case .level:
-            return "Ваш уровень"
+            return L("Ваш уровень")
         case .goal:
-            return "Цель обучения"
+            return L("Цель обучения")
         case .none:
             return nil
         }
@@ -196,7 +196,7 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         guard case .goal = Section(rawValue: section) else { return nil }
-        return "Цель помогает подобрать уроки и их порядок."
+        return L("Цель помогает подобрать уроки и их порядок.")
     }
 
     func tableView(
@@ -223,7 +223,7 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
                 for: indexPath
             )
             (cell as? TextFieldCell)?.configure(
-                placeholder: "Например, основы шахмат",
+                placeholder: L("Например, основы шахмат"),
                 text: customTopic,
                 onTextChange: { [weak self] text in
                     self?.customTopic = text
@@ -243,9 +243,9 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
         var content = cell.defaultContentConfiguration()
         if indexPath.row == 0 {
             content.text = direction.title
-            content.secondaryText = "Направление"
+            content.secondaryText = L("Направление")
         } else {
-            content.text = "Специализация"
+            content.text = L("Специализация")
             cell.accessoryView = makeSpecializationButton(for: direction)
         }
         cell.contentConfiguration = content
@@ -254,13 +254,13 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
 
     private func makeSpecializationButton(for direction: Direction) -> UIButton {
         var configuration = UIButton.Configuration.plain()
-        configuration.title = selectedSpecialization?.title ?? "Любая"
+        configuration.title = selectedSpecialization?.title ?? L("Любая")
 
         let button = UIButton(configuration: configuration)
         button.menu = makeSpecializationMenu(for: direction)
         button.showsMenuAsPrimaryAction = true
         button.changesSelectionAsPrimaryAction = true
-        button.accessibilityLabel = "Специализация"
+        button.accessibilityLabel = L("Специализация")
         button.sizeToFit()
         return button
     }
@@ -305,7 +305,7 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
             for: indexPath
         )
         (cell as? TextFieldCell)?.configure(
-            placeholder: "Например, написать небольшую программу",
+            placeholder: L("Например, написать небольшую программу"),
             text: goal,
             onTextChange: { [weak self] text in
                 self?.goal = text

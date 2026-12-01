@@ -42,7 +42,7 @@ struct CreatePathRequest: Encodable, Sendable {
     ) throws -> CreatePathRequest {
         let trimmedGoal = goal.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmedGoal.isEmpty else {
-            throw AppError.validation("Укажите цель обучения.")
+            throw AppError.validation(L("Укажите цель обучения."))
         }
 
         switch source {
@@ -57,7 +57,7 @@ struct CreatePathRequest: Encodable, Sendable {
         case .customTopic:
             let trimmedTopic = customTopic.trimmingCharacters(in: .whitespacesAndNewlines)
             guard !trimmedTopic.isEmpty else {
-                throw AppError.validation("Укажите тему обучения.")
+                throw AppError.validation(L("Укажите тему обучения."))
             }
             return CreatePathRequest(
                 directionId: nil,

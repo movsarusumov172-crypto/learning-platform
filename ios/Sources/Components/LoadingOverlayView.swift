@@ -18,7 +18,7 @@ final class LoadingOverlayView: UIView {
         fatalError("Экран создаётся только в коде")
     }
 
-    func setLoading(_ isLoading: Bool, message: String = "Загрузка…") {
+    func setLoading(_ isLoading: Bool, message: String = L("Загрузка…")) {
         messageLabel.text = message
         if isLoading {
             isHidden = false

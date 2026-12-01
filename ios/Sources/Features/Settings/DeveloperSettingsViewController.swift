@@ -30,7 +30,7 @@ final class DeveloperSettingsViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Для разработчиков"
+        title = L("Для разработчиков")
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = .systemGroupedBackground
         setUpTableView()
@@ -103,14 +103,17 @@ final class DeveloperSettingsViewController: UIViewController {
             do {
                 let directions = try await self.environment.makeRepository().loadDirections()
                 self.showConnectionResult(
-                    title: "Сервер отвечает",
-                    message: "Адрес \(self.environment.settings.serverURLString). "
-                        + "Тем в каталоге: \(directions.count)."
+                    title: L("Сервер отвечает"),
+                    message: L(
+                        "Адрес %@. Тем в каталоге: %ld.",
+                        self.environment.settings.serverURLString,
+                        directions.count
+                    )
                 )
             } catch {
                 self.environment.haptics.error()
                 self.showConnectionResult(
-                    title: "Нет связи с сервером",
+                    title: L("Нет связи с сервером"),
                     message: error.localizedDescription
                 )
             }
@@ -121,7 +124,7 @@ final class DeveloperSettingsViewController: UIViewController {
         isCheckingConnection = false
         reloadConnectionRow()
         let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Закрыть", style: .cancel))
+        alert.addAction(UIAlertAction(title: L("Закрыть"), style: .cancel))
         present(alert, animated: true)
     }
 
@@ -144,18 +147,18 @@ extension DeveloperSettingsViewController: UITableViewDataSource, UITableViewDel
     }
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        section == 0 ? "Источник данных" : nil
+        section == 0 ? L("Источник данных") : nil
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         guard section == 0 else { return nil }
         switch environment.settings.dataSource {
         case .demo:
-            return "Демо: встроенный пример без сервера. Ответы проверяет само приложение, "
-                + "свободные ответы не оцениваются."
+            return L("Демо: встроенный пример без сервера.") + " "
+                + L("Ответы проверяет само приложение, свободные ответы не оцениваются.")
         case .server:
-            return "Backend платформы — тот же, что у сайта. Для локальной разработки "
-                + "подойдёт http://127.0.0.1:8000 (симулятор) или адрес компьютера в сети."
+            return L("Backend платформы — тот же, что у сайта.") + " "
+                + L("Для разработки: http://127.0.0.1:8000 в симуляторе или адрес Mac в сети.")
         }
     }
 
@@ -178,7 +181,7 @@ extension DeveloperSettingsViewController: UITableViewDataSource, UITableViewDel
             cell.selectionStyle = .none
             cell.accessoryView = nil
             var content = UIListContentConfiguration.valueCell()
-            content.text = "Контракт API"
+            content.text = L("Контракт API")
             content.secondaryText = Self.contractVersionText
             cell.contentConfiguration = content
             return cell
@@ -205,9 +208,9 @@ extension DeveloperSettingsViewController: UITableViewDataSource, UITableViewDel
         )
         let selectedIndex = Self.dataSources.firstIndex(of: environment.settings.dataSource) ?? 0
         (cell as? SegmentedControlCell)?.configure(
-            titles: ["Сервер", "Демо"],
+            titles: [L("Сервер"), L("Демо")],
             selectedIndex: selectedIndex,
-            accessibilityLabel: "Источник данных"
+            accessibilityLabel: L("Источник данных")
         ) { [weak self] index in
             self?.changeDataSource(to: Self.dataSources[index])
         }
@@ -236,7 +239,7 @@ extension DeveloperSettingsViewController: UITableViewDataSource, UITableViewDel
         cell.selectionStyle = .default
 
         var content = cell.defaultContentConfiguration()
-        content.text = isCheckingConnection ? "Проверяем…" : "Проверить соединение"
+        content.text = isCheckingConnection ? L("Проверяем…") : L("Проверить соединение")
         content.textProperties.color = Palette.accent
         cell.contentConfiguration = content
 

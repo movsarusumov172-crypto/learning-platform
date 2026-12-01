@@ -53,7 +53,7 @@ final class DirectionsViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemGroupedBackground
         // Вкладка называется «Главная», а заголовок экрана — название продукта, как на сайте.
-        navigationItem.title = "Точка роста"
+        navigationItem.title = L("Точка роста")
         setUpSubviews()
 
         NotificationCenter.default.addObserver(
@@ -165,9 +165,9 @@ final class DirectionsViewController: UIViewController {
         setState(loading: false, collectionHidden: true)
         emptyState.show(
             symbolName: SymbolName.warning,
-            title: "Темы не загрузились",
+            title: L("Темы не загрузились"),
             message: error.localizedDescription,
-            actionTitle: "Повторить",
+            actionTitle: L("Повторить"),
             action: { [weak self] in self?.reloadContent() }
         )
         emptyState.isHidden = false
@@ -282,8 +282,10 @@ final class DirectionsViewController: UIViewController {
         ) { [weak self] header, _, _ in
             let name = self?.environment.settings.profileName ?? ""
             header.configure(
-                title: name.isEmpty ? "Чему хотите научиться?" : "\(name), чему хотите научиться?",
-                subtitle: "Выберите тему — соберём маршрут под ваш уровень и цель."
+                title: name.isEmpty
+                    ? L("Чему хотите научиться?")
+                    : L("%@, чему хотите научиться?", name),
+                subtitle: L("Выберите тему — соберём маршрут под ваш уровень и цель.")
             )
         }
 

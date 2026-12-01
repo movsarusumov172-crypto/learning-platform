@@ -1,3 +1,4 @@
+import OSLog
 import UIKit
 
 /// Вкладка «Настройки»: профиль, обучение, напоминания, оформление и сведения о приложении.
@@ -9,6 +10,7 @@ final class SettingsViewController: UIViewController {
         case resetPath
         case reminder
         case reminderTime
+        case language
         case appearance
         case haptics
         case version
@@ -22,6 +24,7 @@ final class SettingsViewController: UIViewController {
     }
 
     private static let valueCellIdentifier = "ValueCell"
+    private static let logger = Logger(subsystem: "learning-platform", category: "settings")
 
     private let environment: AppEnvironment
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
@@ -56,14 +59,18 @@ final class SettingsViewController: UIViewController {
             : [.reminder]
         return [
             Section(title: nil, footer: nil, rows: [.profile]),
-            Section(title: "Обучение", footer: nil, rows: [.newPath, .resetPath]),
+            Section(title: L("Обучение"), footer: nil, rows: [.newPath, .resetPath]),
             Section(
-                title: "Напоминания",
-                footer: "Ежедневное уведомление, чтобы не пропускать занятия.",
+                title: L("Напоминания"),
+                footer: L("Ежедневное уведомление, чтобы не пропускать занятия."),
                 rows: reminderRows
             ),
-            Section(title: "Приложение", footer: nil, rows: [.appearance, .haptics]),
-            Section(title: "О приложении", footer: nil, rows: [.version, .developer])
+            Section(
+                title: L("Приложение"),
+                footer: L("Курсы и уроки приходят с сервера на русском языке."),
+                rows: [.language, .appearance, .haptics]
+            ),
+            Section(title: L("О приложении"), footer: nil, rows: [.version, .developer])
         ]
     }
 
@@ -104,18 +111,18 @@ final class SettingsViewController: UIViewController {
 
     private func confirmResetPath() {
         let alert = UIAlertController(
-            title: "Сбросить текущий маршрут?",
-            message: "Он исчезнет с вкладки «Мой маршрут». Новый можно создать в любой момент.",
+            title: L("Сбросить текущий маршрут?"),
+            message: L("Он исчезнет с вкладки «Мой маршрут». Новый можно создать в любой момент."),
             preferredStyle: .actionSheet
         )
         alert.addAction(
-            UIAlertAction(title: "Сбросить", style: .destructive) { [weak self] _ in
+            UIAlertAction(title: L("Сбросить"), style: .destructive) { [weak self] _ in
                 self?.environment.settings.currentPathID = nil
                 self?.environment.haptics.warning()
                 self?.tableView.reloadData()
             }
         )
-        alert.addAction(UIAlertAction(title: "Отмена", style: .cancel))
+        alert.addAction(UIAlertAction(title: L("Отмена"), style: .cancel))
         present(alert, animated: true)
     }
 
@@ -153,6 +160,31 @@ final class SettingsViewController: UIViewController {
                 self?.reloadReminderSection()
             }
         }
+    }
+
+    /// Новый язык применяется сразу: `SceneDelegate` пересобирает экраны. Напоминание
+    /// ставится заново, чтобы его текст был на выбранном языке.
+    private func changeLanguage(to language: AppLanguage) {
+        guard language != environment.settings.language else { return }
+        environment.settings.language = language
+        Localization.language = language
+        environment.haptics.selectionChanged()
+        let settings = environment.settings
+        if settings.isReminderEnabled {
+            Task {
+                do {
+                    try await StudyReminder.schedule(at: settings.reminderTime)
+                } catch {
+                    // Экран уже пересобран, показать алерт негде: напоминание выключаем,
+                    // это видно по переключателю в настройках, а причина — в логе.
+                    settings.isReminderEnabled = false
+                    Self.logger.error(
+                        "Не удалось заново поставить напоминание: \(error.localizedDescription)"
+                    )
+                }
+            }
+        }
+        NotificationCenter.default.post(name: .languageDidChange, object: nil)
     }
 
     private func changeAppearance(to mode: AppearanceMode) {
@@ -193,7 +225,7 @@ final class SettingsViewController: UIViewController {
         let picker = UIDatePicker()
         picker.datePickerMode = .time
         picker.preferredDatePickerStyle = .compact
-        picker.accessibilityLabel = "Время напоминания"
+        picker.accessibilityLabel = L("Время напоминания")
         if let date = Calendar.current.date(from: environment.settings.reminderTime) {
             picker.date = date
         }
@@ -206,6 +238,28 @@ final class SettingsViewController: UIViewController {
             for: .valueChanged
         )
         return picker
+    }
+
+    private func makeLanguageButton() -> UIButton {
+        let current = environment.settings.language
+        let actions = AppLanguage.allCases.map { language in
+            UIAction(
+                title: language.nativeName,
+                state: language == current ? .on : .off
+            ) { [weak self] _ in
+                self?.changeLanguage(to: language)
+            }
+        }
+        var configuration = UIButton.Configuration.plain()
+        configuration.title = current.nativeName
+        configuration.indicator = .popup
+        let button = UIButton(configuration: configuration)
+        button.menu = UIMenu(children: actions)
+        button.showsMenuAsPrimaryAction = true
+        button.changesSelectionAsPrimaryAction = true
+        button.accessibilityLabel = L("Язык")
+        button.sizeToFit()
+        return button
     }
 
     /// Кнопка-меню с тремя вариантами оформления; выбранный отмечен галочкой.
@@ -223,7 +277,7 @@ final class SettingsViewController: UIViewController {
         button.menu = UIMenu(children: actions)
         button.showsMenuAsPrimaryAction = true
         button.changesSelectionAsPrimaryAction = true
-        button.accessibilityLabel = "Оформление"
+        button.accessibilityLabel = L("Оформление")
         button.sizeToFit()
         return button
     }
@@ -290,50 +344,54 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
         case .profile:
             break
         case .newPath:
-            content.text = "Новый маршрут"
+            content.text = L("Новый маршрут")
             content.image = .symbol(SymbolName.add)
             cell.accessoryType = .disclosureIndicator
             cell.selectionStyle = .default
         case .resetPath:
-            content.text = "Сбросить текущий маршрут"
+            content.text = L("Сбросить текущий маршрут")
             content.image = .symbol("arrow.counterclockwise")
             let hasPath = environment.settings.currentPathID != nil
             content.textProperties.color = hasPath ? .systemRed : .tertiaryLabel
             content.imageProperties.tintColor = hasPath ? .systemRed : .tertiaryLabel
             cell.selectionStyle = hasPath ? .default : .none
         case .reminder:
-            content.text = "Напоминать о занятиях"
+            content.text = L("Напоминать о занятиях")
             content.image = .symbol("bell")
             cell.accessoryView = makeSwitch(
                 isOn: environment.settings.isReminderEnabled,
-                label: "Напоминать о занятиях"
+                label: L("Напоминать о занятиях")
             ) { [weak self] isOn in
                 self?.setReminderEnabled(isOn)
             }
         case .reminderTime:
-            content.text = "Время"
+            content.text = L("Время")
             content.image = .symbol("clock")
             cell.accessoryView = makeReminderTimePicker()
+        case .language:
+            content.text = L("Язык")
+            content.image = .symbol("globe")
+            cell.accessoryView = makeLanguageButton()
         case .appearance:
-            content.text = "Оформление"
+            content.text = L("Оформление")
             content.image = .symbol("circle.lefthalf.filled")
             cell.accessoryView = makeAppearanceButton()
         case .haptics:
-            content.text = "Тактильный отклик"
+            content.text = L("Тактильный отклик")
             content.image = .symbol("hand.tap")
             cell.accessoryView = makeSwitch(
                 isOn: environment.settings.isHapticsEnabled,
-                label: "Тактильный отклик"
+                label: L("Тактильный отклик")
             ) { [weak self] isOn in
                 self?.environment.settings.isHapticsEnabled = isOn
                 self?.environment.haptics.selectionChanged()
             }
         case .version:
-            content.text = "Версия"
+            content.text = L("Версия")
             content.secondaryText = appVersionText
             content.image = .symbol(SymbolName.info)
         case .developer:
-            content.text = "Для разработчиков"
+            content.text = L("Для разработчиков")
             content.image = .symbol("hammer")
             cell.accessoryType = .disclosureIndicator
             cell.selectionStyle = .default
@@ -353,7 +411,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
             }
         case .developer:
             openDeveloperSettings()
-        case .reminder, .reminderTime, .appearance, .haptics, .version:
+        case .reminder, .reminderTime, .language, .appearance, .haptics, .version:
             break
         }
     }
@@ -363,11 +421,11 @@ extension AppearanceMode {
     var title: String {
         switch self {
         case .system:
-            return "Как в системе"
+            return L("Как в системе")
         case .light:
-            return "Светлое"
+            return L("Светлое")
         case .dark:
-            return "Тёмное"
+            return L("Тёмное")
         }
     }
 }

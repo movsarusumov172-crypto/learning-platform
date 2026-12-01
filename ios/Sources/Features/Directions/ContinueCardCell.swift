@@ -33,16 +33,16 @@ final class ContinueCardCell: UICollectionViewCell {
             $0.status == .available || $0.status == .inProgress
         }
 
-        captionLabel.text = "ПРОДОЛЖИТЬ ОБУЧЕНИЕ · \(path.topic.uppercased())"
+        captionLabel.text = L("ПРОДОЛЖИТЬ ОБУЧЕНИЕ · %@", path.topic.uppercased())
         titleLabel.text = path.title
         progressView.setProgress(total == 0 ? 0 : Float(completed) / Float(total), animated: false)
 
-        var details = ["Пройдено уроков: \(completed) из \(total)"]
+        var details = [L("Пройдено уроков: %ld из %ld", completed, total)]
         if let nextLesson {
-            details.append("Следующий урок: \(nextLesson.title)")
+            details.append(L("Следующий урок: %@", nextLesson.title))
         }
         detailLabel.text = details.joined(separator: "\n")
-        actionLabel.text = completed == total && total > 0 ? "Открыть маршрут" : "Продолжить"
+        actionLabel.text = completed == total && total > 0 ? L("Открыть маршрут") : L("Продолжить")
         accessibilityLabel = [path.title, detailLabel.text ?? ""].joined(separator: ". ")
     }
 

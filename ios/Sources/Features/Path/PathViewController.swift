@@ -146,9 +146,9 @@ final class PathViewController: UIViewController {
         tableView.isHidden = true
         emptyState.show(
             symbolName: SymbolName.warning,
-            title: "Путь не загрузился",
+            title: L("Путь не загрузился"),
             message: error.localizedDescription,
-            actionTitle: "Повторить",
+            actionTitle: L("Повторить"),
             action: { [weak self] in self?.reloadPath() }
         )
         emptyState.isHidden = false
@@ -167,9 +167,9 @@ final class PathViewController: UIViewController {
         navigationItem.rightBarButtonItem = nil
         emptyState.show(
             symbolName: SymbolName.pathTab,
-            title: "Маршрута пока нет",
-            message: "Выберите тему, уровень и цель — маршрут из уроков соберётся под вас.",
-            actionTitle: "Выбрать тему",
+            title: L("Маршрута пока нет"),
+            message: L("Выберите тему, уровень и цель — маршрут из уроков соберётся под вас."),
+            actionTitle: L("Выбрать тему"),
             action: { [weak self] in self?.openDirections() }
         )
         emptyState.isHidden = false
@@ -186,7 +186,7 @@ final class PathViewController: UIViewController {
             image: .symbol(SymbolName.add),
             primaryAction: UIAction { [weak self] _ in self?.openDirections() }
         )
-        button.accessibilityLabel = "Новый маршрут"
+        button.accessibilityLabel = L("Новый маршрут")
         return button
     }
 
@@ -196,13 +196,13 @@ final class PathViewController: UIViewController {
         case .locked:
             environment.haptics.warning()
             showNoticeAlert(
-                title: "Урок пока закрыт",
-                message: "Он откроется, когда вы пройдёте предыдущий урок."
+                title: L("Урок пока закрыт"),
+                message: L("Он откроется, когда вы пройдёте предыдущий урок.")
             )
             return
         case .completed:
             // Backend не открывает пройденный урок повторно (409 lesson_completed).
-            showNoticeAlert(title: "Урок пройден", message: "Этот урок вы уже завершили.")
+            showNoticeAlert(title: L("Урок пройден"), message: L("Этот урок вы уже завершили."))
             return
         case .available, .inProgress:
             break
@@ -224,7 +224,7 @@ final class PathViewController: UIViewController {
             message: message,
             preferredStyle: .alert
         )
-        alert.addAction(UIAlertAction(title: "Понятно", style: .default))
+        alert.addAction(UIAlertAction(title: L("Понятно"), style: .default))
         present(alert, animated: true)
     }
 
@@ -337,13 +337,13 @@ final class PathViewController: UIViewController {
 
     private func makeSummaryMenu(for path: LearningPath) -> UIMenu {
         let copyGoal = UIAction(
-            title: "Скопировать цель",
+            title: L("Скопировать цель"),
             image: .symbol("doc.on.doc")
         ) { _ in
             UIPasteboard.general.string = path.learningGoal
         }
         let newPath = UIAction(
-            title: "Создать новый маршрут",
+            title: L("Создать новый маршрут"),
             image: .symbol(SymbolName.add)
         ) { [weak self] _ in
             self?.openDirections()
@@ -452,14 +452,14 @@ extension PathViewController: UITableViewDataSource, UITableViewDelegate {
 
     private func makeLessonMenu(for lesson: LessonSummary) -> UIMenu {
         let openAction = UIAction(
-            title: "Открыть",
+            title: L("Открыть"),
             image: .symbol("arrow.up.right"),
             attributes: lesson.status == .locked ? .disabled : []
         ) { [weak self] _ in
             self?.open(lesson)
         }
         let copyTitle = UIAction(
-            title: "Скопировать название",
+            title: L("Скопировать название"),
             image: .symbol("doc.on.doc")
         ) { _ in
             UIPasteboard.general.string = lesson.title

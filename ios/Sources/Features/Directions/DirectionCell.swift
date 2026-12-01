@@ -50,10 +50,10 @@ final class DirectionCell: UICollectionViewCell {
 
     func configureCustomTopic() {
         symbolView.image = .symbol(Self.customTopicSymbol, pointSize: Self.symbolPointSize)
-        titleLabel.text = "Своя тема"
-        subtitleLabel.text = "Опишите, что хотите изучить"
+        titleLabel.text = L("Своя тема")
+        subtitleLabel.text = L("Опишите, что хотите изучить")
         subtitleLabel.isHidden = false
-        accessibilityLabel = "Своя тема. Опишите, что хотите изучить"
+        accessibilityLabel = L("Своя тема. Опишите, что хотите изучить")
     }
 
     override var isHighlighted: Bool {

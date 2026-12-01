@@ -62,6 +62,9 @@ jobs:
           fi
           swift --version
 
+      - name: Проверить английский перевод интерфейса
+        run: python3 scripts/check_translations.py
+
       - name: Установить XcodeGen
         run: brew install xcodegen
 

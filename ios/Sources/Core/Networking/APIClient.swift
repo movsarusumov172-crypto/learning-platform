@@ -34,7 +34,7 @@ struct APIClient: Sendable {
         do {
             data = try JSONCoding.makeEncoder().encode(body)
         } catch {
-            throw AppError.validation("Не удалось подготовить запрос \(requestName).")
+            throw AppError.validation(L("Не удалось подготовить запрос %@.", requestName))
         }
         return try await perform(method: "POST", segments: segments, body: data)
     }
@@ -65,7 +65,7 @@ struct APIClient: Sendable {
         let (data, response) = try await send(request, requestName: requestName)
 
         guard let httpResponse = response as? HTTPURLResponse else {
-            throw AppError.network(request: requestName, reason: "ответ не HTTP")
+            throw AppError.network(request: requestName, reason: L("ответ не HTTP"))
         }
         guard (200..<300).contains(httpResponse.statusCode) else {
             throw makeServerError(data: data, status: httpResponse.statusCode, name: requestName)
@@ -112,16 +112,16 @@ struct APIClient: Sendable {
     /// Причина плюс адрес и числовой код: по ним с телефона можно сразу понять, что случилось
     /// (-1022 — ATS, -1009 — нет сети, -1004 — сервер не принял соединение, -1001 — таймаут).
     private static func describe(_ error: URLError, address: String) -> String {
-        let suffix = " Адрес: \(address), код \(error.code.rawValue)."
+        let suffix = " " + L("Адрес: %@, код %ld.", address, error.code.rawValue)
         switch error.code {
         case .cannotConnectToHost, .cannotFindHost, .networkConnectionLost:
-            return "сервер не отвечает. Проверьте адрес в настройках и что сервер запущен." + suffix
+            return L("сервер не отвечает. Проверьте адрес и что сервер запущен.") + suffix
         case .timedOut:
-            return "сервер не ответил вовремя." + suffix
+            return L("сервер не ответил вовремя.") + suffix
         case .notConnectedToInternet:
-            return "нет подключения к сети." + suffix
+            return L("нет подключения к сети.") + suffix
         case .appTransportSecurityRequiresSecureConnection:
-            return "iOS не разрешает http для этого адреса, нужен https." + suffix
+            return L("iOS не разрешает http для этого адреса, нужен https.") + suffix
         default:
             return error.localizedDescription + suffix
         }

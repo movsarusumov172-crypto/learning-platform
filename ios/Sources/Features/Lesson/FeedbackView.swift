@@ -32,7 +32,7 @@ final class FeedbackView: UIStackView {
         // Тёплая плашка для ошибки и зелёная для верного ответа, как `.lesson-feedback` на сайте.
         backgroundColor = tone.withAlphaComponent(0.14)
         feedbackLabel.text = result.feedback
-        hintLabel.text = result.hint.map { "Подсказка: \($0)" }
+        hintLabel.text = result.hint.map { L("Подсказка: %@", $0) }
         hintLabel.isHidden = result.hint == nil
         isHidden = false
     }

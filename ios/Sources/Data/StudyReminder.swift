@@ -8,7 +8,7 @@ enum StudyReminder {
         case permissionDenied
 
         var errorDescription: String? {
-            "Уведомления для приложения выключены. Включите их в системных настройках iOS."
+            L("Уведомления для приложения выключены. Включите их в системных настройках iOS.")
         }
     }
 
@@ -20,8 +20,8 @@ enum StudyReminder {
         guard isGranted else { throw Failure.permissionDenied }
 
         let content = UNMutableNotificationContent()
-        content.title = "Точка роста"
-        content.body = "Пора заниматься: следующий урок ждёт на маршруте."
+        content.title = L("Точка роста")
+        content.body = L("Пора заниматься: следующий урок ждёт на маршруте.")
         content.sound = .default
 
         let trigger = UNCalendarNotificationTrigger(dateMatching: time, repeats: true)

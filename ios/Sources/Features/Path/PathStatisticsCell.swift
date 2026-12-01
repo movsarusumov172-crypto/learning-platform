@@ -26,18 +26,18 @@ final class PathStatisticsCell: UITableViewCell {
     }
 
     func configure(statistics: PathStatistics) {
-        correctTile.configure(value: "\(statistics.correctAnswers)", caption: "Верных ответов")
-        incorrectTile.configure(value: "\(statistics.incorrectAnswers)", caption: "Ошибок")
+        correctTile.configure(value: "\(statistics.correctAnswers)", caption: L("Верных ответов"))
+        incorrectTile.configure(value: "\(statistics.incorrectAnswers)", caption: L("Ошибок"))
         let accuracy = statistics.successPercent.map { "\(Int($0.rounded()))%" } ?? "—"
-        accuracyTile.configure(value: accuracy, caption: "Точность")
+        accuracyTile.configure(value: accuracy, caption: L("Точность"))
 
         if !statistics.hasAnswers {
-            noteLabel.text = "Цифры появятся после первой проверки ответов."
+            noteLabel.text = L("Цифры появятся после первой проверки ответов.")
         } else if statistics.weakTopics.isEmpty {
-            noteLabel.text = "Ошибок пока нет — так держать."
+            noteLabel.text = L("Ошибок пока нет — так держать.")
         } else {
             let titles = statistics.weakTopics.map(\.title).joined(separator: ", ")
-            noteLabel.text = "Стоит повторить: \(titles)"
+            noteLabel.text = L("Стоит повторить: %@", titles)
         }
     }
 
@@ -51,7 +51,7 @@ final class PathStatisticsCell: UITableViewCell {
         cardView.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(cardView)
 
-        titleLabel.text = "Статистика"
+        titleLabel.text = L("Статистика")
         titleLabel.accessibilityTraits.insert(.header)
 
         let tilesStack = UIStackView(arrangedSubviews: [correctTile, incorrectTile, accuracyTile])

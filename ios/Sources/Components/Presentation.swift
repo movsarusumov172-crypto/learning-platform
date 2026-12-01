@@ -6,22 +6,22 @@ extension LearnerLevel {
     var title: String {
         switch self {
         case .beginner:
-            return "Начинаю с нуля"
+            return L("Начинаю с нуля")
         case .intermediate:
-            return "Уже кое-что знаю"
+            return L("Уже кое-что знаю")
         case .advanced:
-            return "Хочу углубиться"
+            return L("Хочу углубиться")
         }
     }
 
     var detail: String {
         switch self {
         case .beginner:
-            return "Пойдём от основ, без сложных терминов"
+            return L("Пойдём от основ, без сложных терминов")
         case .intermediate:
-            return "Закроем пробелы и добавим практику"
+            return L("Закроем пробелы и добавим практику")
         case .advanced:
-            return "Сосредоточимся на сложных задачах"
+            return L("Сосредоточимся на сложных задачах")
         }
     }
 }
@@ -31,13 +31,13 @@ extension LessonAvailability {
     var title: String {
         switch self {
         case .locked:
-            return "Закрыт"
+            return L("Закрыт")
         case .available:
-            return "Начать"
+            return L("Начать")
         case .inProgress:
-            return "Продолжить"
+            return L("Продолжить")
         case .completed:
-            return "Пройден"
+            return L("Пройден")
         }
     }
 }

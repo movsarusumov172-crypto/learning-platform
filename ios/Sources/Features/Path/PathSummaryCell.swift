@@ -33,7 +33,7 @@ final class PathSummaryCell: UITableViewCell {
     func configure(path: LearningPath, isDemo: Bool) {
         topicLabel.text = path.topic.uppercased()
         titleLabel.text = path.title
-        goalLabel.text = "Цель: \(path.learningGoal)"
+        goalLabel.text = L("Цель: %@", path.learningGoal)
 
         let total = path.totalLessonCount
         let completed = path.completedLessonCount
@@ -45,7 +45,7 @@ final class PathSummaryCell: UITableViewCell {
             total == 0 ? 0 : Float(completed) / Float(total),
             animated: !UIAccessibility.isReduceMotionEnabled
         )
-        progressLabel.text = "Пройдено уроков: \(completed) из \(total)"
+        progressLabel.text = L("Пройдено уроков: %ld из %ld", completed, total)
 
         if isGenerating {
             activityIndicator.startAnimating()
@@ -116,11 +116,11 @@ final class PathSummaryCell: UITableViewCell {
     private static func noticeText(for status: PathStatus, isDemo: Bool) -> String? {
         switch status {
         case .generating:
-            return "Маршрут ещё собирается. Потяните вниз, чтобы обновить."
+            return L("Маршрут ещё собирается. Потяните вниз, чтобы обновить.")
         case .failed:
-            return "Не удалось собрать маршрут. Создайте новый на вкладке «Главная»."
+            return L("Не удалось собрать маршрут. Создайте новый на вкладке «Главная».")
         case .active, .completed:
-            return isDemo ? "Демо: примерное содержимое, ответы проверяет приложение." : nil
+            return isDemo ? L("Демо: примерное содержимое, ответы проверяет приложение.") : nil
         }
     }
 }

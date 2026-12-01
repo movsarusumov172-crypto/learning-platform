@@ -7,14 +7,14 @@ extension UIViewController {
         guard !(error is CancellationError) else { return }
 
         let alert = UIAlertController(
-            title: "Не получилось",
+            title: L("Не получилось"),
             message: error.localizedDescription,
             preferredStyle: .alert
         )
         if let retry {
-            alert.addAction(UIAlertAction(title: "Повторить", style: .default) { _ in retry() })
+            alert.addAction(UIAlertAction(title: L("Повторить"), style: .default) { _ in retry() })
         }
-        alert.addAction(UIAlertAction(title: "Закрыть", style: .cancel))
+        alert.addAction(UIAlertAction(title: L("Закрыть"), style: .cancel))
         present(alert, animated: true)
     }
 }

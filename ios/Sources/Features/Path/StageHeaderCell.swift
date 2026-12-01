@@ -23,7 +23,7 @@ final class StageHeaderCell: UITableViewCell {
 
     func configure(title: String) {
         titleLabel.text = title
-        accessibilityLabel = "Этап: \(title)"
+        accessibilityLabel = L("Этап: %@", title)
     }
 
     override func layoutSubviews() {

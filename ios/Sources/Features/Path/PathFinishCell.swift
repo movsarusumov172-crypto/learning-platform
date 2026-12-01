@@ -24,11 +24,11 @@ final class PathFinishCell: UITableViewCell {
     }
 
     func configure(goal: String, isReached: Bool) {
-        titleLabel.text = isReached ? "Финиш пройден" : "Финиш"
-        goalLabel.text = "Цель: \(goal)"
+        titleLabel.text = isReached ? L("Финиш пройден") : L("Финиш")
+        goalLabel.text = L("Цель: %@", goal)
         badgeView.backgroundColor = isReached ? Palette.lime : .tertiarySystemFill
         symbolView.tintColor = isReached ? Palette.night : .secondaryLabel
-        accessibilityLabel = "\(titleLabel.text ?? ""). Цель: \(goal)"
+        accessibilityLabel = [titleLabel.text ?? "", L("Цель: %@", goal)].joined(separator: ". ")
     }
 
     private func setUpLayout() {

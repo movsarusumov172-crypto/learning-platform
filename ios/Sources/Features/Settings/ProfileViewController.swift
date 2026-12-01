@@ -44,7 +44,7 @@ final class ProfileViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        title = "Профиль"
+        title = L("Профиль")
         navigationItem.largeTitleDisplayMode = .never
         view.backgroundColor = .systemGroupedBackground
         setUpTableView()
@@ -88,7 +88,7 @@ final class ProfileViewController: UIViewController {
     private func updateHeader() {
         let name = environment.settings.profileName
         avatarView.configure(name: name, fontSize: Self.initialsFontSize)
-        headerNameLabel.text = name.isEmpty ? "Гость" : name
+        headerNameLabel.text = name.isEmpty ? L("Гость") : name
     }
 
     // MARK: - Сборка
@@ -143,10 +143,13 @@ final class ProfileViewController: UIViewController {
         guard case .loaded(let statistics) = statisticsState else { return [] }
         let accuracy = statistics.successPercent.map { "\(Int($0.rounded()))%" } ?? "—"
         return [
-            ("Пройдено уроков", "\(statistics.completedLessons) из \(statistics.totalLessons)"),
-            ("Верных ответов", "\(statistics.correctAnswers)"),
-            ("Ошибок", "\(statistics.incorrectAnswers)"),
-            ("Точность", accuracy)
+            (
+                L("Пройдено уроков"),
+                L("%ld из %ld", statistics.completedLessons, statistics.totalLessons)
+            ),
+            (L("Верных ответов"), "\(statistics.correctAnswers)"),
+            (L("Ошибок"), "\(statistics.incorrectAnswers)"),
+            (L("Точность"), accuracy)
         ]
     }
 }
@@ -167,17 +170,17 @@ extension ProfileViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        Section(rawValue: section) == .name ? "Как к вам обращаться" : "Статистика"
+        Section(rawValue: section) == .name ? L("Как к вам обращаться") : L("Статистика")
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
         guard Section(rawValue: section) == .statistics else {
-            return "Имя видно только на этом устройстве."
+            return L("Имя видно только на этом устройстве.")
         }
         if case .unavailable = statisticsState {
-            return "В демо-режиме статистика не ведётся."
+            return L("В демо-режиме статистика не ведётся.")
         }
-        return "Вход через аккаунт появится позже. Пока прогресс привязан к этому устройству."
+        return L("Вход через аккаунт появится позже. Пока прогресс привязан к этому устройству.")
     }
 
     func tableView(
@@ -190,7 +193,7 @@ extension ProfileViewController: UITableViewDataSource, UITableViewDelegate {
                 for: indexPath
             )
             (cell as? TextFieldCell)?.configure(
-                placeholder: "Имя",
+                placeholder: L("Имя"),
                 text: environment.settings.profileName,
                 onCommit: { [weak self] text in self?.commitName(text) }
             )
@@ -207,7 +210,7 @@ extension ProfileViewController: UITableViewDataSource, UITableViewDelegate {
 
         switch statisticsState {
         case .loading:
-            content.text = "Загружаем статистику…"
+            content.text = L("Загружаем статистику…")
             let spinner = UIActivityIndicatorView(style: .medium)
             spinner.startAnimating()
             cell.accessoryView = spinner
@@ -216,11 +219,11 @@ extension ProfileViewController: UITableViewDataSource, UITableViewDelegate {
             content.text = row.title
             content.secondaryText = row.value
         case .unavailable:
-            content.text = "Статистика недоступна"
+            content.text = L("Статистика недоступна")
             content.textProperties.color = .secondaryLabel
         case .failed(let message):
             content = UIListContentConfiguration.subtitleCell()
-            content.text = "Не удалось загрузить. Нажмите, чтобы повторить"
+            content.text = L("Не удалось загрузить. Нажмите, чтобы повторить")
             content.textProperties.color = Palette.accent
             content.secondaryText = message
             cell.selectionStyle = .default

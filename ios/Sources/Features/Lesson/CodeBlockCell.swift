@@ -31,7 +31,7 @@ final class CodeBlockCell: BlockCardCell, UIContextMenuInteractionDelegate {
         code = content.code
         languageLabel.text = content.language.uppercased()
         codeLabel.text = content.code
-        codeLabel.accessibilityLabel = "Код на языке \(content.language): \(content.code)"
+        codeLabel.accessibilityLabel = L("Код на языке %@: %@", content.language, content.code)
     }
 
     // MARK: - UIContextMenuInteractionDelegate
@@ -42,7 +42,7 @@ final class CodeBlockCell: BlockCardCell, UIContextMenuInteractionDelegate {
     ) -> UIContextMenuConfiguration? {
         UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
             let copyAction = UIAction(
-                title: "Скопировать код",
+                title: L("Скопировать код"),
                 image: .symbol("doc.on.doc")
             ) { _ in
                 UIPasteboard.general.string = self?.code
