@@ -190,7 +190,16 @@ class LearningApiTests(TestCase):
 
     def test_openapi_exposes_contract_routes_and_optional_fields_are_not_nullable(self) -> None:
         schema = self.client.get("/openapi.json").json()
-        self.assertEqual(len(schema["paths"]), 6)
+        learning_paths = {path for path in schema["paths"] if not path.startswith("/api/v1/auth/")}
+        self.assertEqual(learning_paths, {
+            "/api/v1/statistics", "/api/v1/learning-paths/{path_id}/statistics",
+            "/api/v1/guest-session",
+            "/api/v1/mentor/messages", "/api/v1/learning-paths/{path_id}/diagnostics",
+            "/api/v1/learning-paths/{path_id}/diagnostics/{lesson_id}/submissions",
+            "/api/v1/directions", "/api/v1/learning-paths", "/api/v1/learning-paths/{path_id}",
+            "/api/v1/learning-paths/{path_id}/progress", "/api/v1/learning-paths/{path_id}/lessons/{lesson_id}/start",
+            "/api/v1/lessons/{lesson_id}/submissions",
+        })
         errors = schema["paths"]["/api/v1/learning-paths"]["post"]["responses"]
         self.assertIn("ErrorEnvelope", str(errors["default"]))
         self.assertNotIn("HTTPValidationError", str(errors))

@@ -10,12 +10,16 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from app.api.auth import router as auth_router
 from app.api.health import router as health_router
 from app.api.learning import router as learning_router
 from app.config import Settings
 from app.database.migrate import migrate
+from app.services.auth import AuthService
+from app.services.errors import ApiError
 from app.services.lesson_engine import AssessmentInputError, AssessmentUnavailable, LessonEngine
-from app.services.learning import LearningError, LearningService
+from app.services.learning import LearningService
+from app.services.mail import build_mailer
 from app.services.published_engine import PublishedEngineCourse
 from app.services.reference_course import ReferenceCourse
 
@@ -43,13 +47,17 @@ def create_app(settings: Settings | None = None, *, engine: LessonEngine | None 
         migrate(settings.database_path)
         app.state.settings = settings
         app.state.learning_service = LearningService(settings.database_path, active_engine)
+        app.state.auth_service = (
+            AuthService(settings.database_path, settings.auth_secret, build_mailer(settings.mail))
+            if settings.auth_secret is not None else None
+        )
         yield
 
     app = FastAPI(title="Learning Platform Backend", lifespan=lifespan)
     if settings.frontend_origins:
         app.add_middleware(
             CORSMiddleware, allow_origins=list(settings.frontend_origins), allow_credentials=True,
-            allow_methods=["GET", "POST"], allow_headers=["Content-Type"],
+            allow_methods=["GET", "POST", "PATCH"], allow_headers=["Content-Type", "X-CSRF-Token"],
         )
 
     @app.middleware("http")
@@ -61,8 +69,8 @@ def create_app(settings: Settings | None = None, *, engine: LessonEngine | None 
             response.headers["Cache-Control"] = "no-store"
         return response
 
-    @app.exception_handler(LearningError)
-    async def learning_error(_request: Request, exc: LearningError) -> JSONResponse:
+    @app.exception_handler(ApiError)
+    async def api_error(_request: Request, exc: ApiError) -> JSONResponse:
         return error_response(exc.status, exc.code, exc.message)
 
     @app.exception_handler(AssessmentUnavailable)
@@ -97,6 +105,7 @@ def create_app(settings: Settings | None = None, *, engine: LessonEngine | None 
 
     app.include_router(health_router)
     app.include_router(learning_router)
+    app.include_router(auth_router)
     return app
 
 
