@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/auth/csrf", (route) => route.fulfill({ json: { csrf_token: "test-token" } }));
+});
+
 test("custom topic: validation, back navigation and saved draft after reload", async ({
   page,
 }) => {
@@ -237,6 +241,8 @@ test("registration follows course generation and the mascot reacts to password f
   await expect(mascot).toHaveAttribute("data-eyes", "open");
   const password = page.getByLabel("Пароль", { exact: true });
   await password.fill("sample-password");
+  await page.getByLabel("Имя", { exact: true }).fill("Анна");
+  await page.getByLabel("Повтори пароль").fill("sample-password");
   await expect(mascot).toHaveAttribute("data-eyes", "closed");
   await expect(mascot.locator(".auth-mascot-sprite")).toHaveCSS(
     "background-position",
@@ -247,10 +253,11 @@ test("registration follows course generation and the mascot reacts to password f
   await page.getByLabel("Электронная почта").focus();
   await expect(mascot).toHaveAttribute("data-eyes", "open");
 
+  await page.route("**/api/v1/auth/register", (route) => route.fulfill({ status: 503, json: { error: { code: "auth_unavailable" } } }));
   await page.getByLabel("Электронная почта").fill("student@example.com");
   await page.getByRole("button", { name: "Получить код" }).click();
   await expect(page.getByRole("main").getByRole("alert")).toHaveText(
-    "Авторизация по почте пока недоступна.",
+    "Вход и регистрация временно недоступны.",
   );
   await expect(
     page.getByText("Уже есть аккаунт?", { exact: false }),

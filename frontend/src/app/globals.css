@@ -1993,13 +1993,13 @@ a.learning-lesson-row:hover {
     visibility: hidden;
   }
   .hero-motion {
-    background: #101326 url("/prism-notebook.webp") center / cover no-repeat;
+    background: #101326 url("/learning-hero-poster.jpg") center / cover no-repeat;
   }
 }
 
 /* Full-bleed footage gives the first step a real learning environment. */
 .hero { display: block; min-height: 510px; border: 0; border-radius: 24px; background: #101725; }
-.hero-motion { position: absolute; inset: 0; min-height: 0; height: auto; z-index: -2; background: #101725 url("/study-poster.jpg") center / cover no-repeat; }
+.hero-motion { position: absolute; inset: 0; min-height: 0; height: auto; z-index: -2; background: #101725 url("/learning-hero-poster.jpg") center / cover no-repeat; }
 .hero-motion video { mask-image: none; object-position: center; }
 .hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10,16,30,.94) 0%, rgba(10,16,30,.82) 43%, rgba(10,16,30,.26) 100%); pointer-events: none; }
 .hero-copy { max-width: 700px; padding: 64px; }
@@ -2014,7 +2014,7 @@ a.learning-lesson-row:hover {
   .hero-motion video { mask-image: none; }
   .hero h1 { font-size: clamp(40px, 10vw, 56px); }
 }
-@media (prefers-reduced-motion: reduce) { .hero-motion { background: #101725 url("/study-poster.jpg") center / cover no-repeat; } }
+@media (prefers-reduced-motion: reduce) { .hero-motion { background: #101725 url("/learning-hero-poster.jpg") center / cover no-repeat; } }
 
 /* A small companion stays available throughout the learning journey. */
 .assistant-trigger { position: fixed; right: 24px; bottom: 24px; z-index: 81; width: 76px; height: 76px; border: 1px solid #e1e4ef; border-radius: 50%; background: #fff; box-shadow: 0 10px 30px #18213c30; cursor: grab; touch-action: none; }
@@ -2163,3 +2163,29 @@ a.learning-lesson-row:hover {
 .assistant-material button { color:#5c6175; }
 
 .diagnostic-availability { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #f5f5fa; color: var(--muted); font-size: 13px; }
+
+.auth-remember { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 600; }
+
+/* Companion controls: compact by default and always recoverable after hiding. */
+.assistant-trigger { width:104px; height:96px; right:12px; bottom:12px; }
+.assistant-context-menu { position:fixed; z-index:90; min-width:190px; padding:6px; border:1px solid #e1e4ed; border-radius:12px; background:#fff; box-shadow:0 12px 30px rgb(22 29 48 / 18%); }
+.assistant-context-menu button { display:flex; align-items:center; gap:9px; width:100%; padding:10px 12px; border-radius:8px; text-align:left; color:#273047; font-size:13px; font-weight:700; }
+.assistant-context-menu button:hover, .assistant-context-menu button:focus-visible { background:#f1f1f8; }
+.assistant-restore { position:fixed; z-index:81; right:12px; bottom:12px; display:grid; place-items:center; width:40px; height:40px; border:1px solid #dfe3ed; border-radius:50%; color:#4942bc; background:#fff; box-shadow:0 4px 14px rgb(22 29 48 / 15%); }
+.assistant-restore:focus-visible { outline:3px solid #7770e7; outline-offset:3px; }
+@media (max-width:600px) { .assistant-trigger { width:68px; height:64px; right:8px; bottom:8px; } .assistant-restore { right:8px; bottom:8px; } }
+
+/* A reply appears in the conversation as soon as the request starts. */
+.assistant-thinking { display:flex; align-items:center; gap:9px; width:max-content; margin-top:12px; padding:9px 13px; border:1px solid #e4e9e4; border-radius:15px 15px 15px 4px; background:#f0f3ed; }
+.assistant-thinking-face { position:relative; display:block; width:24px; height:24px; flex:none; border-radius:50%; background:#d9ec9b; animation:assistant-face-sway 1.8s ease-in-out infinite; }
+.assistant-thinking-face i { position:absolute; top:8px; width:3px; height:4px; border-radius:50%; background:#28392e; }
+.assistant-thinking-face i:first-child { left:7px; }
+.assistant-thinking-face i:nth-child(2) { right:7px; }
+.assistant-thinking-face b { position:absolute; left:9px; top:14px; width:7px; height:4px; border-bottom:1.5px solid #28392e; border-radius:0 0 50% 50%; }
+.assistant-thinking-dots { display:flex; align-items:center; gap:4px; }
+.assistant-thinking-dots i { display:block; width:5px; height:5px; border-radius:50%; background:#6b756b; animation:assistant-dot 1.2s ease-in-out infinite; }
+.assistant-thinking-dots i:nth-child(2) { animation-delay:.16s; }
+.assistant-thinking-dots i:nth-child(3) { animation-delay:.32s; }
+@keyframes assistant-dot { 0%,60%,100% { transform:translateY(0); opacity:.5; } 30% { transform:translateY(-4px); opacity:1; } }
+@keyframes assistant-face-sway { 50% { transform:rotate(8deg); } }
+@media (prefers-reduced-motion:reduce) { .assistant-thinking-face,.assistant-thinking-dots i { animation:none; } .assistant-thinking-dots i { opacity:1; } }
