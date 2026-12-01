@@ -34,7 +34,7 @@ export type SubmissionResult = {
 
 const errorMessages: Record<string, string> = {
   generation_unavailable:
-    "Этот курс пока недоступен. Выбери тему из каталога, чтобы начать обучение.",
+    "Сейчас доступен курс Python; другие темы пока не формируются. Если ты выбрал Python, попробуй ещё раз позже.",
   assessment_unavailable:
     "Проверка ответов временно недоступна. Ответы остались в форме.",
   guest_session_required:
@@ -183,6 +183,15 @@ async function request(
         : "http_error";
     if (Object.hasOwn(errorMessages, code))
       throw new LearningApiError(code, errorMessages[code]);
+    if (response.status === 409) {
+      throw new LearningApiError(code, "Состояние урока изменилось. Обнови страницу и попробуй снова.");
+    }
+    if (response.status === 422) {
+      throw new LearningApiError(code, "Не удалось принять ответы. Проверь заполнение заданий и попробуй снова.");
+    }
+    if (response.status === 429) {
+      throw new LearningApiError(code, "Сервис проверки сейчас занят. Ответы сохранены в форме; попробуй ещё раз позже.");
+    }
     if (
       response.status === 404 ||
       response.status === 502 ||

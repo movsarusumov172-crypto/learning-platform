@@ -27,3 +27,37 @@ test("наставник получает контекст и сохраняет
   await expect(page.getByRole("region", { name: "Чат с помощником" }).getByRole("alert")).toContainText("временно недоступен");
   await expect(message).toHaveValue("Ещё вопрос");
 });
+
+test("наставник передаёт контекст урока, показывает ожидание и сохраняет вопрос при 429 и 503", async ({ page }) => {
+  let release!: () => void;
+  const wait = new Promise<void>((resolve) => { release = resolve; });
+  let status = 429;
+  const requests: { question: string; context: Record<string, string> }[] = [];
+  await page.route("**/api/v1/auth/csrf", (route) => route.fulfill({ json: { csrf_token: "token" } }));
+  await page.route("**/api/v1/guest-session", (route) => route.fulfill({ json: { status: "ready" } }));
+  await page.route("**/api/v1/mentor/messages", async (route) => {
+    requests.push(route.request().postDataJSON());
+    if (requests.length === 1) await wait;
+    await route.fulfill({ status, json: { error: { code: "unavailable" } } });
+  });
+  await page.goto("/");
+  await page.evaluate(() => {
+    localStorage.setItem("learning-platform:onboarding:v1", JSON.stringify({ version: 1, category: "custom", topic: "Python", level: "beginner", goal: "Основы" }));
+    history.pushState({}, "", "/courses/course-123/lessons/lesson-456");
+  });
+  await page.getByRole("button", { name: "Открыть помощника" }).click();
+  const message = page.getByLabel("Сообщение помощнику");
+  await message.fill("Помоги с уроком");
+  await message.press("Enter");
+  await expect(page.getByText("Наставник думает…")).toBeVisible();
+  await expect(message).toBeDisabled();
+  release();
+  const alert = page.getByRole("region", { name: "Чат с помощником" }).getByRole("alert");
+  await expect(alert).toContainText("занят");
+  await expect(message).toHaveValue("Помоги с уроком");
+  expect(requests[0]).toEqual({ question: "Помоги с уроком", context: { page: "/courses/course-123/lessons/lesson-456", topic: "Python", path_id: "course-123", lesson_id: "lesson-456" } });
+  status = 503;
+  await message.press("Enter");
+  await expect(alert).toContainText("временно недоступен");
+  await expect(message).toHaveValue("Помоги с уроком");
+});
