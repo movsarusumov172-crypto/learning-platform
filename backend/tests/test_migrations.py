@@ -17,14 +17,14 @@ class MigrationTests(TestCase):
         migrate(self.path)
         migrate(self.path)
         with connect(self.path) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 13)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 15)
             names = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
             self.assertEqual(names, {
                 "guest_sessions", "learning_paths", "stages", "lessons", "lesson_blocks",
                 "assessment_records", "lesson_progress", "attempts",
                 "accounts", "account_sessions", "pending_registrations", "password_resets", "auth_rate_limits",
                 "diagnostics", "diagnostic_attempts",
-                "external_identities", "mistake_retries", "learning_time_events", "learning_profiles", "favorite_lessons", "review_items", "review_attempts",
+                "external_identities", "mistake_retries", "learning_time_events", "learning_profiles", "favorite_lessons", "review_items", "review_attempts", "answer_events", "submission_request_keys",
             })
 
     def test_account_migration_preserves_existing_guest_ownership(self) -> None:
@@ -70,7 +70,7 @@ class MigrationTests(TestCase):
                     self.assertEqual(connection.execute("SELECT guest_id FROM learning_paths WHERE id='path'").fetchone()[0], 10)
                     self.assertIn('lifecycle', {row[1] for row in connection.execute('PRAGMA table_info(learning_paths)')})
                     self.assertIn('objective', {row[1] for row in connection.execute('PRAGMA table_info(lessons)')})
-                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 13)
+                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 15)
                     self.assertEqual(connection.execute('PRAGMA foreign_key_check').fetchall(), [])
 
     def test_existing_attempts_enter_review_queue_on_upgrade(self):
@@ -84,6 +84,8 @@ class MigrationTests(TestCase):
             db.execute("INSERT INTO lesson_blocks(lesson_id,block_id,position,public_json) VALUES ('l','b',0,'{}')")
             db.execute("INSERT INTO assessment_records(lesson_id,block_id,private_json) VALUES ('l','b','{}')")
             db.execute("INSERT INTO attempts(lesson_id,request_hash,answers_json,result_json) VALUES ('l','hash','{}','{}')")
+            db.execute("DROP TABLE submission_request_keys")
+            db.execute("DROP TABLE answer_events")
             db.execute("DROP TABLE review_attempts")
             db.execute("DROP TABLE review_items")
             db.execute("PRAGMA user_version=12")

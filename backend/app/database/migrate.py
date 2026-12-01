@@ -13,6 +13,8 @@ MIGRATIONS = (
     "011_learning_profiles.sql",
     "012_favorites.sql",
     "013_review.sql",
+    "014_answer_events.sql",
+    "015_mistake_history.sql",
 )
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 

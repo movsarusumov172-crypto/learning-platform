@@ -83,5 +83,7 @@ def submit_review(service,credentials,lesson_id,block_id,request):
   due=now+days[next_stage]*86400
   result=ReviewResult(lesson_id=lesson_id,block_id=block_id,is_correct=evaluation.is_correct,feedback=evaluation.feedback,hint=evaluation.hint,due_at=due,stage=next_stage,reviewed_at=now)
   db.execute('UPDATE review_items SET stage=?,due_at=? WHERE lesson_id=? AND block_id=?',(next_stage,due,lesson_id,block_id))
-  db.execute('INSERT INTO review_attempts(lesson_id,block_id,request_id,answer_hash,result_json) VALUES (?,?,?,?,?)',(lesson_id,block_id,request.request_id,digest,result.model_dump_json()))
+  cursor=db.execute('INSERT INTO review_attempts(lesson_id,block_id,request_id,answer_hash,result_json) VALUES (?,?,?,?,?)',(lesson_id,block_id,request.request_id,digest,result.model_dump_json()))
+  from app.services.answer_events import record_event
+  record_event(db,lesson_id,block_id,'review',cursor.lastrowid,result.is_correct,result.feedback,result.hint,request.value.model_dump_json())
   return result

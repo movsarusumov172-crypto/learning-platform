@@ -350,7 +350,17 @@ class LearningService:
                 {block_id: value.model_dump() for block_id, value in answers.items()},
                 sort_keys=True, ensure_ascii=True, separators=(",", ":"),
             )
-            fingerprint = sha256(canonical.encode()).hexdigest()
+            answer_hash = sha256(canonical.encode()).hexdigest()
+            if submission.request_id is not None:
+                request_key = connection.execute(
+                    "SELECT answer_hash, request_hash FROM submission_request_keys WHERE lesson_id=? AND request_id=?",
+                    (lesson_id, submission.request_id),
+                ).fetchone()
+                if request_key is not None and request_key["answer_hash"] != answer_hash:
+                    raise ApiError(409, "request_conflict", "Request ID was already used with different answers.")
+                fingerprint = sha256(json.dumps([submission.request_id, answer_hash]).encode()).hexdigest()
+            else:
+                fingerprint = answer_hash
             previous = replay_or_check_open(connection, lesson, fingerprint)
             if previous is not None:
                 return previous
@@ -372,6 +382,13 @@ class LearningService:
 
         with connect(self.database_path, write=True) as connection:
             lesson = require_submittable_lesson(connection, credentials, lesson_id)
+            if submission.request_id is not None:
+                request_key = connection.execute(
+                    "SELECT answer_hash FROM submission_request_keys WHERE lesson_id=? AND request_id=?",
+                    (lesson_id, submission.request_id),
+                ).fetchone()
+                if request_key is not None and request_key["answer_hash"] != answer_hash:
+                    raise ApiError(409, "request_conflict", "Request ID was already used with different answers.")
             previous = replay_or_check_open(connection, lesson, fingerprint)
             if previous is not None:
                 return previous
@@ -390,10 +407,18 @@ class LearningService:
                 feedback="Урок пройден." if completed else "Изучите подсказки и попробуйте ещё раз.",
                 results=results, progress=progress_for(lessons),
             )
-            connection.execute(
+            cursor = connection.execute(
                 "INSERT INTO attempts (lesson_id, request_hash, answers_json, result_json) VALUES (?, ?, ?, ?)",
                 (lesson_id, fingerprint, canonical, result.model_dump_json()),
             )
+            if submission.request_id is not None:
+                connection.execute("INSERT INTO submission_request_keys(lesson_id,request_id,answer_hash,request_hash) VALUES (?,?,?,?)",
+                                   (lesson_id, submission.request_id, answer_hash, fingerprint))
+            from app.services.answer_events import record_event
+            for block_result in results:
+                record_event(connection, lesson_id, block_result.block_id, "lesson", cursor.lastrowid,
+                             block_result.is_correct, block_result.feedback, block_result.hint,
+                             answers[block_result.block_id].model_dump_json())
             from app.services.review import initial_interval
             connection.executemany(
                 "INSERT OR IGNORE INTO review_items(lesson_id,block_id,due_at) VALUES (?,?,unixepoch()+?)",

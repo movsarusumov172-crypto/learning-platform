@@ -16,7 +16,7 @@ from app.models.submission import Submission, SubmissionResult
 from app.services.learning import LearningService
 from app.services.directions import learning_directions
 from app.services.statistics import statistics
-from app.services.mistakes import Mistake, RetryRequest, RetryResult, mistakes, retry_mistake
+from app.services.mistakes import Mistake, MistakeSummary, MistakeHistoryItem, RetryRequest, RetryResult, mistakes, retry_mistake, mistake_summary, mistake_history
 from app.services.diagnostic_flow import start_diagnostic, submit_diagnostic
 from app.services.mentor import mentor_message
 
@@ -56,8 +56,24 @@ def diagnostic_submission(path_id: str, lesson_id: str, payload: Submission, req
 
 
 @router.get("/mistakes", response_model=list[Mistake])
-def list_mistakes(request: Request) -> list[Mistake]:
-    return mistakes(service(request), credentials(request))
+def list_mistakes(request: Request, path_id: str | None = None, topic: str | None = None,
+                  status: Literal["unresolved", "corrected", "all"] = "unresolved") -> list[Mistake]:
+    return mistakes(service(request), credentials(request), path_id, topic, status)
+
+
+@router.get("/mistakes/summary", response_model=MistakeSummary)
+def mistakes_summary(request: Request, path_id: str | None = None, topic: str | None = None) -> MistakeSummary:
+    return mistake_summary(service(request), credentials(request), path_id, topic)
+
+
+@router.get("/mistakes/training", response_model=list[Mistake])
+def mistakes_training(request: Request, path_id: str | None = None, topic: str | None = None) -> list[Mistake]:
+    return mistakes(service(request), credentials(request), path_id, topic, "unresolved")[:50]
+
+
+@router.get("/lessons/{lesson_id}/mistakes/{block_id}/history", response_model=list[MistakeHistoryItem])
+def list_mistake_history(lesson_id: str, block_id: str, request: Request) -> list[MistakeHistoryItem]:
+    return mistake_history(service(request), credentials(request), lesson_id, block_id)
 
 
 @router.post("/lessons/{lesson_id}/mistakes/{block_id}/attempts", response_model=RetryResult)
