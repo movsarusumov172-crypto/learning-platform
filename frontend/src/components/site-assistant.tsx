@@ -28,10 +28,12 @@ export function SiteAssistant() {
   const [position, setPosition] = useState<Point | null>(null);
   const [panel, setPanel] = useState<Point | null>(null);
   const [message, setMessage] = useState("");
+  const [material, setMaterial] = useState<{ name: string; text: string } | null>(null);
   const [messages, setMessages] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState("");
   const sending = useRef(false);
+  const chat = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; width: number; height: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -40,9 +42,24 @@ export function SiteAssistant() {
     if (trigger.current) setPanel(panelPosition(trigger.current.getBoundingClientRect()));
   }
   useEffect(() => {
+    function attach(event: Event) {
+      const detail: unknown = (event as CustomEvent<unknown>).detail;
+      if (!detail || typeof detail !== "object" || !("text" in detail) || !("name" in detail)) return;
+      if (typeof detail.text !== "string" || typeof detail.name !== "string" || !detail.text.trim()) return;
+      setMaterial({ name: detail.name, text: detail.text });
+      updatePanel();
+      setOpen(true);
+    }
+    window.addEventListener("mentor-attach-material", attach);
+    return () => window.removeEventListener("mentor-attach-material", attach);
+  }, []);
+  useEffect(() => {
     window.addEventListener("resize", updatePanel);
     return () => window.removeEventListener("resize", updatePanel);
   }, []);
+  useEffect(() => {
+    if (chat.current) chat.current.scrollTop = chat.current.scrollHeight;
+  }, [messages, pending, error, open]);
   function startDrag(event: PointerEvent<HTMLButtonElement>) {
     setMoving(true);
     const rect = event.currentTarget.getBoundingClientRect();
@@ -69,15 +86,18 @@ export function SiteAssistant() {
   }
   async function sendMessage() {
     const question = message.trim();
-    if (!question || sending.current) return;
+    if (!question || sending.current || material) return;
     sending.current = true;
     setPending(true);
     setError("");
+    setMessage("");
+    setMessages((items) => [...items, { role: "user", text: question }]);
     try {
       const answer = await askMentor(question);
-      setMessages((items) => [...items, { role: "user", text: question }, { role: "assistant", text: answer }]);
-      setMessage("");
+      setMessages((items) => [...items, { role: "assistant", text: answer }]);
     } catch (err) {
+      setMessages((items) => items.slice(0, -1));
+      setMessage(question);
       setError(err instanceof Error ? err.message : "Не удалось отправить сообщение. Попробуй снова.");
     } finally {
       sending.current = false;
@@ -97,16 +117,17 @@ export function SiteAssistant() {
           <div><strong>Твой помощник</strong><span>Наставник по обучению</span></div>
           <button type="button" onClick={() => setOpen(false)} aria-label="Закрыть помощника"><X size={19} /></button>
         </header>
-        <div className="assistant-chat" role="log" aria-label="Сообщения">
+        <div ref={chat} className="assistant-chat" role="log" aria-label="Сообщения">
           <div className="assistant-chat-bubble">Привет! Я помогу тебе разобраться с платформой и учебной темой.</div>
           {messages.map((item, index) => <div key={index} className={`assistant-chat-bubble ${item.role === "user" ? "assistant-chat-user" : "assistant-chat-reply"}`}>{item.text}</div>)}
           {pending && <p className="assistant-chat-status" role="status">Наставник думает…</p>}
           {error && <p className="assistant-chat-error" role="alert">{error}</p>}
         </div>
+        {material && <div className="assistant-material" role="status"><div><strong>Материал: {material.name}</strong><span>Текст будет передан наставнику вместе с вопросом, когда подключат обработку. Пока он остаётся в этой вкладке.</span></div><button type="button" onClick={() => setMaterial(null)} aria-label="Убрать материал"><X size={16} /></button></div>}
         <form className="assistant-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(); }}>
           <label className="sr-only" htmlFor="assistant-message">Сообщение помощнику</label>
           <textarea id="assistant-message" value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Напиши сообщение…" rows={1} maxLength={2000} disabled={pending} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void sendMessage(); } }} />
-          <button type="submit" disabled={pending || !message.trim()} aria-label="Отправить сообщение"><Send size={18} /></button>
+          <button type="submit" disabled={pending || !message.trim() || Boolean(material)} aria-label="Отправить сообщение"><Send size={18} /></button>
         </form>
       </section>}
       <button ref={trigger} type="button" className={`assistant-trigger ${open || moving ? "is-awake" : "is-sleeping"}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={toggle} aria-label={open ? "Закрыть помощника" : "Открыть помощника"} aria-expanded={open}>

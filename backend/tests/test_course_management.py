@@ -30,7 +30,7 @@ class CourseManagementTests(TestCase):
                 self.assertTrue(all(response.status_code == 204 for response in responses))
                 self.assertEqual(client.get("/api/v1/learning-paths").json(), [])
                 self.assertEqual(len(client.get("/api/v1/learning-paths?lifecycle=archived").json()), 1)
-                self.assertEqual(client.get("/api/v1/statistics").json()["total_lessons"], 2)
+                self.assertEqual(client.get("/api/v1/statistics").json()["total_lessons"], 10)
                 with TestClient(create_app(settings)) as restarted:
                     restarted.cookies.update(client.cookies)
                     self.assertEqual(len(restarted.get("/api/v1/learning-paths?lifecycle=archived").json()), 1)

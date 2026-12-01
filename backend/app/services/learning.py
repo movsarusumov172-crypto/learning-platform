@@ -7,16 +7,66 @@ from uuid import uuid4
 from app.database.connection import connect
 from app.database.identity import Credentials, learning_owner, new_guest, require_account, require_learning_owner
 from app.database.learning_store import owned_lesson, owned_path, path_lessons, set_status
+from pydantic import Field, ValidationError
+
+from app.models import ContractModel
 from app.models.learning import CreatePath, LearningPath, MapLesson, MapStage, Progress
 from app.models.lesson import PublicLesson
 from app.models.submission import BlockResult, Score, SubmissionResult, validate_submission
+from app.services.directions import catalog_topic, starter_direction_for_topic
 from app.services.errors import ApiError
-from app.services.lesson_engine import AssessmentUnavailable, LessonContext, LessonEngine, PrivateAssessment
+from app.services.lesson_engine import LessonEngine, PrivateAssessment
+from app.services.published_engine import PublishedEngineCourse
+from app.services.starter_courses import starter_lessons
 from app.services.reference_course import (
-    COURSE_TITLE, COURSE_TOPIC, DIRECTION_ID, SPECIALIZATION_ID, STAGE_TITLE,
+    COURSE_TITLE, DIRECTION_ID, STAGE_TITLE,
 )
 
 ANSWERABLE = {"multiple_choice", "text_input", "practice"}
+
+
+class CourseLesson(ContractModel):
+    title: str = Field(min_length=1)
+    objective: str = Field(min_length=1)
+
+
+class CourseStage(ContractModel):
+    title: str = Field(min_length=1)
+    lessons: list[CourseLesson] = Field(min_length=1)
+
+
+class CourseDraft(ContractModel):
+    title: str = Field(min_length=1)
+    stages: list[CourseStage] = Field(min_length=1)
+
+
+def checked_course(value: object) -> CourseDraft:
+    try:
+        course = CourseDraft.model_validate(value)
+        texts = [course.title]
+        for stage in course.stages:
+            texts.append(stage.title)
+            for lesson in stage.lessons:
+                texts.extend((lesson.title, lesson.objective))
+        if any(not text.strip() for text in texts):
+            raise ValueError("Course fields must not be blank")
+        return course
+    except (ValidationError, ValueError):
+        raise ApiError(
+            503, "generation_unavailable", "Course generation is temporarily unavailable.",
+        ) from None
+
+
+def save_content(connection: Connection, lesson_id: str, blocks: list, assessments: list) -> None:
+    connection.executemany(
+        "INSERT INTO lesson_blocks (lesson_id, block_id, position, public_json) VALUES (?, ?, ?, ?)",
+        [(lesson_id, block.id, index, block.model_dump_json(exclude_none=True))
+         for index, block in enumerate(blocks)],
+    )
+    connection.executemany(
+        "INSERT INTO assessment_records (lesson_id, block_id, private_json) VALUES (?, ?, ?)",
+        [(lesson_id, record.block_id, record.model_dump_json()) for record in assessments],
+    )
 
 
 def require_path(connection: Connection, owner: int, path_id: str) -> Row:
@@ -90,29 +140,34 @@ class LearningService:
 
     def create_path(self, credentials: Credentials, request: CreatePath) -> tuple[LearningPath, str | None]:
         if request.custom_topic is not None:
-            if request.custom_topic.strip().casefold() != COURSE_TOPIC.casefold():
-                return self.create_generated_path(credentials, request)
-        elif request.direction_id != DIRECTION_ID or request.specialization_id not in {None, SPECIALIZATION_ID}:
+            direction_id = starter_direction_for_topic(request.custom_topic)
+            if direction_id is None:
+                if isinstance(self.engine, PublishedEngineCourse):
+                    return self.create_generated_path(credentials, request, request.custom_topic.strip())
+                raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
+            topic = catalog_topic(direction_id, None)
+        else:
+            direction_id = request.direction_id
+            topic = catalog_topic(direction_id, request.specialization_id)
+        if direction_id is None or topic is None:
             raise ApiError(404, "direction_not_found", "Direction or specialization not found.")
 
         path_id, stage_id = uuid4().hex, uuid4().hex
         snapshots = []
-        for lesson_key, title in self.engine.lessons:
-            context = LessonContext(lesson_key, COURSE_TOPIC, request.current_level, request.learning_goal)
-            blocks, assessments = self.engine.generate_lesson(context)
+        for starter in starter_lessons(direction_id):
             lesson = PublicLesson.model_validate({
                 "contract_version": "1.0", "id": uuid4().hex, "path_id": path_id,
-                "title": title, "status": "not_started",
-                "blocks": [block.model_dump(exclude_none=True) for block in blocks],
+                "title": starter.title, "status": "not_started",
+                "blocks": [block.model_dump(exclude_none=True) for block in starter.blocks],
             })
-            checked = [PrivateAssessment.model_validate(record.model_dump()) for record in assessments]
             answerable_ids = {block.id for block in lesson.blocks if block.type in ANSWERABLE}
             if (
-                not answerable_ids or {record.block_id for record in checked} != answerable_ids
-                or len(checked) != len(answerable_ids)
+                not answerable_ids
+                or {record.block_id for record in starter.assessments} != answerable_ids
+                or len(starter.assessments) != len(answerable_ids)
             ):
                 raise RuntimeError("Private criteria must match every answerable block exactly once")
-            snapshots.append((lesson, checked))
+            snapshots.append((lesson, starter.assessments))
 
         new_token = None
         with connect(self.database_path, write=True) as connection:
@@ -123,11 +178,12 @@ class LearningService:
             connection.execute(
                 """INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal)
                    VALUES (?, ?, ?, ?, ?, ?)""",
-                (path_id, owner, COURSE_TITLE, COURSE_TOPIC, request.current_level, request.learning_goal),
+                (path_id, owner, COURSE_TITLE if direction_id == DIRECTION_ID else topic, topic,
+                 request.current_level, request.learning_goal),
             )
             connection.execute(
                 "INSERT INTO stages (id, path_id, position, title) VALUES (?, ?, 0, ?)",
-                (stage_id, path_id, STAGE_TITLE),
+                (stage_id, path_id, STAGE_TITLE if direction_id == DIRECTION_ID else "Основы"),
             )
             for position, (lesson, assessments) in enumerate(snapshots):
                 connection.execute(
@@ -150,27 +206,21 @@ class LearningService:
             response = map_path(require_path(connection, owner, path_id), path_lessons(connection, path_id))
         return response, new_token
 
-    @staticmethod
-    def save_generated_content(connection: Connection, lesson_id: str, blocks, assessments) -> None:
-        connection.executemany(
-            "INSERT INTO lesson_blocks (lesson_id, block_id, position, public_json) VALUES (?, ?, ?, ?)",
-            [(lesson_id, block.id, index, block.model_dump_json(exclude_none=True))
-             for index, block in enumerate(blocks)],
+    def create_generated_path(
+        self, credentials: Credentials, request: CreatePath, topic: str,
+    ) -> tuple[LearningPath, str | None]:
+        if not isinstance(self.engine, PublishedEngineCourse):
+            raise RuntimeError("Generated courses require an AI engine")
+        course = checked_course(self.engine.generate_course_draft(
+            topic=topic, goal=request.learning_goal, level=request.current_level,
+        ))
+        first_stage = course.stages[0]
+        first_lesson = first_stage.lessons[0]
+        blocks, assessments = self.engine.generate_content(
+            topic=topic, goal=request.learning_goal, level=request.current_level,
+            course_title=course.title, stage_title=first_stage.title,
+            lesson_title=first_lesson.title, lesson_objective=first_lesson.objective,
         )
-        connection.executemany(
-            "INSERT INTO assessment_records (lesson_id, block_id, private_json) VALUES (?, ?, ?)",
-            [(lesson_id, record.block_id, record.model_dump_json()) for record in assessments],
-        )
-
-    def create_generated_path(self, credentials: Credentials, request: CreatePath) -> tuple[LearningPath, str | None]:
-        generator = getattr(self.engine, "generate_custom_course", None)
-        if generator is None:
-            raise ApiError(503, "generation_unavailable", "Course generation is unavailable.")
-        topic = request.custom_topic.strip()
-        try:
-            course, blocks, assessments = generator(topic, request.learning_goal, request.current_level)
-        except AssessmentUnavailable:
-            raise ApiError(503, "generation_unavailable", "Course generation is unavailable. Please try again.") from None
         path_id = uuid4().hex
         new_token = None
         with connect(self.database_path, write=True) as connection:
@@ -178,23 +228,30 @@ class LearningService:
             if owner is None:
                 owner, new_token = new_guest(connection)
             connection.execute(
-                "INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal) VALUES (?, ?, ?, ?, ?, ?)",
-                (path_id, owner, course["title"], topic, request.current_level, request.learning_goal),
+                "INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal) "
+                "VALUES (?, ?, ?, ?, ?, ?)",
+                (path_id, owner, course.title, topic, request.current_level, request.learning_goal),
             )
-            first = True
-            for stage_index, stage in enumerate(course["stages"]):
+            for stage_index, stage in enumerate(course.stages):
                 stage_id = uuid4().hex
-                connection.execute("INSERT INTO stages (id, path_id, position, title) VALUES (?, ?, ?, ?)",
-                                   (stage_id, path_id, stage_index, stage["title"]))
-                for lesson_index, item in enumerate(stage["lessons"]):
+                connection.execute(
+                    "INSERT INTO stages (id, path_id, position, title) VALUES (?, ?, ?, ?)",
+                    (stage_id, path_id, stage_index, stage.title),
+                )
+                for lesson_index, lesson in enumerate(stage.lessons):
                     lesson_id = uuid4().hex
-                    connection.execute("INSERT INTO lessons (id, stage_id, position, title, objective) VALUES (?, ?, ?, ?, ?)",
-                                       (lesson_id, stage_id, lesson_index, item["title"], item["objective"]))
-                    connection.execute("INSERT INTO lesson_progress (lesson_id, status) VALUES (?, ?)",
-                                       (lesson_id, "available" if first else "locked"))
+                    first = stage_index == 0 and lesson_index == 0
+                    connection.execute(
+                        "INSERT INTO lessons (id, stage_id, position, title, objective) "
+                        "VALUES (?, ?, ?, ?, ?)",
+                        (lesson_id, stage_id, lesson_index, lesson.title, lesson.objective),
+                    )
+                    connection.execute(
+                        "INSERT INTO lesson_progress (lesson_id, status) VALUES (?, ?)",
+                        (lesson_id, "available" if first else "locked"),
+                    )
                     if first:
-                        self.save_generated_content(connection, lesson_id, blocks, assessments)
-                        first = False
+                        save_content(connection, lesson_id, blocks, assessments)
             response = map_path(require_path(connection, owner, path_id), path_lessons(connection, path_id))
         return response, new_token
 
@@ -235,7 +292,7 @@ class LearningService:
             return progress_for(path_lessons(connection, path_id))
 
     def start_lesson(self, credentials: Credentials, path_id: str, lesson_id: str) -> PublicLesson:
-        def checked(connection):
+        with connect(self.database_path) as connection:
             lesson = owned_lesson(connection, require_learning_owner(connection, credentials), lesson_id)
             if lesson is None or lesson["path_id"] != path_id:
                 raise ApiError(404, "lesson_not_found", "Lesson not found.")
@@ -243,29 +300,36 @@ class LearningService:
                 raise ApiError(409, "lesson_locked", "Complete the previous lesson first.")
             if lesson["status"] == "completed":
                 raise ApiError(409, "lesson_completed", "This lesson is already completed.")
-            return lesson
-
-        with connect(self.database_path) as connection:
-            lesson = checked(connection)
-            exists = connection.execute("SELECT 1 FROM lesson_blocks WHERE lesson_id = ? LIMIT 1", (lesson_id,)).fetchone()
-        generated = None
-        if not exists:
-            generator = getattr(self.engine, "generate_custom_lesson", None)
-            if generator is None or not lesson["objective"]:
-                raise ApiError(503, "generation_unavailable", "Lesson generation is unavailable.")
-            try:
-                generated = generator(topic=lesson["topic"], goal=lesson["learning_goal"], level=lesson["current_level"],
-                                      course_title=lesson["path_title"], stage_title=lesson["stage_title"],
-                                      lesson_title=lesson["title"], lesson_objective=lesson["objective"])
-            except AssessmentUnavailable:
-                raise ApiError(503, "generation_unavailable", "Lesson generation is unavailable. Please try again.") from None
+            context = connection.execute(
+                "SELECT lp.topic, lp.learning_goal, lp.current_level, lp.title AS course_title, "
+                "s.title AS stage_title, l.title AS lesson_title, l.objective "
+                "FROM lessons l JOIN stages s ON s.id = l.stage_id "
+                "JOIN learning_paths lp ON lp.id = s.path_id WHERE l.id = ?", (lesson_id,),
+            ).fetchone()
+            has_blocks = connection.execute(
+                "SELECT 1 FROM lesson_blocks WHERE lesson_id = ? LIMIT 1", (lesson_id,),
+            ).fetchone() is not None
+        content = None
+        if not has_blocks:
+            if context["objective"] is None or not isinstance(self.engine, PublishedEngineCourse):
+                raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
+            content = self.engine.generate_content(
+                topic=context["topic"], goal=context["learning_goal"], level=context["current_level"],
+                course_title=context["course_title"], stage_title=context["stage_title"],
+                lesson_title=context["lesson_title"], lesson_objective=context["objective"],
+            )
         with connect(self.database_path, write=True) as connection:
-            lesson = checked(connection)
-            exists = connection.execute("SELECT 1 FROM lesson_blocks WHERE lesson_id = ? LIMIT 1", (lesson_id,)).fetchone()
-            if not exists:
-                if generated is None:
-                    raise ApiError(503, "generation_unavailable", "Lesson generation is unavailable.")
-                self.save_generated_content(connection, lesson_id, *generated)
+            lesson = owned_lesson(connection, require_learning_owner(connection, credentials), lesson_id)
+            if lesson is None or lesson["path_id"] != path_id:
+                raise ApiError(404, "lesson_not_found", "Lesson not found.")
+            if lesson["status"] == "locked":
+                raise ApiError(409, "lesson_locked", "Complete the previous lesson first.")
+            if lesson["status"] == "completed":
+                raise ApiError(409, "lesson_completed", "This lesson is already completed.")
+            if content is not None and connection.execute(
+                "SELECT 1 FROM lesson_blocks WHERE lesson_id = ? LIMIT 1", (lesson_id,),
+            ).fetchone() is None:
+                save_content(connection, lesson_id, *content)
             set_status(connection, lesson_id, "in_progress")
             return public_lesson(connection, lesson, "in_progress")
 

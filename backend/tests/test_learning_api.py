@@ -31,8 +31,15 @@ class LearningApiTests(TestCase):
         response = client.post(f"{PREFIX}/learning-paths", json=CREATE_PATH)
         self.assertEqual(response.status_code, 201, response.text)
         path = response.json()
-        first, second = path["stages"][0]["lessons"]
+        first, second = path["stages"][0]["lessons"][:2]
         return path["id"], first["id"], second["id"], response
+
+    def test_catalog_topic_works_when_generation_disabled(self) -> None:
+        response = self.client.post(f"{PREFIX}/learning-paths", json={
+            "direction_id": "english", "current_level": "beginner", "learning_goal": "Учиться",
+        })
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(len(response.json()["stages"][0]["lessons"]), 10)
 
     def test_reference_course_from_guest_to_completed_after_restart(self) -> None:
         directions = self.client.get(f"{PREFIX}/directions").json()["directions"]
@@ -72,7 +79,7 @@ class LearningApiTests(TestCase):
         passed = self.client.post(first_submission, json={"answers": CORRECT_ANSWERS})
         self.assertEqual(passed.status_code, 200)
         self.assertEqual(passed.json()["status"], "completed")
-        self.assertEqual(passed.json()["progress"], {"completed_lessons": 1, "total_lessons": 2})
+        self.assertEqual(passed.json()["progress"], {"completed_lessons": 1, "total_lessons": 10})
         replay = self.client.post(first_submission, json={"answers": list(reversed(CORRECT_ANSWERS))})
         self.assertEqual(replay.json(), passed.json())
         self.assertEqual(self.client.post(first_start).status_code, 409)
@@ -81,7 +88,7 @@ class LearningApiTests(TestCase):
             restarted.cookies.update(self.client.cookies)
             path = restarted.get(path_url).json()
             self.assertEqual([lesson["status"] for lesson in path["stages"][0]["lessons"]], [
-                "completed", "available",
+                "completed", "available", *(["locked"] * 8),
             ])
             self.assertEqual(restarted.get(f"{path_url}/progress").json(), passed.json()["progress"])
             self.assertEqual(restarted.post(first_submission, json={"answers": CORRECT_ANSWERS}).json(), passed.json())
@@ -89,8 +96,8 @@ class LearningApiTests(TestCase):
             final = restarted.post(f"{PREFIX}/lessons/{second}/submissions", json={"answers": [
                 {"block_id": "output-value", "value": {"text": "5"}},
             ]})
-            self.assertEqual(final.json()["progress"], {"completed_lessons": 2, "total_lessons": 2})
-            self.assertEqual(restarted.get(path_url).json()["status"], "completed")
+            self.assertEqual(final.json()["progress"], {"completed_lessons": 2, "total_lessons": 10})
+            self.assertEqual(restarted.get(path_url).json()["status"], "active")
 
         with connect(self.settings.database_path) as connection:
             self.assertEqual(connection.execute("SELECT count(*) FROM attempts").fetchone()[0], 3)

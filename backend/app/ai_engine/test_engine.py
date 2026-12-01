@@ -170,6 +170,15 @@ class GeneratedLessonTests(unittest.IsolatedAsyncioTestCase):
     async def test_returns_public_blocks_and_separate_assessments(self) -> None:
         self.assertEqual(await self.generate(self.lesson), self.lesson)
 
+    async def test_accepts_json_in_markdown_fence(self) -> None:
+        raw = "```json\n" + json.dumps(self.lesson, ensure_ascii=False) + "\n```"
+        result = await generate_lesson(
+            FakeProvider(raw), topic="Английский", goal="Общение", level="beginner",
+            course_title="Курс", stage_title="Начало", lesson_title="Приветствие",
+            lesson_objective="Поздороваться",
+        )
+        self.assertEqual(result, self.lesson)
+
     async def test_rejects_missing_theory_and_private_records(self) -> None:
         missing_theory = deepcopy(self.lesson)
         missing_theory["blocks"].pop(0)
@@ -354,6 +363,25 @@ class AdaptationTests(unittest.IsolatedAsyncioTestCase):
 
 
 class TookenProviderTests(unittest.IsolatedAsyncioTestCase):
+    async def test_vsellm_configuration_uses_its_own_endpoint_and_model(self) -> None:
+        settings = {"LEARNING_LLM_PROVIDER": "vsellm", "VSELLM_API_KEY": "test"}
+        with patch.dict("os.environ", settings, clear=True):
+            provider = TookenProvider.from_environment()
+        body = b'{"choices":[{"finish_reason":"stop","message":{"content":"ok"}}]}'
+        with patch("engine.urllib.request.build_opener") as create_opener:
+            create_opener.return_value.open.return_value = io.BytesIO(body)
+            self.assertEqual(await provider.generate(
+                system_prompt="rules", user_data="data", max_output_tokens=10
+            ), "ok")
+        request = create_opener.return_value.open.call_args.args[0]
+        self.assertEqual(request.full_url, "https://api.vsellm.ru/v1/chat/completions")
+        self.assertEqual(json.loads(request.data)["model"], "google/gemini-3.8-flash")
+
+    def test_unknown_provider_is_rejected(self) -> None:
+        with patch.dict("os.environ", {"LEARNING_LLM_PROVIDER": "unknown"}, clear=True):
+            with self.assertRaises(ValueError):
+                TookenProvider.from_environment()
+
     async def test_request_separates_system_and_user_data(self) -> None:
         provider = TookenProvider(api_key="test-key", model="test-model")
         body = b'{"choices":[{"finish_reason":"stop","message":{"content":"ok"}}]}'

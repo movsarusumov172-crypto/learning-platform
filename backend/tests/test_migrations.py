@@ -17,7 +17,7 @@ class MigrationTests(TestCase):
         migrate(self.path)
         migrate(self.path)
         with connect(self.path) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 7)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 8)
             names = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
             self.assertEqual(names, {
                 "guest_sessions", "learning_paths", "stages", "lessons", "lesson_blocks",
@@ -53,3 +53,22 @@ class MigrationTests(TestCase):
             self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 0)
             names = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
             self.assertEqual(names, {"stages"})
+
+    def test_both_version_six_schemas_upgrade_without_data_loss(self):
+        for variant in ("course_management", "lesson_objectives"):
+            with self.subTest(variant=variant):
+                path = self.path.with_name(variant + ".sqlite3")
+                initialize_database(path)
+                with connect(path, write=True) as connection:
+                    for name in ("001_learning.sql", "002_accounts.sql", "003_statistics.sql", "004_diagnostics.sql", "005_external_identities.sql", f"006_{variant}.sql"):
+                        connection.executescript((MIGRATION_DIR / name).read_text(encoding="utf-8"))
+                    connection.execute("PRAGMA user_version=6")
+                    connection.execute("INSERT INTO guest_sessions (id, token_hash, expires_at) VALUES (10, 'existing', 1234)")
+                    connection.execute("INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal) VALUES ('path', 10, 'title', 'topic', 'beginner', 'goal')")
+                migrate(path)
+                with connect(path) as connection:
+                    self.assertEqual(connection.execute("SELECT guest_id FROM learning_paths WHERE id='path'").fetchone()[0], 10)
+                    self.assertIn('lifecycle', {row[1] for row in connection.execute('PRAGMA table_info(learning_paths)')})
+                    self.assertIn('objective', {row[1] for row in connection.execute('PRAGMA table_info(lessons)')})
+                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 8)
+                    self.assertEqual(connection.execute('PRAGMA foreign_key_check').fetchall(), [])

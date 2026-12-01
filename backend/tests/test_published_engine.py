@@ -10,6 +10,8 @@ from app.config import Settings
 from app.database.connection import connect
 from app.main import create_app
 from app.services.published_engine import PublishedEngineCourse, find_engine_dir, load_published_module
+from app.services.lesson_engine import LessonContext
+from app.services.learning import save_content
 
 CREATE_PATH = {"direction_id": "programming", "current_level": "beginner", "learning_goal": "Learn Python"}
 ANSWERS = {"answers": [
@@ -49,8 +51,15 @@ class PublishedEngineTests(TestCase):
         self.assertEqual(created.status_code, 201)
         path = created.json()
         stage = path["stages"][0]
-        self.assertEqual(len(stage["lessons"]), 3)
-        first, next_lesson, _ = stage["lessons"]
+        self.assertEqual(len(stage["lessons"]), 10)
+        first, next_lesson = stage["lessons"][:2]
+        blocks, assessments = self.engine.generate_lesson(
+            LessonContext("programming-intro", "Python", "beginner", "Learn Python")
+        )
+        with connect(self.settings.database_path, write=True) as connection:
+            connection.execute("DELETE FROM assessment_records WHERE lesson_id = ?", (first["id"],))
+            connection.execute("DELETE FROM lesson_blocks WHERE lesson_id = ?", (first["id"],))
+            save_content(connection, first["id"], blocks, assessments)
         base = f"/api/v1/learning-paths/{path['id']}"
         lesson = client.post(f"{base}/lessons/{first['id']}/start").json()
         self.assertEqual(lesson["contract_version"], "1.0")
