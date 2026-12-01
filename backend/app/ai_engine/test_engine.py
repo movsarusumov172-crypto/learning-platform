@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from engine import SAFE_HINT, ProviderError, TookenProvider, evaluate_answer
 from engine import generate_course, generate_diagnostic_lesson, generate_followup_exercise
-from engine import generate_hint, summarize_result
+from engine import generate_hint, generate_lesson, summarize_result
 from engine import validate_public_blocks_json
 
 
@@ -131,6 +131,62 @@ class LearningOperationTests(unittest.IsolatedAsyncioTestCase):
         provider = HintProvider('{"hint":"Ответ — 42."}', '{"safe":"yes"}')
         with self.assertRaises(ProviderError):
             await generate_hint(provider, question="Вопрос", answer="Ответ")
+
+
+class GeneratedLessonTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        self.lesson = {
+            "blocks": [
+                {
+                    "id": "theory", "type": "theory",
+                    "content": {"format": "markdown", "body": "Тема"},
+                },
+                {"id": "choice", "type": "multiple_choice", "content": {
+                    "prompt": "Выбери", "options": [{"id": "a", "text": "Да"}],
+                }},
+                {"id": "text", "type": "text_input", "content": {"prompt": "Объясни"}},
+                {"id": "practice", "type": "practice", "content": {"prompt": "Примени"}},
+            ],
+            "assessments": [
+                {"block_id": "choice", "evaluation_mode": "choice", "criteria": {"expected": "a"}},
+                {
+                    "block_id": "text", "evaluation_mode": "semantic",
+                    "criteria": {"rubric": "Смысл"},
+                },
+                {
+                    "block_id": "practice", "evaluation_mode": "semantic",
+                    "criteria": {"rubric": "Смысл"},
+                },
+            ],
+        }
+
+    async def generate(self, lesson: dict) -> dict:
+        return await generate_lesson(
+            FakeProvider(json.dumps(lesson, ensure_ascii=False)), topic="Английский",
+            goal="Общение", level="beginner", course_title="Курс", stage_title="Начало",
+            lesson_title="Приветствие", lesson_objective="Поздороваться",
+        )
+
+    async def test_returns_public_blocks_and_separate_assessments(self) -> None:
+        self.assertEqual(await self.generate(self.lesson), self.lesson)
+
+    async def test_rejects_missing_theory_and_private_records(self) -> None:
+        missing_theory = deepcopy(self.lesson)
+        missing_theory["blocks"].pop(0)
+        missing_record = deepcopy(self.lesson)
+        missing_record["assessments"].pop()
+        for lesson in (missing_theory, missing_record):
+            with self.subTest(lesson=lesson), self.assertRaises(ProviderError):
+                await self.generate(lesson)
+
+    async def test_rejects_invalid_choice_and_public_answer(self) -> None:
+        invalid_choice = deepcopy(self.lesson)
+        invalid_choice["assessments"][0]["criteria"]["expected"] = "missing"
+        public_answer = deepcopy(self.lesson)
+        public_answer["blocks"][1]["content"]["answer"] = "a"
+        for lesson in (invalid_choice, public_answer):
+            with self.subTest(lesson=lesson), self.assertRaises(ProviderError):
+                await self.generate(lesson)
 
 
 class DiagnosticGenerationTests(unittest.IsolatedAsyncioTestCase):
