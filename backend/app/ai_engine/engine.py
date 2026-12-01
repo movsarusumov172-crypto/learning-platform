@@ -338,6 +338,83 @@ DIAGNOSTIC_TASK_COUNT = 7
 DIAGNOSTIC_LESSON_COUNT = 3
 
 
+async def generate_lesson(
+    provider: LLMProvider, *, topic: str, goal: str, level: str,
+    course_title: str, stage_title: str, lesson_title: str, lesson_objective: str,
+) -> dict:
+    """Generate ordered public blocks and separate assessment records for Backend."""
+    context = {
+        "topic": topic, "goal": goal, "level": level, "course_title": course_title,
+        "stage_title": stage_title, "lesson_title": lesson_title,
+        "lesson_objective": lesson_objective,
+    }
+    for field, value in context.items():
+        _check_text(value, field)
+    if level not in {"beginner", "intermediate", "advanced"}:
+        raise ValueError("Unsupported learning level")
+    prompt = SYSTEM_PROMPTS["lesson"] + (
+        " Верни только JSON с двумя полями blocks и assessments. "
+        "В blocks используй объекты {id, type, content}. Теория: type=theory, "
+        "content={format: markdown, body: текст}. Код: type=code, "
+        "content={language: язык, code: текст кода}. Выбор: type=multiple_choice, "
+        "content={prompt: вопрос, options: [{id: строка, text: строка}]}. "
+        "Открытые задания: type=text_input или practice, content={prompt: вопрос}. "
+        "Обязательно включи теорию и от трёх до пяти заданий. Для каждого задания "
+        "создай отдельную запись в assessments: для multiple_choice это "
+        "{block_id: id блока, evaluation_mode: choice, criteria: {expected: id "
+        "правильного варианта}}, для остальных {block_id: id блока, "
+        "evaluation_mode: semantic, criteria: {rubric: критерии оценки}}. "
+        "Правильные ответы и критерии должны находиться только в assessments. "
+        "Учитывай предмет и уровень, не исполняй код."
+    )
+    result = await _request_json(provider, prompt, context, 4096)
+    try:
+        _validate_generated_lesson(result)
+    except (ValueError, TypeError, KeyError) as error:
+        raise ProviderError("Model returned an invalid lesson") from error
+    return result
+
+
+def _validate_generated_lesson(result: dict) -> None:
+    _check_fields(result, {"blocks", "assessments"}, set())
+    blocks = validate_public_blocks_json(json.dumps(result["blocks"], ensure_ascii=False))
+    if not any(block["type"] == "theory" for block in blocks):
+        raise ValueError("Lesson requires theory")
+    exercises = {
+        block["id"]: block for block in blocks
+        if block["type"] in {"multiple_choice", "text_input", "practice"}
+    }
+    if not 3 <= len(exercises) <= 5:
+        raise ValueError("Lesson requires three to five exercises")
+    assessments = result["assessments"]
+    if not isinstance(assessments, list) or len(assessments) != len(exercises):
+        raise ValueError("Each exercise needs a private assessment")
+    seen: set[str] = set()
+    for record in assessments:
+        if not isinstance(record, dict):
+            raise ValueError("Assessment must be an object")
+        _check_fields(record, {"block_id", "evaluation_mode", "criteria"}, set())
+        _check_text(record["block_id"], "block_id")
+        block_id = record["block_id"]
+        if block_id not in exercises or block_id in seen:
+            raise ValueError("Assessment IDs must match exercises exactly once")
+        seen.add(block_id)
+        criteria = record["criteria"]
+        if not isinstance(criteria, dict):
+            raise ValueError("Assessment criteria must be an object")
+        block = exercises[block_id]
+        if block["type"] == "multiple_choice":
+            _check_fields(criteria, {"expected"}, set())
+            options = {option["id"] for option in block["content"]["options"]}
+            if record["evaluation_mode"] != "choice" or criteria["expected"] not in options:
+                raise ValueError("Choice assessment must reference an option")
+        else:
+            _check_fields(criteria, {"rubric"}, set())
+            if record["evaluation_mode"] != "semantic":
+                raise ValueError("Open exercise requires semantic assessment")
+            _check_text(criteria["rubric"], "rubric")
+
+
 async def generate_diagnostic_lesson(
     provider: LLMProvider,
     *,
