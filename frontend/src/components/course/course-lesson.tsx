@@ -117,6 +117,8 @@ function LessonExercise({ lesson }: { lesson: PublicLesson }) {
   const [nextId, setNextId] = useState<string>();
   const [checking, setChecking] = useState(false);
   const [error, setError] = useState("");
+  const [stepMode, setStepMode] = useState(false);
+  const [stepIndex, setStepIndex] = useState(0);
   const inFlight = useRef<AbortController | null>(null);
   const resultRef = useRef<HTMLDivElement>(null);
   const interactive = lesson.blocks.filter(
@@ -195,6 +197,10 @@ function LessonExercise({ lesson }: { lesson: PublicLesson }) {
           <p>Прочитай материал и ответь на все задания.</p>
         )}
       </header>
+      {interactive.length > 1 && <div className="step-mode-bar">
+        <div><strong>Задания по одному</strong><span>Проверим все ответы вместе в конце урока.</span></div>
+        <button type="button" className="button button-secondary" aria-pressed={stepMode} onClick={() => setStepMode((value) => !value)}>{stepMode ? "Показать все" : "По одному"}</button>
+      </div>}
       <form
         className="learning-exercise"
         onSubmit={(event) => {
@@ -203,7 +209,7 @@ function LessonExercise({ lesson }: { lesson: PublicLesson }) {
         }}
       >
         <LessonRenderer
-          blocks={lesson.blocks}
+          blocks={stepMode ? lesson.blocks.filter((block) => !interactive.some((item) => item.id === block.id) || block.id === interactive[stepIndex]?.id) : lesson.blocks}
           answers={answers}
           feedback={result?.results}
           disabled={checking || done}
@@ -212,6 +218,11 @@ function LessonExercise({ lesson }: { lesson: PublicLesson }) {
             setError("");
           }}
         />
+        {stepMode && interactive.length > 1 && <nav className="step-navigation" aria-label="Навигация по заданиям">
+          <Button variant="secondary" disabled={stepIndex === 0} onClick={() => setStepIndex((index) => index - 1)}>Назад</Button>
+          <span aria-live="polite">Задание {stepIndex + 1} из {interactive.length}</span>
+          <Button variant="secondary" disabled={stepIndex === interactive.length - 1} onClick={() => setStepIndex((index) => index + 1)}>Далее</Button>
+        </nav>}
         <div className="learning-submit">
           {error && <Notice tone="error" title={error} />}
           {result && (
