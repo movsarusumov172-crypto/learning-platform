@@ -17,6 +17,7 @@ from app.services.lesson_engine import (
 from app.services.errors import ApiError
 from app.services.generated_lesson import validate_generated_lesson
 from app.services.reference_course import BLOCK_LIST, ReferenceCourse
+from app.services.provider_limits import RateLimitedProvider
 
 INTRO_KEY = "programming-intro"
 # Backend records for the published first lesson's IDs. These never enter the public block list.
@@ -64,7 +65,7 @@ class PublishedEngineCourse(ReferenceCourse):
 
     def __init__(self, module: ModuleType, provider: object, lesson_file: Path) -> None:
         self.module = module
-        self.provider = provider
+        self.provider = RateLimitedProvider(provider, module.ProviderError)
         self._slots = BoundedSemaphore(2)
         try:
             self._intro_blocks = module.validate_public_blocks_json(lesson_file.read_text(encoding="utf-8"))
@@ -79,7 +80,7 @@ class PublishedEngineCourse(ReferenceCourse):
         try:
             provider = module.TookenProvider.from_environment()
         except ValueError:
-            raise RuntimeError("AI grading requires valid server-side TOOKEN_API_KEY and TOOKEN_MODEL settings") from None
+            raise RuntimeError("AI requires LEARNING_LLM_PROVIDER configuration: tooken uses TOOKEN_API_KEY; vsellm uses VSELLM_API_KEY.") from None
         return cls(module, provider, source / "python_first_lesson.blocks.json")
 
     def generate_course_draft(self, *, topic: str, goal: str, level: str) -> object:

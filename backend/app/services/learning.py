@@ -394,4 +394,9 @@ class LearningService:
                 "INSERT INTO attempts (lesson_id, request_hash, answers_json, result_json) VALUES (?, ?, ?, ?)",
                 (lesson_id, fingerprint, canonical, result.model_dump_json()),
             )
+            from app.services.review import initial_interval
+            connection.executemany(
+                "INSERT OR IGNORE INTO review_items(lesson_id,block_id,due_at) VALUES (?,?,unixepoch()+?)",
+                [(lesson_id, block.id, initial_interval() * 86400) for block in blocks],
+            )
             return result

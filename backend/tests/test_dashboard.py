@@ -1,0 +1,20 @@
+from tempfile import TemporaryDirectory
+from pathlib import Path
+from unittest import TestCase
+from fastapi.testclient import TestClient
+from app.config import Settings
+from app.main import create_app
+from test_learning_api import CREATE_PATH, CORRECT_ANSWERS
+
+class DashboardTests(TestCase):
+ def test_dashboard_uses_real_course_progress_and_time(self):
+  with TemporaryDirectory() as root:
+   app=create_app(Settings(Path(root)/'test.db'))
+   with TestClient(app) as client:
+    p=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); pid=p['id']; lesson=p['stages'][0]['lessons'][0]['id']; second=p['stages'][0]['lessons'][1]['id']
+    client.post(f'/api/v1/learning-paths/{pid}/time',json={'request_id':'1','seconds':42})
+    client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start'); client.post(f'/api/v1/lessons/{lesson}/submissions',json={'answers':CORRECT_ANSWERS})
+    d=client.get('/api/v1/dashboard').json()
+    self.assertEqual(d['completed_lessons'],1); self.assertEqual(d['gamification']['xp'],10); self.assertEqual(d['learning_seconds'],42); self.assertEqual(d['next_lesson']['lesson_id'],second); self.assertEqual(d['review_mastery']['attempts'],0)
+   with TestClient(app) as stranger:
+    stranger.post('/api/v1/guest-session'); self.assertEqual(stranger.get('/api/v1/dashboard').json()['learning_seconds'],0)

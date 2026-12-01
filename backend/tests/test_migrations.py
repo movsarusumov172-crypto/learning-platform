@@ -17,14 +17,14 @@ class MigrationTests(TestCase):
         migrate(self.path)
         migrate(self.path)
         with connect(self.path) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 8)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 13)
             names = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
             self.assertEqual(names, {
                 "guest_sessions", "learning_paths", "stages", "lessons", "lesson_blocks",
                 "assessment_records", "lesson_progress", "attempts",
                 "accounts", "account_sessions", "pending_registrations", "password_resets", "auth_rate_limits",
                 "diagnostics", "diagnostic_attempts",
-                "external_identities",
+                "external_identities", "mistake_retries", "learning_time_events", "learning_profiles", "favorite_lessons", "review_items", "review_attempts",
             })
 
     def test_account_migration_preserves_existing_guest_ownership(self) -> None:
@@ -70,5 +70,24 @@ class MigrationTests(TestCase):
                     self.assertEqual(connection.execute("SELECT guest_id FROM learning_paths WHERE id='path'").fetchone()[0], 10)
                     self.assertIn('lifecycle', {row[1] for row in connection.execute('PRAGMA table_info(learning_paths)')})
                     self.assertIn('objective', {row[1] for row in connection.execute('PRAGMA table_info(lessons)')})
-                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 8)
+                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 13)
                     self.assertEqual(connection.execute('PRAGMA foreign_key_check').fetchall(), [])
+
+    def test_existing_attempts_enter_review_queue_on_upgrade(self):
+        initialize_database(self.path)
+        migrate(self.path)
+        with connect(self.path, write=True) as db:
+            db.execute("INSERT INTO guest_sessions (id, token_hash, expires_at) VALUES (10, 'existing', 1234)")
+            db.execute("INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal) VALUES ('p',10,'title','topic','beginner','goal')")
+            db.execute("INSERT INTO stages(id,path_id,position,title) VALUES ('s','p',0,'stage')")
+            db.execute("INSERT INTO lessons(id,stage_id,position,title) VALUES ('l','s',0,'lesson')")
+            db.execute("INSERT INTO lesson_blocks(lesson_id,block_id,position,public_json) VALUES ('l','b',0,'{}')")
+            db.execute("INSERT INTO assessment_records(lesson_id,block_id,private_json) VALUES ('l','b','{}')")
+            db.execute("INSERT INTO attempts(lesson_id,request_hash,answers_json,result_json) VALUES ('l','hash','{}','{}')")
+            db.execute("DROP TABLE review_attempts")
+            db.execute("DROP TABLE review_items")
+            db.execute("PRAGMA user_version=12")
+        migrate(self.path)
+        with connect(self.path) as db:
+            self.assertEqual(db.execute("SELECT count(*) FROM review_items WHERE lesson_id='l' AND block_id='b'").fetchone()[0],1)
+            self.assertEqual(db.execute("PRAGMA foreign_key_check").fetchall(),[])

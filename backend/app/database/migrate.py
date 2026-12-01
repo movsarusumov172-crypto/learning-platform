@@ -8,6 +8,11 @@ MIGRATIONS = (
     "006_course_management.sql",
     "007_generated_course.sql",
     "008_reconcile_course_schema.sql",
+    "009_mistake_retries.sql",
+    "010_learning_time.sql",
+    "011_learning_profiles.sql",
+    "012_favorites.sql",
+    "013_review.sql",
 )
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 

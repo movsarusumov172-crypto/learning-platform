@@ -97,3 +97,14 @@ class GeneratedCourseTests(TestCase):
         self.assertEqual(response.status_code, 503)
         with connect(self.settings.database_path) as connection:
             self.assertEqual(connection.execute('SELECT count(*) FROM learning_paths').fetchone()[0], 0)
+
+    def test_generation_busy_fails_without_creating_course(self):
+        self.engine._slots.acquire(); self.engine._slots.acquire()
+        try:
+            response=self.client.post('/api/v1/learning-paths',json=self.payload)
+            self.assertEqual(response.status_code,503)
+            self.assertEqual(response.json()['error']['code'],'generation_unavailable')
+            with connect(self.settings.database_path) as connection:
+                self.assertEqual(connection.execute('SELECT count(*) FROM learning_paths').fetchone()[0],0)
+        finally:
+            self.engine._slots.release(); self.engine._slots.release()
