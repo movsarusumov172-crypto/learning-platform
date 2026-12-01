@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { Send, X } from "lucide-react";
+import { askMentor } from "@/lib/mentor-api";
 
 type Point = { x: number; y: number };
 
@@ -27,6 +28,10 @@ export function SiteAssistant() {
   const [position, setPosition] = useState<Point | null>(null);
   const [panel, setPanel] = useState<Point | null>(null);
   const [message, setMessage] = useState("");
+  const [messages, setMessages] = useState<{ role: "user" | "assistant"; text: string }[]>([]);
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const sending = useRef(false);
   const trigger = useRef<HTMLButtonElement>(null);
   const drag = useRef<{ x: number; y: number; left: number; top: number; width: number; height: number; moved: boolean } | null>(null);
   const suppressClick = useRef(false);
@@ -62,6 +67,23 @@ export function SiteAssistant() {
     suppressClick.current = Boolean(drag.current?.moved);
     drag.current = null;
   }
+  async function sendMessage() {
+    const question = message.trim();
+    if (!question || sending.current) return;
+    sending.current = true;
+    setPending(true);
+    setError("");
+    try {
+      const answer = await askMentor(question);
+      setMessages((items) => [...items, { role: "user", text: question }, { role: "assistant", text: answer }]);
+      setMessage("");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Не удалось отправить сообщение. Попробуй снова.");
+    } finally {
+      sending.current = false;
+      setPending(false);
+    }
+  }
   function toggle() {
     if (suppressClick.current) { suppressClick.current = false; return; }
     updatePanel();
@@ -77,12 +99,14 @@ export function SiteAssistant() {
         </header>
         <div className="assistant-chat" role="log" aria-label="Сообщения">
           <div className="assistant-chat-bubble">Привет! Я помогу тебе разобраться с платформой и учебной темой.</div>
-          <p className="assistant-chat-status" role="status">Чат временно недоступен. Подключаем наставника.</p>
+          {messages.map((item, index) => <div key={index} className={`assistant-chat-bubble ${item.role === "user" ? "assistant-chat-user" : "assistant-chat-reply"}`}>{item.text}</div>)}
+          {pending && <p className="assistant-chat-status" role="status">Наставник думает…</p>}
+          {error && <p className="assistant-chat-error" role="alert">{error}</p>}
         </div>
-        <form className="assistant-composer" onSubmit={(event) => event.preventDefault()}>
+        <form className="assistant-composer" onSubmit={(event) => { event.preventDefault(); void sendMessage(); }}>
           <label className="sr-only" htmlFor="assistant-message">Сообщение помощнику</label>
-          <textarea id="assistant-message" value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Напиши сообщение…" rows={1} maxLength={2000} />
-          <button type="submit" disabled aria-label="Отправить сообщение" title="Чат пока недоступен"><Send size={18} /></button>
+          <textarea id="assistant-message" value={message} onChange={(event) => setMessage(event.target.value)} placeholder="Напиши сообщение…" rows={1} maxLength={2000} disabled={pending} onKeyDown={(event) => { if (event.key === "Enter" && !event.shiftKey && !event.nativeEvent.isComposing) { event.preventDefault(); void sendMessage(); } }} />
+          <button type="submit" disabled={pending || !message.trim()} aria-label="Отправить сообщение"><Send size={18} /></button>
         </form>
       </section>}
       <button ref={trigger} type="button" className={`assistant-trigger ${open || moving ? "is-awake" : "is-sleeping"}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={toggle} aria-label={open ? "Закрыть помощника" : "Открыть помощника"} aria-expanded={open}>

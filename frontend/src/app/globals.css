@@ -2091,3 +2091,10 @@ a.learning-lesson-row:hover {
 .assistant-composer button { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; color: #fff; background: #8d8ca5; cursor: not-allowed; }
 @keyframes assistant-alive { 50% { transform: translateY(-2px) scale(1.015); } }
 @media (prefers-reduced-motion: reduce) { .assistant-animal { transition: none; } .assistant-trigger.is-awake .assistant-animal-awake { animation: none; } }
+
+.assistant-chat-bubble + .assistant-chat-bubble { margin-top: 12px; }
+.assistant-chat-user { margin: 12px 0 0 auto; border-radius: 16px 4px 16px 16px; background: #e8e7fa; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-chat-reply { margin-top: 12px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.assistant-chat-error { margin-top: 12px; color: #a23535; font-size: 13px; line-height: 1.5; }
+.assistant-composer button:not(:disabled) { background: #4942bc; cursor: pointer; }
+.assistant-composer button:not(:disabled):hover { background: #39339b; }
