@@ -93,6 +93,9 @@ class AuthApiTests(TestCase):
         self.assertNotIn("Max-Age", session_cookie)
         self.assertIsNone(self.client.cookies.get("learning_guest"))
         self.assertEqual(self.client.get(f"{PATHS}/{path}/progress").json(), before)
+        account_stats = self.client.get("/api/v1/statistics").json()
+        self.assertEqual(account_stats["completed_lessons"], 1)
+        self.assertEqual(account_stats["correct_answers"], 3)
         self.assertEqual(self.client.get(f"{AUTH}/me/learning-paths").json()["learning_paths"][0]["id"], path)
         with closing(TestClient(self.app)) as stale_guest:
             stale_guest.cookies.set("learning_guest", original_guest)
@@ -103,6 +106,7 @@ class AuthApiTests(TestCase):
             self.assertEqual(signed_in.status_code, 200, signed_in.text)
             self.assertIn("Max-Age=2592000", signed_in.headers["Set-Cookie"])
             self.assertEqual(other_device.get(f"{PATHS}/{path}/progress").json(), before)
+            self.assertEqual(other_device.get("/api/v1/statistics").json(), account_stats)
             path_list = other_device.get(f"{AUTH}/me/learning-paths").json()["learning_paths"]
             self.assertEqual(len(path_list), 1)
             self.assertEqual(path_list[0]["stages"][0]["lessons"][0]["status"], "completed")
