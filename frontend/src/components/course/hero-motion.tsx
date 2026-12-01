@@ -23,10 +23,10 @@ export function HeroMotion() {
         muted
         loop
         playsInline
-        preload="none"
-        poster="/prism-notebook.webp"
+        preload="metadata"
+        poster="/study-poster.jpg"
       >
-        <source src="/learning-motion.mp4" type="video/mp4" />
+        <source src="/study-video.mp4" type="video/mp4" />
       </video>
     </div>
   );
