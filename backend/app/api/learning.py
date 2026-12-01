@@ -1,4 +1,5 @@
 from fastapi import APIRouter, Depends, Request, Response
+from typing import Literal
 
 from app.api.security import credentials, protect_learning, set_guest_cookie
 from app.database.connection import connect
@@ -71,6 +72,26 @@ def create_path(payload: CreatePath, request: Request, response: Response) -> Le
     if token is not None:
         set_guest_cookie(request, response, token)
     return path
+
+
+@router.get("/learning-paths")
+def list_paths(request: Request, lifecycle: Literal["active", "archived"] = "active") -> list[LearningPath]:
+    return service(request).list_paths(credentials(request), lifecycle)
+
+
+@router.post("/learning-paths/{path_id}/archive", status_code=204)
+def archive_path(path_id: str, request: Request) -> None:
+    service(request).set_path_lifecycle(credentials(request), path_id, "archived")
+
+
+@router.post("/learning-paths/{path_id}/restore", status_code=204)
+def restore_path(path_id: str, request: Request) -> None:
+    service(request).set_path_lifecycle(credentials(request), path_id, "active")
+
+
+@router.delete("/learning-paths/{path_id}", status_code=204)
+def delete_path(path_id: str, request: Request) -> None:
+    service(request).set_path_lifecycle(credentials(request), path_id, "deleted")
 
 
 @router.get("/learning-paths/{path_id}")

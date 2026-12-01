@@ -3,19 +3,23 @@ from contextlib import closing
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from app.database.connection import connect
 from app.services.published_engine import PublishedEngineCourse, find_engine_dir, load_published_module
 
 
 class Provider:
     def __init__(self):
         self.fail = False
+        self.prompts = []
 
     async def generate(self, *, system_prompt, user_data, max_output_tokens):
+        self.prompts.append(system_prompt)
         if self.fail:
             raise ValueError("provider failed")
         data = json.loads(user_data)
@@ -34,6 +38,26 @@ class Provider:
 
 
 class MentorDiagnosticTests(TestCase):
+    def test_invalid_diagnostic_generation_does_not_store_a_lesson(self):
+        with TemporaryDirectory() as root:
+            directory = find_engine_dir()
+            module = load_published_module(directory)
+            engine = PublishedEngineCourse(module, Provider(), directory / "python_first_lesson.blocks.json")
+            settings = Settings(Path(root) / "test.db")
+            with TestClient(create_app(settings, engine=engine)) as client:
+                path = client.post("/api/v1/learning-paths", json={
+                    "direction_id": "programming", "current_level": "beginner", "learning_goal": "Learn Python",
+                }).json()
+                target = f"/api/v1/learning-paths/{path['id']}/diagnostics"
+                with patch.object(engine.provider, "generate", return_value='{"blocks":[]}'):
+                    response = client.post(target, json={"level": "normal"})
+                self.assertEqual(response.status_code, 503)
+                self.assertEqual(response.json()["error"]["code"], "diagnostic_unavailable")
+                self.assertNotIn("criteria", response.text)
+                with connect(settings.database_path) as connection:
+                    self.assertEqual(connection.execute("SELECT count(*) FROM diagnostics").fetchone()[0], 0)
+                    self.assertEqual(connection.execute("SELECT count(*) FROM diagnostic_attempts").fetchone()[0], 0)
+
     def test_guest_can_use_mentor_before_creating_a_course(self):
         with TemporaryDirectory() as root:
             directory = find_engine_dir()
@@ -49,6 +73,9 @@ class MentorDiagnosticTests(TestCase):
                     "question": "Как начать?", "context": {"page": "/", "topic": "Python"},
                 })
                 self.assertEqual(response.status_code, 200)
+                self.assertIn("без регистрации", engine.provider.prompts[-1])
+                self.assertIn("преподаватель его не назначает", engine.provider.prompts[-1])
+                self.assertIn("нет подтверждённой информации", engine.provider.prompts[-1])
                 self.assertEqual(client.cookies.get("learning_guest"), cookie)
 
     def test_guest_context_diagnostics_retry_and_isolation(self):
