@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/auth/csrf", (route) => route.fulfill({ json: { csrf_token: "test-token" } }));
+});
+
 test("долгая проверка и ошибки сохраняют ответы", async ({ page }) => {
   const path = { id: "p", title: "Python", status: "active", stages: [{ id: "s", title: "Начало", lessons: [{ id: "l", title: "Переменные", status: "available" }] }] };
   const lesson = { contract_version: "1.0", id: "l", path_id: "p", title: "Переменные", status: "in_progress", blocks: [{ id: "b", type: "text_input", content: { prompt: "Имя переменной" } }] };

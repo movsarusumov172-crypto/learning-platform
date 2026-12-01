@@ -1,3 +1,4 @@
+import { secureFetch, ApiFailure } from "./auth-api";
 import type { LessonAnswer, LessonBlock, PublicLesson } from "./lesson-content";
 import type { LearningDraft } from "./onboarding";
 
@@ -165,14 +166,21 @@ async function request(
   signal: AbortSignal,
   options?: { method: "POST"; body?: object },
 ): Promise<unknown> {
-  const response = await fetch(url, {
+  const init: RequestInit = {
     method: options?.method,
     headers: options?.body ? { "Content-Type": "application/json" } : undefined,
     body: options?.body ? JSON.stringify(options.body) : undefined,
     signal: AbortSignal.any([signal, AbortSignal.timeout(90_000)]),
     cache: "no-store",
-    credentials: "same-origin",
-  });
+    credentials: "include",
+  };
+  let response: Response;
+  try {
+    response = options?.method ? await secureFetch(url, init, { allowGuestWithoutAuth: true }) : await fetch(url, init);
+  } catch (error) {
+    if (error instanceof ApiFailure) throw new LearningApiError(error.code, error.message);
+    throw error;
+  }
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => undefined);
     const code =

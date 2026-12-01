@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { authPost } from "@/lib/auth-api";
 import {
   ArrowLeft,
   ArrowRight,
@@ -66,6 +68,8 @@ export function AuthScreen({
   const [showPassword, setShowPassword] = useState(false);
   const [code, setCode] = useState("");
   const [notice, setNotice] = useState("");
+  const [pending, setPending] = useState(false);
+  const router = useRouter();
   const register = screen === "register";
   const verify = screen === "verify";
   const courseReady = hydrated && hasReadyCourse();
@@ -124,18 +128,47 @@ export function AuthScreen({
               <form
                 className="auth-form"
                 method="post"
-                onSubmit={(event) => {
+                onSubmit={async (event) => {
                   event.preventDefault();
-                  setNotice(
-                    verify
-                      ? "Проверка кода пока недоступна."
-                      : "Авторизация по почте пока недоступна.",
-                  );
+                  if (pending) return;
+                  const data = new FormData(event.currentTarget);
+                  const email = String(data.get("email") ?? "").trim();
+                  const password = String(data.get("password") ?? "");
+                  const confirmation = String(data.get("password_confirmation") ?? "");
+                  const name = String(data.get("name") ?? "").trim();
+                  if (register && (!name || password !== confirmation)) {
+                    setNotice(!name ? "Введи имя." : "Пароли не совпадают.");
+                    return;
+                  }
+                  setNotice("");
+                  setPending(true);
+                  try {
+                    const ready = register
+                      ? await authPost("register", { name, email, password, password_confirmation: confirmation })
+                      : verify
+                        ? await authPost("verify-email", { email, code })
+                        : await authPost("login", { email, password, remember_me: data.get("remember_me") === "on" });
+                    if (!ready) {
+                      setNotice("Вход выполнен, но не удалось обновить защиту сессии. Обнови страницу перед продолжением.");
+                      return;
+                    }
+                    router.push(register ? "/auth/verify" : verify ? "/onboarding" : "/");
+                    router.refresh();
+                  } catch (error) {
+                    setNotice(error instanceof Error ? error.message : "Не удалось связаться с сервисом. Попробуй ещё раз.");
+                  } finally {
+                    setPending(false);
+                  }
                 }}
               >
+                {register && <>
+                  <label htmlFor="auth-name">Имя</label>
+                  <input id="auth-name" name="name" className="text-input" autoComplete="name" maxLength={80} required />
+                </>}
                 <label htmlFor="auth-email">Электронная почта</label>
                 <input
                   id="auth-email"
+                  name="email"
                   type="email"
                   autoComplete="email"
                   placeholder="name@example.com"
@@ -167,13 +200,15 @@ export function AuthScreen({
                     <div className="auth-password-wrap">
                       <input
                         id="auth-password"
+                        name="password"
                         type={showPassword ? "text" : "password"}
                         autoComplete={
                           register ? "new-password" : "current-password"
                         }
-                        minLength={register ? 8 : undefined}
+                        minLength={register ? 12 : undefined}
+                        maxLength={128}
                         placeholder={
-                          register ? "Не менее 8 символов" : "Введи пароль"
+                          register ? "От 12 до 128 символов" : "Введи пароль"
                         }
                         className="text-input"
                         onFocus={() => setMascotPose("cover")}
@@ -195,10 +230,15 @@ export function AuthScreen({
                         )}
                       </button>
                     </div>
+                    {register && <>
+                      <label htmlFor="auth-password-confirmation">Повтори пароль</label>
+                      <input id="auth-password-confirmation" name="password_confirmation" type={showPassword ? "text" : "password"} autoComplete="new-password" minLength={12} maxLength={128} className="text-input" onFocus={() => setMascotPose("cover")} onBlur={() => setMascotPose("uncover")} required />
+                    </>}
+                    {!register && <label className="auth-remember"><input type="checkbox" name="remember_me" /> Запомнить меня</label>}
                   </>
                 )}
-                <Button type="submit">
-                  {content.action} <ArrowRight size={17} aria-hidden="true" />
+                <Button type="submit" disabled={pending}>
+                  {pending ? "Подожди…" : content.action} <ArrowRight size={17} aria-hidden="true" />
                 </Button>
               </form>
 

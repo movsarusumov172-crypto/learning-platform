@@ -44,7 +44,7 @@ npm run dev
 
 Все запросы обучения идут через same-origin `/api/v1`. Для production укажи `LEARNING_API_ORIGIN` при сборке или настрой reverse proxy на том же origin. В `LEARNING_FRONTEND_ORIGINS` добавь фактический URL фронтенда для проверки POST. При HTTPS настрой `LEARNING_SECURE_COOKIE=1` со стороны Backend.
 
-Формы авторизации ждут согласования API для входа по почте, отправки и проверки кода. Пароли и коды в локальном хранилище не сохраняются. Для кнопок Google и VK ID можно задать адреса запуска OAuth на стороне Backend: `AUTH_GOOGLE_LOGIN_URL`, `AUTH_GOOGLE_REGISTER_URL`, `AUTH_VK_LOGIN_URL`, `AUTH_VK_REGISTER_URL`. Поддерживаются пути того же сайта и полные HTTPS URL. Сессии и обработка OAuth callback принадлежат Backend.
+Формы входа, регистрации и подтверждения почты используют Backend API с CSRF-защитой. Для регистрации необходима настроенная серверная доставка писем; пароли и коды в локальном хранилище не сохраняются. Для кнопок Google и VK ID можно задать адреса запуска OAuth на стороне Backend: `AUTH_GOOGLE_LOGIN_URL`, `AUTH_GOOGLE_REGISTER_URL`, `AUTH_VK_LOGIN_URL`, `AUTH_VK_REGISTER_URL`. Поддерживаются пути того же сайта и полные HTTPS URL. Сессии и обработка OAuth callback принадлежат Backend.
 
 ## Проверки
 

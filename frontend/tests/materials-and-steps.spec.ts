@@ -1,5 +1,9 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/api/v1/auth/csrf", (route) => route.fulfill({ json: { csrf_token: "test-token" } }));
+});
+
 test("текстовый конспект открывается и редактируется локально", async ({ page }) => {
   await page.goto("/materials");
   await page.getByRole("button", { name: "Открыть файл" }).setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Мой конспект") });

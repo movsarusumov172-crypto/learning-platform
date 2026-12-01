@@ -1,5 +1,6 @@
 import { draftKey, readDraft } from "./onboarding";
 import { getMentorTopic } from "./mentor-context";
+import { secureFetch } from "./auth-api";
 
 export class MentorError extends Error {}
 
@@ -20,11 +21,8 @@ export async function askMentor(question: string): Promise<string> {
   const signal = AbortSignal.timeout(90_000);
   const options = { credentials: "same-origin" as const, cache: "no-store" as const, signal };
   try {
-    const csrfResponse = await fetch("/api/v1/auth/csrf", options);
-    const csrf: unknown = csrfResponse.ok ? await json(csrfResponse) : null;
-    const headers: Record<string, string> = { "Content-Type": "application/json" };
-    if (record(csrf) && typeof csrf.csrf_token === "string") headers["X-CSRF-Token"] = csrf.csrf_token;
-    const session = await fetch("/api/v1/guest-session", { ...options, method: "POST", headers });
+    const headers = { "Content-Type": "application/json" };
+    const session = await secureFetch("/api/v1/guest-session", { ...options, method: "POST", headers }, { allowGuestWithoutAuth: true });
     if (!session.ok) throw failure(session.status);
     const page = window.location.pathname.slice(0, 500);
     const match = page.match(/^\/courses\/([^/]+)(?:\/lessons\/([^/]+))?\/?$/);
@@ -36,7 +34,7 @@ export async function askMentor(question: string): Promise<string> {
       context.path_id = decodeURIComponent(match[1]);
       if (match[2]) context.lesson_id = decodeURIComponent(match[2]);
     }
-    const response = await fetch("/api/v1/mentor/messages", { ...options, method: "POST", headers, body: JSON.stringify({ question, context }) });
+    const response = await secureFetch("/api/v1/mentor/messages", { ...options, method: "POST", headers, body: JSON.stringify({ question, context }) }, { allowGuestWithoutAuth: true });
     if (!response.ok) throw failure(response.status);
     const body: unknown = await json(response);
     if (!record(body) || typeof body.answer !== "string" || !body.answer.trim() || (body.kind !== "learning" && body.kind !== "redirect")) {
