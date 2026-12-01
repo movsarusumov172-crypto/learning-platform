@@ -1,20 +1,27 @@
+import OSLog
 import UIKit
 
 /// Вкладка «Путь»: тропа из узлов-уроков, сгруппированных по этапам.
 final class PathViewController: UIViewController {
-    /// Строка тропы: баннер курса, название этапа или узел урока.
+    /// Строка экрана: баннер курса, следующий урок, статистика, этапы с узлами и финиш.
     private enum PathRow {
         case summary
+        case nextLesson(LessonSummary?)
+        case statistics(PathStatistics)
         case stage(title: String)
         case lesson(LessonSummary, placement: LessonNodePlacement)
+        case finish
     }
 
     private static let bottomScrollPadding: CGFloat = 24
+    private static let logger = Logger(subsystem: "learning-platform", category: "path")
 
     private let environment: AppEnvironment
     private var path: LearningPath?
+    private var statistics: PathStatistics?
     private var rows: [PathRow] = []
     private var loadTask: Task<Void, Never>?
+    private var statisticsTask: Task<Void, Never>?
 
     private let tableView = UITableView(frame: .zero, style: .plain)
     private let refreshControl = UIRefreshControl()
@@ -33,6 +40,7 @@ final class PathViewController: UIViewController {
 
     deinit {
         loadTask?.cancel()
+        statisticsTask?.cancel()
     }
 
     override func viewDidLoad() {
@@ -56,6 +64,7 @@ final class PathViewController: UIViewController {
 
         guard let pathID = environment.settings.currentPathID else {
             path = nil
+            statistics = nil
             rows = []
             tableView.reloadData()
             showEmptyPath()
@@ -89,14 +98,42 @@ final class PathViewController: UIViewController {
     }
 
     private func show(_ loadedPath: LearningPath) {
+        if path?.id != loadedPath.id {
+            // Статистика прежнего курса к новому не относится.
+            statistics = nil
+        }
         path = loadedPath
         rows = makeRows(for: loadedPath)
+        reloadStatistics(pathID: loadedPath.id)
         refreshControl.endRefreshing()
         activityIndicator.stopAnimating()
         emptyState.isHidden = true
         tableView.isHidden = false
         navigationItem.rightBarButtonItem = makeAddButton()
         tableView.reloadData()
+    }
+
+    /// Статистика грузится отдельно: если она не пришла, карта пути всё равно работает,
+    /// а секция статистики просто не показывается (ошибка остаётся в логе).
+    private func reloadStatistics(pathID: String) {
+        statisticsTask?.cancel()
+        statisticsTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let repository = try environment.makeRepository()
+                statistics = try await repository.loadStatistics(pathID: pathID)
+            } catch is CancellationError {
+                return
+            } catch {
+                Self.logger.error(
+                    "Не удалось загрузить статистику курса: \(error.localizedDescription)"
+                )
+                statistics = nil
+            }
+            guard let path = self.path, path.id == pathID else { return }
+            rows = makeRows(for: path)
+            tableView.reloadData()
+        }
     }
 
     private func handleLoadFailure(_ error: Error) {
@@ -201,6 +238,18 @@ final class PathViewController: UIViewController {
             forCellReuseIdentifier: PathSummaryCell.reuseIdentifier
         )
         tableView.register(
+            NextLessonCell.self,
+            forCellReuseIdentifier: NextLessonCell.reuseIdentifier
+        )
+        tableView.register(
+            PathStatisticsCell.self,
+            forCellReuseIdentifier: PathStatisticsCell.reuseIdentifier
+        )
+        tableView.register(
+            PathFinishCell.self,
+            forCellReuseIdentifier: PathFinishCell.reuseIdentifier
+        )
+        tableView.register(
             StageHeaderCell.self,
             forCellReuseIdentifier: StageHeaderCell.reuseIdentifier
         )
@@ -247,6 +296,14 @@ final class PathViewController: UIViewController {
     /// Пунктир тянется только между уроками одного этапа.
     private func makeRows(for path: LearningPath) -> [PathRow] {
         var rows: [PathRow] = [.summary]
+        let hasLessons = path.totalLessonCount > 0
+        if hasLessons {
+            rows.append(.nextLesson(nextLesson(in: path)))
+        }
+        if let statistics {
+            rows.append(.statistics(statistics))
+        }
+
         var lessonIndex = 0
         for stage in path.stages {
             rows.append(.stage(title: stage.title))
@@ -268,7 +325,14 @@ final class PathViewController: UIViewController {
                 lessonIndex += 1
             }
         }
+        if hasLessons {
+            rows.append(.finish)
+        }
         return rows
+    }
+
+    private func nextLesson(in path: LearningPath) -> LessonSummary? {
+        path.allLessons.first { $0.status == .available || $0.status == .inProgress }
     }
 
     private func makeSummaryMenu(for path: LearningPath) -> UIMenu {
@@ -309,6 +373,37 @@ extension PathViewController: UITableViewDataSource, UITableViewDelegate {
                 summaryCell.configure(path: path, isDemo: environment.settings.dataSource == .demo)
             }
             return cell
+        case .nextLesson(let lesson):
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: NextLessonCell.reuseIdentifier,
+                for: indexPath
+            )
+            (cell as? NextLessonCell)?.configure(lesson: lesson) { [weak self] in
+                guard let self else { return }
+                if let lesson {
+                    self.open(lesson)
+                } else {
+                    self.openDirections()
+                }
+            }
+            return cell
+        case .statistics(let statistics):
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: PathStatisticsCell.reuseIdentifier,
+                for: indexPath
+            )
+            (cell as? PathStatisticsCell)?.configure(statistics: statistics)
+            return cell
+        case .finish:
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: PathFinishCell.reuseIdentifier,
+                for: indexPath
+            )
+            if let path {
+                let isReached = path.completedLessonCount == path.totalLessonCount
+                (cell as? PathFinishCell)?.configure(goal: path.learningGoal, isReached: isReached)
+            }
+            return cell
         case .stage(let title):
             let cell = tableView.dequeueReusableCell(
                 withIdentifier: StageHeaderCell.reuseIdentifier,
@@ -345,7 +440,7 @@ extension PathViewController: UITableViewDataSource, UITableViewDelegate {
                 [weak self] _ in
                 self?.makeSummaryMenu(for: path)
             }
-        case .stage:
+        case .nextLesson, .statistics, .stage, .finish:
             return nil
         case .lesson(let lesson, _):
             return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) {

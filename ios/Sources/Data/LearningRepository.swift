@@ -7,4 +7,6 @@ protocol LearningRepository: Sendable {
     func loadPath(id: String) async throws -> LearningPath
     func startLesson(pathID: String, lessonID: String) async throws -> Lesson
     func submit(lessonID: String, answers: [Answer]) async throws -> SubmissionResult
+    /// `nil` — источник статистику не ведёт (демо), секция статистики не показывается.
+    func loadStatistics(pathID: String) async throws -> PathStatistics?
 }

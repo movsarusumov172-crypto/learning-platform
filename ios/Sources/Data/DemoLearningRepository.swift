@@ -26,6 +26,11 @@ actor DemoLearningRepository: LearningRepository {
 
     // MARK: - LearningRepository
 
+    /// Демо попыток не хранит, поэтому честной статистики у него нет.
+    func loadStatistics(pathID: String) async throws -> PathStatistics? {
+        nil
+    }
+
     func loadDirections() async throws -> [Direction] {
         try await simulateLatency()
         return try loadResource(ResourceName.directions, as: [Direction].self)

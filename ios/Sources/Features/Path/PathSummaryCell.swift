@@ -6,6 +6,7 @@ final class PathSummaryCell: UITableViewCell {
     static let reuseIdentifier = "PathSummaryCell"
 
     private static let cardInset: CGFloat = 20
+    private static let verticalMargin: CGFloat = 6
     private static let progressHeight: CGFloat = 8
     private static let bannerText = UIColor(hex: 0xE7E9FC)
     private static let bannerCaption = UIColor(hex: 0xC2C8E8)
@@ -17,6 +18,7 @@ final class PathSummaryCell: UITableViewCell {
     private let progressLabel = UILabel.make(.footnote, color: PathSummaryCell.bannerText)
     private let noticeLabel = UILabel.make(.footnote, color: PathSummaryCell.bannerCaption)
     private let activityIndicator = UIActivityIndicatorView(style: .medium)
+    private let cardView = UIView()
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
         super.init(style: style, reuseIdentifier: reuseIdentifier)
@@ -57,8 +59,12 @@ final class PathSummaryCell: UITableViewCell {
 
     private func setUpLayout() {
         selectionStyle = .none
-        // Своя «ночная» подложка: у системной insetGrouped-ячейки она белая.
-        backgroundColor = Palette.night
+        backgroundColor = .clear
+        cardView.backgroundColor = Palette.night
+        cardView.layer.cornerRadius = Layout.cardCornerRadius
+        cardView.layer.cornerCurve = .continuous
+        cardView.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(cardView)
         progressView.progressTintColor = Palette.lime
         progressView.trackTintColor = UIColor.white.withAlphaComponent(0.2)
         activityIndicator.color = .white
@@ -75,15 +81,35 @@ final class PathSummaryCell: UITableViewCell {
         stack.spacing = 6
         stack.setCustomSpacing(Layout.stackSpacing + 4, after: goalLabel)
         stack.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(stack)
+        cardView.addSubview(stack)
+
+        progressView.layer.cornerRadius = Self.progressHeight / 2
+        progressView.clipsToBounds = true
 
         let inset = Self.cardInset
         NSLayoutConstraint.activate([
+            cardView.topAnchor.constraint(
+                equalTo: contentView.topAnchor,
+                constant: Self.verticalMargin
+            ),
+            cardView.bottomAnchor.constraint(
+                equalTo: contentView.bottomAnchor,
+                constant: -Self.verticalMargin
+            ),
+            cardView.leadingAnchor.constraint(
+                equalTo: contentView.leadingAnchor,
+                constant: Layout.screenMargin
+            ),
+            cardView.trailingAnchor.constraint(
+                equalTo: contentView.trailingAnchor,
+                constant: -Layout.screenMargin
+            ),
+
             progressView.heightAnchor.constraint(equalToConstant: Self.progressHeight),
-            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: inset),
-            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -inset),
-            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: inset),
-            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -inset)
+            stack.topAnchor.constraint(equalTo: cardView.topAnchor, constant: inset),
+            stack.bottomAnchor.constraint(equalTo: cardView.bottomAnchor, constant: -inset),
+            stack.leadingAnchor.constraint(equalTo: cardView.leadingAnchor, constant: inset),
+            stack.trailingAnchor.constraint(equalTo: cardView.trailingAnchor, constant: -inset)
         ])
     }
 

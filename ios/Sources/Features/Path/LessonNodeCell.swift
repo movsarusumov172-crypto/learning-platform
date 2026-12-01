@@ -35,7 +35,7 @@ final class LessonNodeCell: UITableViewCell {
     private static let haloPulseKey = "haloPulse"
     private static let haloPulseSeconds: TimeInterval = 1.1
     private static let nodeSymbolPointSize: CGFloat = 28
-    private static let titleGap: CGFloat = 12
+    private static let titleGap: CGFloat = 10
     private static let rowInset: CGFloat = 8
     private static let dashLineWidth: CGFloat = 5
     private static let dashPattern: [NSNumber] = [1, 10]
@@ -279,14 +279,14 @@ final class LessonNodeCell: UITableViewCell {
         let margins = contentView.layoutMarginsGuide
         titleOnRightConstraints = [
             textStack.leadingAnchor.constraint(
-                equalTo: nodeView.trailingAnchor,
+                equalTo: haloView.trailingAnchor,
                 constant: Self.titleGap
             ),
             textStack.trailingAnchor.constraint(lessThanOrEqualTo: margins.trailingAnchor)
         ]
         titleOnLeftConstraints = [
             textStack.trailingAnchor.constraint(
-                equalTo: nodeView.leadingAnchor,
+                equalTo: haloView.leadingAnchor,
                 constant: -Self.titleGap
             ),
             textStack.leadingAnchor.constraint(greaterThanOrEqualTo: margins.leadingAnchor)

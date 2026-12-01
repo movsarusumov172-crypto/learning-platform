@@ -1,8 +1,8 @@
 import Foundation
 
 /// Маршруты Backend из `dev` (`backend/app/api/learning.py`). Мимо остаются диагностика,
-/// наставник, статистика и аккаунты: они в следующем этапе. `GET .../progress` тоже не
-/// нужен: те же числа приходят в карте пути и в ответе на отправку ответов.
+/// наставник и аккаунты: они в следующем этапе. `GET .../progress` тоже не нужен: те же
+/// числа приходят в карте пути и в ответе на отправку ответов.
 struct RemoteLearningRepository: LearningRepository {
     let client: APIClient
 
@@ -28,6 +28,13 @@ struct RemoteLearningRepository: LearningRepository {
             ["lessons", lessonID, "submissions"],
             body: SubmissionRequest(answers: answers)
         )
+    }
+
+    func loadStatistics(pathID: String) async throws -> PathStatistics? {
+        let statistics: PathStatistics = try await client.get(
+            ["learning-paths", pathID, "statistics"]
+        )
+        return statistics
     }
 }
 
