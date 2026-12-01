@@ -6,6 +6,7 @@ Backend integration signatures are intentionally not defined until they are agre
 import asyncio
 import json
 import os
+import re
 import urllib.error
 import urllib.request
 from typing import Protocol
@@ -378,6 +379,14 @@ async def generate_diagnostic_lesson(
         blocks = validate_public_blocks_json(json.dumps(result["blocks"], ensure_ascii=False))
         if len(blocks) != DIAGNOSTIC_TASK_COUNT:
             raise ValueError("Diagnostic lesson must have exactly seven blocks")
+        for block in blocks:
+            prompt_text = block["content"].get("prompt", "")
+            if re.search(
+                r"\b(?:правильный\s+ответ|ответ|correct\s+answer|answer)\s*(?::|[-—]|is\b|это\b)",
+                prompt_text,
+                re.IGNORECASE,
+            ):
+                raise ValueError("Diagnostic prompt explicitly reveals an answer")
         questions = [block["content"].get("prompt") for block in blocks]
         if all(isinstance(question, str) for question in questions):
             normalized = {question.strip().casefold() for question in questions}
