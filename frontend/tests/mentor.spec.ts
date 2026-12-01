@@ -77,3 +77,25 @@ test("наставник получает выбранную тему до со�
   await expect(page.getByText("Учиться можно с основ.")).toBeVisible();
   expect(received).toMatchObject({ context: { page: "/onboarding", topic: "Python" } });
 });
+
+test("наставника можно скрыть и вернуть", async ({ page }, testInfo) => {
+  await page.goto("/");
+  const pet = page.getByRole("button", { name: "Открыть помощника" });
+  const rect = await pet.boundingBox();
+  expect(rect).not.toBeNull();
+  const viewport = page.viewportSize()!;
+  expect(viewport.width - (rect!.x + rect!.width)).toBeLessThanOrEqual(12);
+  expect(viewport.height - (rect!.y + rect!.height)).toBeLessThanOrEqual(12);
+  if (testInfo.project.name === "mobile") {
+    expect(rect!.width).toBeLessThanOrEqual(68);
+    await pet.click();
+    await page.getByRole("button", { name: "Скрыть наставника" }).click();
+  } else {
+    expect(rect!.width).toBeGreaterThan(68);
+    await pet.click({ button: "right" });
+    await page.getByRole("menuitem", { name: "Скрыть наставника" }).click();
+  }
+  await expect(page.getByRole("button", { name: "Открыть помощника" })).toHaveCount(0);
+  await page.getByRole("button", { name: "Вернуть наставника" }).click();
+  await expect(page.getByRole("button", { name: "Открыть помощника" })).toBeVisible();
+});

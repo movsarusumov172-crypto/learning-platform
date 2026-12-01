@@ -2165,3 +2165,12 @@ a.learning-lesson-row:hover {
 .diagnostic-availability { margin: 12px 0; padding: 12px 14px; border-radius: 12px; background: #f5f5fa; color: var(--muted); font-size: 13px; }
 
 .auth-remember { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 13px; font-weight: 600; }
+
+/* Companion controls: compact by default and always recoverable after hiding. */
+.assistant-trigger { width:104px; height:96px; right:12px; bottom:12px; }
+.assistant-context-menu { position:fixed; z-index:90; min-width:190px; padding:6px; border:1px solid #e1e4ed; border-radius:12px; background:#fff; box-shadow:0 12px 30px rgb(22 29 48 / 18%); }
+.assistant-context-menu button { display:flex; align-items:center; gap:9px; width:100%; padding:10px 12px; border-radius:8px; text-align:left; color:#273047; font-size:13px; font-weight:700; }
+.assistant-context-menu button:hover, .assistant-context-menu button:focus-visible { background:#f1f1f8; }
+.assistant-restore { position:fixed; z-index:81; right:12px; bottom:12px; display:grid; place-items:center; width:40px; height:40px; border:1px solid #dfe3ed; border-radius:50%; color:#4942bc; background:#fff; box-shadow:0 4px 14px rgb(22 29 48 / 15%); }
+.assistant-restore:focus-visible { outline:3px solid #7770e7; outline-offset:3px; }
+@media (max-width:600px) { .assistant-trigger { width:68px; height:64px; right:8px; bottom:8px; } .assistant-restore { right:8px; bottom:8px; } }

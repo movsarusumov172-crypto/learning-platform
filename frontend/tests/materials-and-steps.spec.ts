@@ -6,7 +6,7 @@ test.beforeEach(async ({ page }) => {
 
 test("текстовый конспект открывается и редактируется локально", async ({ page }) => {
   await page.goto("/materials");
-  await page.getByRole("button", { name: "Открыть файл" }).setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Мой конспект") });
+  await page.getByLabel("Выбрать файл").setInputFiles({ name: "notes.txt", mimeType: "text/plain", buffer: Buffer.from("Мой конспект") });
   await expect(page.getByLabel("Текст материала")).toHaveValue("Мой конспект");
   await expect(page.getByText("Открыт файл:")).toContainText("notes.txt");
   await page.getByLabel("Текст материала").fill("Дополненная заметка");
@@ -46,9 +46,9 @@ test("свой материал прикрепляется явно и не от
 
 test("фото сжимается локально и ограничено 15 МБ", async ({ page }) => {
   await page.goto("/materials");
-  const file = page.getByLabel("Выбрать фото материала");
+  const file = page.getByLabel("Выбрать файл");
   await file.setInputFiles("public/study-poster.jpg");
   await expect(page.getByAltText("Предпросмотр сжатого фото")).toBeVisible();
   await file.setInputFiles({ name: "large.jpg", mimeType: "image/jpeg", buffer: Buffer.alloc(15 * 1024 * 1024 + 1) });
-  await expect(page.getByRole("region", { name: "Фото материала" }).getByRole("alert")).toContainText("15 МБ");
+  await expect(page.getByRole("region", { name: "Добавь материал" }).getByRole("alert")).toContainText("15 МБ");
 });

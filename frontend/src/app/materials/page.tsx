@@ -21,10 +21,7 @@ export default function MaterialsPage() {
     window.dispatchEvent(new CustomEvent("mentor-attach-material", { detail: { name: name || "Текст из заметки", text } }));
     setAttachmentNote("Текст подготовлен в чате. Отправка будет доступна после подключения обработки на сервере.");
   }
-  async function loadPhoto(event: ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0];
-    event.target.value = "";
-    if (!file) return;
+  async function loadPhoto(file: File) {
     const request = ++photoRequest.current;
     setPhotoError("");
     setProcessing(false);
@@ -53,7 +50,10 @@ export default function MaterialsPage() {
     const file = event.target.files?.[0];
     event.target.value = "";
     if (!file) return;
-    if (!/\.(txt|md)$/i.test(file.name)) { setError("Пока можно открыть только текстовые файлы .txt и .md."); return; }
+    setError("");
+    setPhotoError("");
+    if (file.type.startsWith("image/")) { await loadPhoto(file); return; }
+    if (!/\.(txt|md)$/i.test(file.name)) { setError("Выбери текстовый файл TXT или MD либо фото JPG, PNG или WebP."); return; }
     if (file.size > 1_000_000) { setError("Файл должен быть не больше 1 МБ."); return; }
     try {
       const content = await file.text();
@@ -64,21 +64,17 @@ export default function MaterialsPage() {
     <Link href="/" className="text-link learning-back"><ArrowLeft size={17} /> На главную</Link>
     <div className="materials-heading"><span className="materials-heading-icon"><FileText size={23} /></span><div><p>Твоё пространство</p><h1>Свои материалы</h1><p>Собери заметки, с которыми хочешь работать.</p></div></div>
     <section className="materials-card" aria-labelledby="materials-editor-title">
-      <div className="materials-card-head"><div><h2 id="materials-editor-title">Текст и конспекты</h2><p>Вставь текст или открой файл .txt / .md до 1 МБ.</p></div><label className="button button-secondary materials-upload"><Upload size={17} /> Открыть файл<input type="file" accept=".txt,.md,text/plain,text/markdown" onChange={loadFile} /></label></div>
+      <div className="materials-card-head"><div><h2 id="materials-editor-title">Добавь материал</h2><p>Вставь текст или выбери файл. TXT и MD — до 1 МБ, фото — до 15 МБ.</p></div><label className="button button-secondary materials-upload"><Upload size={17} /> Выбрать файл<input aria-label="Выбрать файл" type="file" accept=".txt,.md,text/plain,text/markdown,image/jpeg,image/png,image/webp" onChange={loadFile} /></label></div>
       {name && <p className="materials-file">Открыт файл: <strong>{name}</strong></p>}
       {error && <p role="alert" className="materials-error">{error}</p>}
       <label className="sr-only" htmlFor="materials-text">Текст материала</label>
       <textarea id="materials-text" className="materials-editor" placeholder="Вставь конспект или напиши заметку…" value={text} onChange={(event) => setText(event.target.value)} />
-      <div className="materials-foot"><span>Текст остаётся в этой вкладке и исчезнет после обновления страницы.</span><span>{text.length.toLocaleString("ru-RU")} символов</span></div>
-      <button type="button" className="button button-secondary materials-ask" onClick={askAboutMaterial}>Спросить наставника по тексту</button>
-      {attachmentNote && <p className="materials-feedback" role="status">{attachmentNote}</p>}
-    </section>
-    <section className="materials-card materials-photo" aria-labelledby="materials-photo-title">
-      <div className="materials-card-head"><div><h2 id="materials-photo-title">Фото материала</h2><p>JPG, PNG или WebP до 15 МБ. Сожмём изображение в браузере.</p></div><label className="button button-secondary materials-upload"><Upload size={17} /> Выбрать фото<input aria-label="Выбрать фото материала" type="file" accept="image/jpeg,image/png,image/webp" onChange={loadPhoto} /></label></div>
       {processing && <p className="materials-feedback" role="status">Сжимаем фото…</p>}
       {photoError && <p className="materials-error" role="alert">{photoError}</p>}
       {photo && <div className="materials-photo-preview"><Image src={photo.url} width={280} height={180} unoptimized alt="Предпросмотр сжатого фото" /><div><strong>{photo.name}</strong><p>{(photo.original / 1024 / 1024).toFixed(2)} → {(photo.compressed / 1024 / 1024).toFixed(2)} МБ</p><button type="button" className="text-link" onClick={() => setPhoto(null)}>Убрать фото</button></div></div>}
-      <p className="materials-note">Фото остаётся в этой вкладке. Сохранение и обработка на сервере пока не подключены.</p>
+      <div className="materials-foot"><span>Текст и фото остаются в этой вкладке и исчезнут после обновления страницы.</span><span>{text.length.toLocaleString("ru-RU")} символов</span></div>
+      <button type="button" className="button button-secondary materials-ask" onClick={askAboutMaterial}>Спросить наставника по тексту</button>
+      {attachmentNote && <p className="materials-feedback" role="status">{attachmentNote}</p>}
     </section>
     <p className="materials-note">Создание уроков из материалов, презентаций и записей лекций появится после подключения обработки на сервере.</p>
   </main>;
