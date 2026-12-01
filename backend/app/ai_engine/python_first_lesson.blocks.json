@@ -1,0 +1,92 @@
+[
+  {
+    "id": "intro-theory",
+    "type": "theory",
+    "content": {
+      "format": "markdown",
+      "body": "Программа — это последовательность инструкций для компьютера."
+    }
+  },
+  {
+    "id": "intro-print-theory",
+    "type": "theory",
+    "content": {
+      "format": "markdown",
+      "body": "Python выполняет инструкции программы. Функция `print()` выводит значение на экран."
+    }
+  },
+  {
+    "id": "intro-string-theory",
+    "type": "theory",
+    "content": {
+      "format": "markdown",
+      "body": "Текст в кавычках — строка. При выводе кавычки не показываются."
+    }
+  },
+  {
+    "id": "intro-example",
+    "type": "code",
+    "content": {
+      "language": "python",
+      "code": "print(\"Привет!\")\nprint(\"Я изучаю Python\")"
+    }
+  },
+  {
+    "id": "intro-output-choice",
+    "type": "multiple_choice",
+    "content": {
+      "prompt": "Что появится на экране после выполнения примера выше?",
+      "options": [
+        { "id": "a", "text": "Сначала Привет!, затем Я изучаю Python, на отдельных строках" },
+        { "id": "b", "text": "Только Я изучаю Python" },
+        { "id": "c", "text": "Сначала Я изучаю Python, затем Привет!" }
+      ]
+    }
+  },
+  {
+    "id": "intro-order-theory",
+    "type": "theory",
+    "content": {
+      "format": "markdown",
+      "body": "Без условий и циклов инструкции выполняются сверху вниз."
+    }
+  },
+  {
+    "id": "intro-swap-theory",
+    "type": "theory",
+    "content": {
+      "format": "markdown",
+      "body": "Если поменять две команды `print()` местами, порядок строк в выводе изменится."
+    }
+  },
+  {
+    "id": "intro-order-choice",
+    "type": "multiple_choice",
+    "content": {
+      "prompt": "Каким будет вывод, если сначала вызвать print(\"Раз\"), затем print(\"Два\")?",
+      "options": [
+        { "id": "a", "text": "Сначала Два, потом Раз" },
+        { "id": "b", "text": "Сначала Раз, потом Два" },
+        { "id": "c", "text": "Всегда выводится только последняя строка" }
+      ]
+    }
+  },
+  {
+    "id": "intro-explain",
+    "type": "text_input",
+    "content": {
+      "prompt": "Объясни своими словами, что делает print(\"Привет!\").",
+      "placeholder": "Напиши ответ",
+      "multiline": true
+    }
+  },
+  {
+    "id": "intro-practice",
+    "type": "practice",
+    "content": {
+      "prompt": "Напиши две команды: первая выводит Привет, вторая — Python, на разных строках.",
+      "language": "python",
+      "instructions": "Используй print() и кавычки. Код проверяется по смыслу, без запуска."
+    }
+  }
+]
