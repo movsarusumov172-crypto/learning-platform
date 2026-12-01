@@ -1,54 +1,28 @@
 import json
-import secrets
 from hashlib import sha256
 from pathlib import Path
-from re import fullmatch
 from sqlite3 import Connection, Row
 from uuid import uuid4
 
 from app.database.connection import connect
+from app.database.identity import Credentials, learning_owner, new_guest, require_account, require_learning_owner
 from app.database.learning_store import owned_lesson, owned_path, path_lessons, set_status
 from app.models.learning import CreatePath, LearningPath, MapLesson, MapStage, Progress
 from app.models.lesson import PublicLesson
 from app.models.submission import BlockResult, Score, SubmissionResult, validate_submission
+from app.services.errors import ApiError
 from app.services.lesson_engine import LessonContext, LessonEngine, PrivateAssessment
 from app.services.reference_course import (
     COURSE_TITLE, COURSE_TOPIC, DIRECTION_ID, SPECIALIZATION_ID, STAGE_TITLE,
 )
 
-GUEST_TTL = 30 * 24 * 60 * 60
 ANSWERABLE = {"multiple_choice", "text_input", "practice"}
-
-
-class LearningError(Exception):
-    def __init__(self, status: int, code: str, message: str) -> None:
-        super().__init__(message)
-        self.status = status
-        self.code = code
-        self.message = message
-
-
-def guest_id(connection: Connection, token: str | None) -> int | None:
-    if token is None or fullmatch(r"[A-Za-z0-9_-]{43}", token) is None:
-        return None
-    guest = connection.execute(
-        "SELECT id FROM guest_sessions WHERE token_hash = ? AND expires_at > unixepoch()",
-        (sha256(token.encode()).hexdigest(),),
-    ).fetchone()
-    return None if guest is None else guest["id"]
-
-
-def require_guest(connection: Connection, token: str | None) -> int:
-    owner = guest_id(connection, token)
-    if owner is None:
-        raise LearningError(401, "guest_session_required", "A valid guest session is required.")
-    return owner
 
 
 def require_path(connection: Connection, owner: int, path_id: str) -> Row:
     path = owned_path(connection, owner, path_id)
     if path is None:
-        raise LearningError(404, "path_not_found", "Learning path not found.")
+        raise ApiError(404, "path_not_found", "Learning path not found.")
     return path
 
 
@@ -88,12 +62,12 @@ def public_lesson(connection: Connection, lesson: Row, status: str) -> PublicLes
     })
 
 
-def require_submittable_lesson(connection: Connection, token: str | None, lesson_id: str) -> Row:
-    lesson = owned_lesson(connection, require_guest(connection, token), lesson_id)
+def require_submittable_lesson(connection: Connection, credentials: Credentials, lesson_id: str) -> Row:
+    lesson = owned_lesson(connection, require_learning_owner(connection, credentials), lesson_id)
     if lesson is None:
-        raise LearningError(404, "lesson_not_found", "Lesson not found.")
+        raise ApiError(404, "lesson_not_found", "Lesson not found.")
     if lesson["status"] not in {"in_progress", "submitted", "completed"}:
-        raise LearningError(409, "lesson_not_started", "Open the available lesson before submitting.")
+        raise ApiError(409, "lesson_not_started", "Open the available lesson before submitting.")
     return lesson
 
 
@@ -105,7 +79,7 @@ def replay_or_check_open(connection: Connection, lesson: Row, fingerprint: str) 
     if previous is not None:
         return SubmissionResult.model_validate_json(previous["result_json"])
     if lesson["status"] == "completed":
-        raise LearningError(409, "lesson_completed", "This lesson is already completed.")
+        raise ApiError(409, "lesson_completed", "This lesson is already completed.")
     return None
 
 
@@ -114,12 +88,12 @@ class LearningService:
         self.database_path = database_path
         self.engine = engine
 
-    def create_path(self, token: str | None, request: CreatePath) -> tuple[LearningPath, str | None]:
+    def create_path(self, credentials: Credentials, request: CreatePath) -> tuple[LearningPath, str | None]:
         if request.custom_topic is not None:
             if request.custom_topic.strip().casefold() != COURSE_TOPIC.casefold():
-                raise LearningError(503, "generation_unavailable", "Only the reference Python course is available.")
+                raise ApiError(503, "generation_unavailable", "Only the reference Python course is available.")
         elif request.direction_id != DIRECTION_ID or request.specialization_id not in {None, SPECIALIZATION_ID}:
-            raise LearningError(404, "direction_not_found", "Direction or specialization not found.")
+            raise ApiError(404, "direction_not_found", "Direction or specialization not found.")
 
         path_id, stage_id = uuid4().hex, uuid4().hex
         snapshots = []
@@ -142,14 +116,9 @@ class LearningService:
 
         new_token = None
         with connect(self.database_path, write=True) as connection:
-            owner = guest_id(connection, token)
+            owner = learning_owner(connection, credentials)
             if owner is None:
-                new_token = secrets.token_urlsafe(32)
-                guest = connection.execute(
-                    "INSERT INTO guest_sessions (token_hash, expires_at) VALUES (?, unixepoch() + ?) RETURNING id",
-                    (sha256(new_token.encode()).hexdigest(), GUEST_TTL),
-                ).fetchone()
-                owner = guest["id"]
+                owner, new_token = new_guest(connection)
 
             connection.execute(
                 """INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal)
@@ -181,40 +150,46 @@ class LearningService:
             response = map_path(require_path(connection, owner, path_id), path_lessons(connection, path_id))
         return response, new_token
 
-    def get_path(self, token: str | None, path_id: str) -> LearningPath:
+    def list_account_paths(self, token: str | None) -> list[LearningPath]:
         with connect(self.database_path) as connection:
-            path = require_path(connection, require_guest(connection, token), path_id)
+            owner = require_account(connection, token)["owner_id"]
+            paths = connection.execute("SELECT * FROM learning_paths WHERE guest_id = ? ORDER BY rowid", (owner,))
+            return [map_path(path, path_lessons(connection, path["id"])) for path in paths]
+
+    def get_path(self, credentials: Credentials, path_id: str) -> LearningPath:
+        with connect(self.database_path) as connection:
+            path = require_path(connection, require_learning_owner(connection, credentials), path_id)
             return map_path(path, path_lessons(connection, path_id))
 
-    def get_progress(self, token: str | None, path_id: str) -> Progress:
+    def get_progress(self, credentials: Credentials, path_id: str) -> Progress:
         with connect(self.database_path) as connection:
-            require_path(connection, require_guest(connection, token), path_id)
+            require_path(connection, require_learning_owner(connection, credentials), path_id)
             return progress_for(path_lessons(connection, path_id))
 
-    def start_lesson(self, token: str | None, path_id: str, lesson_id: str) -> PublicLesson:
+    def start_lesson(self, credentials: Credentials, path_id: str, lesson_id: str) -> PublicLesson:
         with connect(self.database_path, write=True) as connection:
-            lesson = owned_lesson(connection, require_guest(connection, token), lesson_id)
+            lesson = owned_lesson(connection, require_learning_owner(connection, credentials), lesson_id)
             if lesson is None or lesson["path_id"] != path_id:
-                raise LearningError(404, "lesson_not_found", "Lesson not found.")
+                raise ApiError(404, "lesson_not_found", "Lesson not found.")
             if lesson["status"] == "locked":
-                raise LearningError(409, "lesson_locked", "Complete the previous lesson first.")
+                raise ApiError(409, "lesson_locked", "Complete the previous lesson first.")
             if lesson["status"] == "completed":
-                raise LearningError(409, "lesson_completed", "This lesson is already completed.")
+                raise ApiError(409, "lesson_completed", "This lesson is already completed.")
             set_status(connection, lesson_id, "in_progress")
             return public_lesson(connection, lesson, "in_progress")
 
-    def submit(self, token: str | None, lesson_id: str, payload: object) -> SubmissionResult:
+    def submit(self, credentials: Credentials, lesson_id: str, payload: object) -> SubmissionResult:
         with connect(self.database_path) as connection:
-            lesson = require_submittable_lesson(connection, token, lesson_id)
+            lesson = require_submittable_lesson(connection, credentials, lesson_id)
             public = public_lesson(connection, lesson, lesson["status"])
             try:
                 submission = validate_submission(public, payload)
             except ValueError:
-                raise LearningError(422, "invalid_answers", "Answers do not match the lesson blocks.") from None
+                raise ApiError(422, "invalid_answers", "Answers do not match the lesson blocks.") from None
 
             blocks = [block for block in public.blocks if block.type in ANSWERABLE]
             if len(submission.answers) != len(blocks):
-                raise LearningError(422, "incomplete_submission", "Submit an answer for every interactive block.")
+                raise ApiError(422, "incomplete_submission", "Submit an answer for every interactive block.")
             answers = {answer.block_id: answer.value for answer in submission.answers}
             canonical = json.dumps(
                 {block_id: value.model_dump() for block_id, value in answers.items()},
@@ -241,7 +216,7 @@ class LearningService:
             ))
 
         with connect(self.database_path, write=True) as connection:
-            lesson = require_submittable_lesson(connection, token, lesson_id)
+            lesson = require_submittable_lesson(connection, credentials, lesson_id)
             previous = replay_or_check_open(connection, lesson, fingerprint)
             if previous is not None:
                 return previous
