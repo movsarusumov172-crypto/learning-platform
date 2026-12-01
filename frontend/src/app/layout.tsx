@@ -22,6 +22,10 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ru">
+      <head>
+        <link rel="preload" href="/assistant-sleep.webp" as="image" />
+        <link rel="preload" href="/assistant-awake.webp" as="image" />
+      </head>
       <body>
         <a className="skip-link" href="#main">
           Перейти к содержимому
