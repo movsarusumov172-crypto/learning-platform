@@ -1,0 +1,84 @@
+name: iOS IPA (без подписи)
+
+# Неподписанный .ipa под устройство из текущего кода. Подписи и ключей Apple в сборке нет:
+# перед установкой на iPhone IPA подписывается отдельно (Sideloadly, AltStore, xtool)
+# вашим Apple ID. Запускается вручную или при изменении этого файла.
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - claude/native-ios-swift-app-0e1f27
+    paths:
+      - ".github/workflows/ios-ipa.yml"
+
+permissions:
+  contents: read
+
+env:
+  XCODE_MAJOR_VERSION: "26"
+
+jobs:
+  unsigned-ipa:
+    name: Неподписанный IPA (Xcode 26)
+    runs-on: macos-26
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Проверить Xcode 26
+        run: |
+          set -euo pipefail
+          xcodebuild -version | tee xcode-version.txt
+          if ! grep -q "^Xcode ${XCODE_MAJOR_VERSION}" xcode-version.txt; then
+            echo "::error::Нужен Xcode ${XCODE_MAJOR_VERSION}, выбран другой."
+            exit 1
+          fi
+
+      - name: Установить XcodeGen
+        run: brew install xcodegen
+
+      - name: Создать Xcode-проект из project.yml
+        run: xcodegen generate
+
+      - name: Собрать приложение под устройство без подписи
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project LearningPlatform.xcodeproj \
+            -scheme LearningPlatform \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build/DerivedData \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" 2>&1 | tee ipa-build.log
+
+      - name: Упаковать в .ipa
+        run: |
+          set -euo pipefail
+          app="build/DerivedData/Build/Products/Release-iphoneos/LearningPlatform.app"
+          test -d "$app"
+          rm -rf Payload && mkdir Payload
+          cp -R "$app" Payload/
+          zip -qry LearningPlatform-unsigned.ipa Payload
+          ls -l LearningPlatform-unsigned.ipa
+
+      - name: Артефакт — неподписанный IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: LearningPlatform-unsigned-ipa
+          path: ios/LearningPlatform-unsigned.ipa
+          if-no-files-found: error
+
+      - name: Артефакт — лог сборки
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: LearningPlatform-ipa-build-log
+          path: |
+            ios/ipa-build.log
+            ios/xcode-version.txt
+          if-no-files-found: ignore
