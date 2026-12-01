@@ -77,6 +77,7 @@ Path states are `generating`, `active`, `failed`, `completed`. Lesson states are
 
 ```json
 {
+  "contract_version": "1.0",
   "id": "lesson-1",
   "path_id": "path-1",
   "title": "Variables",
@@ -147,6 +148,21 @@ applicable and otherwise require an explicit team decision before implementation
 Public lesson status is `not_started`, `in_progress`, `submitted`, or `completed`. A successful
 start returns a lesson in `in_progress`; submission returns `submitted` or `completed` according
 to the agreed completion policy. Path-map lesson availability remains a separate state as above.
+
+## Routes outside the v1.0 core (informative)
+
+Backend also implements routes that are not part of the approved v1.0 core. They are documented
+by Backend and become normative only after the affected owners approve them:
+
+- `/api/v1/auth/*`, guest and account sessions, CSRF: `backend/AUTH_API.md`.
+- `POST /api/v1/guest-session`, `POST /api/v1/mentor/messages`, and the diagnostic routes under
+  `/api/v1/learning-paths/{path_id}/diagnostics`: `backend/MENTOR_API.md`.
+- `GET /api/v1/statistics` and `GET /api/v1/learning-paths/{path_id}/statistics`:
+  `backend/STATISTICS_API.md`.
+
+As implemented, Backend rejects mutating requests from origins that are not allowed. When the
+account session cookie is present, mutating learning requests also require the `X-CSRF-Token`
+header obtained from `GET /api/v1/auth/csrf`; guest requests do not. Open questions about these routes are listed in `OPEN_DECISIONS.md`.
 
 ## Compatibility rule
 

@@ -11,7 +11,7 @@ $env:LEARNING_FRONTEND_ORIGINS = 'http://127.0.0.1:3000,http://127.0.0.1:3100'
 uv run --project backend --locked uvicorn app.main:app --app-dir backend
 ```
 
-Для AI-проверки открытых заданий нужны серверный `TOOKEN_API_KEY` и `LEARNING_AI_ENABLED=1`. При использовании локального `backend/.env` запусти Uvicorn с `--env-file backend/.env`. Подробности и ограничения текущего режима есть в [README Backend](../backend/README.md).
+Для AI-проверки открытых заданий нужны `LEARNING_AI_ENABLED=1` и серверный ключ провайдера модели (`TOOKEN_API_KEY` или `VSELLM_API_KEY`). При использовании локального `backend/.env` запусти Uvicorn с `--env-file backend/.env`. Подробности и ограничения текущего режима есть в [README Backend](../backend/README.md).
 
 В другом терминале запусти Frontend:
 
@@ -38,13 +38,13 @@ npm run dev
 
 `src/app/` — маршруты; `src/components/ui.tsx` — общие элементы; `src/components/onboarding/` — форма; `src/components/lesson/` — registry и renderer; `src/lib/lesson-content.ts` — только публичные типы из утверждённого CONTENT_CONTRACT v1.0; `src/lib/onboarding.ts` — локальные данные представления и черновика.
 
-Каталог загружается с Backend. Для выбора из каталога форма передаёт серверные IDs, для ручного ввода — `custom_topic`. Backend из текущего `dev` открывает курс Python. Для неподдерживаемой темы UI показывает ответ сервера и предлагает выбрать тему заново.
+Каталог загружается с Backend. Для выбора из каталога форма передаёт серверные IDs, для ручного ввода — `custom_topic`. Backend из текущего `dev` открывает четыре встроенных курса, а другие темы генерирует моделью при включённом AI. Если генерация недоступна, UI показывает ответ сервера и предлагает выбрать тему заново.
 
 ## Сессия и подключение
 
 Все запросы обучения идут через same-origin `/api/v1`. Для production укажи `LEARNING_API_ORIGIN` при сборке или настрой reverse proxy на том же origin. В `LEARNING_FRONTEND_ORIGINS` добавь фактический URL фронтенда для проверки POST. При HTTPS настрой `LEARNING_SECURE_COOKIE=1` со стороны Backend.
 
-Формы авторизации ждут согласования API для входа по почте, отправки и проверки кода. Пароли и коды в локальном хранилище не сохраняются. Для кнопок Google и VK ID можно задать адреса запуска OAuth на стороне Backend: `AUTH_GOOGLE_LOGIN_URL`, `AUTH_GOOGLE_REGISTER_URL`, `AUTH_VK_LOGIN_URL`, `AUTH_VK_REGISTER_URL`. Поддерживаются пути того же сайта и полные HTTPS URL. Сессии и обработка OAuth callback принадлежат Backend.
+API входа, регистрации и подтверждения почты описан в [`backend/AUTH_API.md`](../backend/AUTH_API.md); формы авторизации к нему пока не подключены. Пароли и коды в локальном хранилище не сохраняются. Для кнопок Google и VK ID можно задать адреса запуска OAuth на стороне Backend: `AUTH_GOOGLE_LOGIN_URL`, `AUTH_GOOGLE_REGISTER_URL`, `AUTH_VK_LOGIN_URL`, `AUTH_VK_REGISTER_URL`. Поддерживаются пути того же сайта и полные HTTPS URL. Сессии и обработка OAuth callback принадлежат Backend.
 
 ## Проверки
 

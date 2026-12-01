@@ -47,14 +47,9 @@ uv run --project backend --locked uvicorn app.main:app --app-dir backend
 
 ## Включение опубликованного AI Engine
 
-Backend загружает `engine.py` и первый урок из `backend/app/ai_engine/`. Интеграция проверена с коммитом `a96a0bf` ветки `feature/ai-engine`. Пока ветки раздельны, из корня репозитория можно получить соседнюю рабочую копию опубликованной версии.
+Backend загружает `engine.py` и первый урок из `backend/app/ai_engine/` той же рабочей копии: AI Engine входит в `dev`. Если там его нет, Backend ищет соседнюю копию `<папка-репозитория>-ai-engine`. Чтобы взять движок из другого каталога, задайте `LEARNING_AI_ENGINE_DIR` с путём до его `backend/app/ai_engine/`.
 
-```powershell
-git fetch origin
-git worktree add --detach ..\learning-platform-ai-engine a96a0bf
-```
-
-Для рабочего каталога с другим именем задайте `LEARNING_AI_ENGINE_DIR` с путём до его `backend/app/ai_engine/`. Перед запуском задайте `TOOKEN_API_KEY` в локальном `backend/.env`, который игнорирует Git. При необходимости там же можно задать `TOOKEN_MODEL`. Этот режим делает платные запросы к Tooken.
+Провайдера модели выбирает `LEARNING_LLM_PROVIDER`. По умолчанию это `tooken` с `TOOKEN_API_KEY` и необязательным `TOOKEN_MODEL`. Для `vsellm` нужны `VSELLM_API_KEY` и необязательный `VSELLM_MODEL`. Задайте значения в локальном `backend/.env`, который игнорирует Git. Этот режим делает платные запросы к провайдеру.
 
 ```powershell
 $env:LEARNING_AI_ENABLED = '1'
@@ -82,4 +77,10 @@ uv run --project backend --locked --env-file backend/.env uvicorn app.main:app -
 
 ```powershell
 uv run --directory backend --locked python -m unittest discover -s tests -v
+```
+
+Тесты AI Engine запускаются отдельно, тоже из корня репозитория.
+
+```powershell
+uv run --project backend --locked python -m unittest discover -s backend/app/ai_engine -p "test_*.py"
 ```
