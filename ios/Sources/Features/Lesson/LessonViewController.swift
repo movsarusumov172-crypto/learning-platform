@@ -148,10 +148,9 @@ final class LessonViewController: UIViewController {
             navigationController?.popViewController(animated: true)
         } else if !isLastStep {
             goToStep(stepPosition + 1)
-        } else if lesson?.answerableBlocks.isEmpty == true {
-            // В уроке без заданий проверять нечего: Backend не ждёт ответов.
-            navigationController?.popViewController(animated: true)
         } else {
+            // Урок без заданий тоже уходит на сервер с пустым списком ответов: так Backend
+            // засчитывает его и открывает следующий.
             submit()
         }
     }
@@ -193,13 +192,15 @@ final class LessonViewController: UIViewController {
             navigationItem.title = "\(prefix) \(stepPosition + 1) из \(total)"
         }
         progressView.setProgress(
-            total == 0 ? 0 : Float(stepPosition) / Float(total),
+            total == 0 ? 0 : Float(stepPosition + 1) / Float(total),
             animated: !UIAccessibility.isReduceMotionEnabled
         )
         navigationItem.rightBarButtonItem?.isEnabled = stepPosition > 0 && !isCompleted
 
-        if isCompleted || (isLastStep && lesson?.answerableBlocks.isEmpty == true) {
+        if isCompleted {
             actionBar.setTitle("К карте пути", symbolName: "map")
+        } else if isLastStep && lesson?.answerableBlocks.isEmpty == true {
+            actionBar.setTitle("Завершить урок", symbolName: "checkmark")
         } else if isLastStep {
             let title = isFixingMistakes ? "Проверить снова" : "Проверить"
             actionBar.setTitle(title, symbolName: "paperplane.fill")
@@ -230,6 +231,11 @@ final class LessonViewController: UIViewController {
         navigationItem.rightBarButtonItem = previousButton
     }
 
+    private func setNavigationButtonsEnabled(_ isEnabled: Bool) {
+        navigationItem.leftBarButtonItem?.isEnabled = isEnabled
+        navigationItem.rightBarButtonItem?.isEnabled = isEnabled
+    }
+
     /// Выход посреди урока: введённые ответы не сохраняются, поэтому спрашиваем.
     private func requestClose() {
         guard !answers.isEmpty, !isCompleted else {
@@ -258,6 +264,7 @@ final class LessonViewController: UIViewController {
             answers[block.id].map { Answer(blockId: block.id, value: $0) }
         }
         actionBar.button.isEnabled = false
+        setNavigationButtonsEnabled(false)
         loadingOverlay.setLoading(true, message: "Проверяем ответы…")
 
         task = Task { [weak self] in
@@ -270,6 +277,8 @@ final class LessonViewController: UIViewController {
                 return
             } catch {
                 loadingOverlay.setLoading(false)
+                setNavigationButtonsEnabled(true)
+                refreshStepChrome()
                 updateActionButton()
                 environment.haptics.error()
                 presentError(error) { [weak self] in self?.submit() }
@@ -282,6 +291,7 @@ final class LessonViewController: UIViewController {
         // Данные с сервера: при повторе block_id берём первый результат, а не падаем.
         results = Dictionary(result.results.map { ($0.blockId, $0) }) { first, _ in first }
         isCompleted = result.isLessonCompleted
+        setNavigationButtonsEnabled(true)
 
         if isCompleted {
             environment.haptics.success()

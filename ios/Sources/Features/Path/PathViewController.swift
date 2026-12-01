@@ -57,6 +57,7 @@ final class PathViewController: UIViewController {
         guard let pathID = environment.settings.currentPathID else {
             path = nil
             rows = []
+            tableView.reloadData()
             showEmptyPath()
             return
         }

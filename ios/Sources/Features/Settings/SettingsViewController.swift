@@ -99,6 +99,8 @@ final class SettingsViewController: UIViewController {
     /// и при ошибке — адрес и код, чтобы причину было видно без отладчика.
     private func checkConnection() {
         guard !isCheckingConnection else { return }
+        // Адрес сохраняется, когда поле теряет фокус; без этого проверился бы старый адрес.
+        view.endEditing(true)
         isCheckingConnection = true
         reloadConnectionRow()
 

@@ -32,6 +32,7 @@ final class LessonNodeCell: UITableViewCell {
     private static let haloSize: CGFloat = 92
     private static let haloBorderWidth: CGFloat = 3
     private static let haloPulseScale: CGFloat = 1.08
+    private static let haloPulseKey = "haloPulse"
     private static let haloPulseSeconds: TimeInterval = 1.1
     private static let nodeSymbolPointSize: CGFloat = 28
     private static let titleGap: CGFloat = 12
@@ -74,8 +75,15 @@ final class LessonNodeCell: UITableViewCell {
 
     override func prepareForReuse() {
         super.prepareForReuse()
-        haloView.layer.removeAllAnimations()
-        haloView.transform = .identity
+        haloView.layer.removeAnimation(forKey: Self.haloPulseKey)
+    }
+
+    /// Анимации слоя пропадают, когда ячейка уходит из окна или приложение — в фон.
+    override func didMoveToWindow() {
+        super.didMoveToWindow()
+        if window != nil {
+            startHaloPulse()
+        }
     }
 
     override func layoutSubviews() {
@@ -139,26 +147,25 @@ final class LessonNodeCell: UITableViewCell {
 
         let isCurrent = status == .available || status == .inProgress
         haloView.isHidden = !isCurrent
-        haloView.layer.removeAllAnimations()
-        haloView.transform = .identity
-        if isCurrent {
-            startHaloPulse()
-        }
+        haloView.layer.removeAnimation(forKey: Self.haloPulseKey)
+        startHaloPulse()
     }
 
     /// Кольцо вокруг текущего урока слегка пульсирует; при «Уменьшении движения» стоит на месте.
     private func startHaloPulse() {
-        guard !UIAccessibility.isReduceMotionEnabled else { return }
-        UIView.animate(
-            withDuration: Self.haloPulseSeconds,
-            delay: 0,
-            options: [.autoreverse, .repeat, .allowUserInteraction, .curveEaseInOut]
-        ) {
-            self.haloView.transform = CGAffineTransform(
-                scaleX: Self.haloPulseScale,
-                y: Self.haloPulseScale
-            )
-        }
+        guard !haloView.isHidden,
+              !UIAccessibility.isReduceMotionEnabled,
+              haloView.layer.animation(forKey: Self.haloPulseKey) == nil
+        else { return }
+
+        let pulse = CABasicAnimation(keyPath: "transform.scale")
+        pulse.fromValue = 1
+        pulse.toValue = Self.haloPulseScale
+        pulse.duration = Self.haloPulseSeconds
+        pulse.autoreverses = true
+        pulse.repeatCount = .infinity
+        pulse.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
+        haloView.layer.add(pulse, forKey: Self.haloPulseKey)
     }
 
     /// Название стоит с той стороны узла, где больше места.
@@ -179,6 +186,10 @@ final class LessonNodeCell: UITableViewCell {
     // MARK: - Пунктир
 
     private func updateLines() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+
         let centerX = contentView.bounds.midX
         let nodeCenter = CGPoint(x: centerX + placement.offset, y: contentView.bounds.midY)
 
@@ -207,6 +218,10 @@ final class LessonNodeCell: UITableViewCell {
 
     /// Пройденный отрезок — акцентный, дальше — серый.
     private func updateLineColors() {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        defer { CATransaction.commit() }
+
         let doneColor = Palette.accent.resolvedColor(with: traitCollection).cgColor
         let upcomingColor = UIColor.tertiaryLabel.resolvedColor(with: traitCollection).cgColor
         upperLine.strokeColor = placement.isPreviousCompleted ? doneColor : upcomingColor
