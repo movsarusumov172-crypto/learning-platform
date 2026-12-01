@@ -31,7 +31,7 @@ test("долгая проверка и ошибки сохраняют отве�
   }
 });
 
-test("недоступная тема показывает ограничение Python", async ({ page }) => {
+test("недоступная тема предлагает готовое направление", async ({ page }) => {
   await page.route("**/api/v1/learning-paths", (route) => route.fulfill({ status: 503, json: { error: { code: "generation_unavailable" } } }));
   await page.goto("/onboarding?direction=custom&topic=История");
   await page.getByLabel("Начинаю с нуля").check();
@@ -39,5 +39,5 @@ test("недоступная тема показывает ограничени�
   await page.getByLabel("Твоя цель").fill("Узнать историю");
   await page.getByRole("button", { name: "Сохранить пожелания" }).click();
   await page.getByRole("button", { name: "Сформировать курс" }).click();
-  await expect(page.getByRole("main").getByRole("alert")).toContainText("доступен курс Python");
+  await expect(page.getByRole("main").getByRole("alert")).toContainText("Выбери готовое направление");
 });

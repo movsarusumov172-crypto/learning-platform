@@ -34,7 +34,7 @@ export type SubmissionResult = {
 
 const errorMessages: Record<string, string> = {
   generation_unavailable:
-    "Сейчас доступен курс Python; другие темы пока не формируются. Если ты выбрал Python, попробуй ещё раз позже.",
+    "Курс по этой теме пока недоступен. Выбери готовое направление из каталога или попробуй позже.",
   assessment_unavailable:
     "Проверка ответов временно недоступна. Ответы остались в форме.",
   guest_session_required:
