@@ -12,6 +12,16 @@ struct PathStatistics: Decodable, Sendable {
     /// Уроки, в которых были ошибки: их стоит повторить.
     let weakTopics: [TopicStatistics]
 
+    /// Гость ещё не создал ни одного курса: сервер его не знает, считать нечего.
+    static let empty = PathStatistics(
+        totalLessons: 0,
+        completedLessons: 0,
+        correctAnswers: 0,
+        incorrectAnswers: 0,
+        successPercent: nil,
+        weakTopics: []
+    )
+
     var hasAnswers: Bool {
         correctAnswers + incorrectAnswers > 0
     }

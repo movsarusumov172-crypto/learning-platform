@@ -62,6 +62,12 @@ final class DirectionsViewController: UIViewController {
             name: .learningStateDidChange,
             object: nil
         )
+        NotificationCenter.default.addObserver(
+            self,
+            selector: #selector(reloadGreeting),
+            name: .profileDidChange,
+            object: nil
+        )
         reloadContent()
     }
 
@@ -126,6 +132,14 @@ final class DirectionsViewController: UIViewController {
             }
             applySnapshot()
         }
+    }
+
+    /// Имя в приветствии сменилось: перерисовываем секцию тем вместе с её заголовком.
+    @objc private func reloadGreeting() {
+        var snapshot = dataSource.snapshot()
+        guard snapshot.sectionIdentifiers.contains(.directions) else { return }
+        snapshot.reloadSections([.directions])
+        dataSource.apply(snapshot, animatingDifferences: false)
     }
 
     private func applySnapshot() {
@@ -265,9 +279,10 @@ final class DirectionsViewController: UIViewController {
         }
         let headerRegistration = UICollectionView.SupplementaryRegistration<IntroHeaderView>(
             elementKind: UICollectionView.elementKindSectionHeader
-        ) { header, _, _ in
+        ) { [weak self] header, _, _ in
+            let name = self?.environment.settings.profileName ?? ""
             header.configure(
-                title: "Чему хотите научиться?",
+                title: name.isEmpty ? "Чему хотите научиться?" : "\(name), чему хотите научиться?",
                 subtitle: "Выберите тему — соберём маршрут под ваш уровень и цель."
             )
         }

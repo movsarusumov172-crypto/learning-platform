@@ -30,10 +30,9 @@ struct RemoteLearningRepository: LearningRepository {
         )
     }
 
-    func loadStatistics(pathID: String) async throws -> PathStatistics? {
-        let statistics: PathStatistics = try await client.get(
-            ["learning-paths", pathID, "statistics"]
-        )
+    func loadStatistics(pathID: String?) async throws -> PathStatistics? {
+        let segments = pathID.map { ["learning-paths", $0, "statistics"] } ?? ["statistics"]
+        let statistics: PathStatistics = try await client.get(segments)
         return statistics
     }
 }

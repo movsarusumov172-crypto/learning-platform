@@ -27,7 +27,7 @@ actor DemoLearningRepository: LearningRepository {
     // MARK: - LearningRepository
 
     /// Демо попыток не хранит, поэтому честной статистики у него нет.
-    func loadStatistics(pathID: String) async throws -> PathStatistics? {
+    func loadStatistics(pathID: String?) async throws -> PathStatistics? {
         nil
     }
 

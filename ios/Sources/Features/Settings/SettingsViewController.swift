@@ -1,24 +1,30 @@
 import UIKit
 
-/// Вкладка «Настройки»: источник данных, тактильный отклик, сброс пути, сведения о версии.
+/// Вкладка «Настройки»: профиль, обучение, напоминания, оформление и сведения о приложении.
+/// Технические параметры (сервер, демо) — на отдельном экране «Для разработчиков».
 final class SettingsViewController: UIViewController {
     private enum Row {
-        case dataSource
-        case serverURL
-        case checkConnection
-        case haptics
+        case profile
+        case newPath
         case resetPath
+        case reminder
+        case reminderTime
+        case appearance
+        case haptics
         case version
-        case contract
+        case developer
+    }
+
+    private struct Section {
+        let title: String?
+        let footer: String?
+        let rows: [Row]
     }
 
     private static let valueCellIdentifier = "ValueCell"
-    private static let contractVersionText = "v1.0"
-    private static let dataSources: [DataSource] = [.server, .demo]
 
     private let environment: AppEnvironment
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
-    private var isCheckingConnection = false
 
     init(environment: AppEnvironment) {
         self.environment = environment
@@ -38,31 +44,35 @@ final class SettingsViewController: UIViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // Путь мог появиться или исчезнуть на другой вкладке.
+        // Имя в профиле или текущий путь могли поменяться на других экранах.
         tableView.reloadData()
     }
 
     // MARK: - Структура таблицы
 
-    private var sections: [[Row]] {
-        var dataSourceRows: [Row] = [.dataSource]
-        if environment.settings.dataSource == .server {
-            dataSourceRows.append(contentsOf: [.serverURL, .checkConnection])
-        }
-        return [dataSourceRows, [.haptics], [.resetPath], [.version, .contract]]
+    private var sections: [Section] {
+        let reminderRows: [Row] = environment.settings.isReminderEnabled
+            ? [.reminder, .reminderTime]
+            : [.reminder]
+        return [
+            Section(title: nil, footer: nil, rows: [.profile]),
+            Section(title: "Обучение", footer: nil, rows: [.newPath, .resetPath]),
+            Section(
+                title: "Напоминания",
+                footer: "Ежедневное уведомление, чтобы не пропускать занятия.",
+                rows: reminderRows
+            ),
+            Section(title: "Приложение", footer: nil, rows: [.appearance, .haptics]),
+            Section(title: "О приложении", footer: nil, rows: [.version, .developer])
+        ]
     }
 
     private func setUpTableView() {
         tableView.dataSource = self
         tableView.delegate = self
-        tableView.keyboardDismissMode = .interactive
         tableView.register(
-            TextFieldCell.self,
-            forCellReuseIdentifier: TextFieldCell.reuseIdentifier
-        )
-        tableView.register(
-            SegmentedControlCell.self,
-            forCellReuseIdentifier: SegmentedControlCell.reuseIdentifier
+            ProfileSummaryCell.self,
+            forCellReuseIdentifier: ProfileSummaryCell.reuseIdentifier
         )
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.valueCellIdentifier)
         tableView.translatesAutoresizingMaskIntoConstraints = false
@@ -78,63 +88,18 @@ final class SettingsViewController: UIViewController {
 
     // MARK: - Действия
 
-    private func changeDataSource(to newSource: DataSource) {
-        environment.settings.dataSource = newSource
-        environment.haptics.selectionChanged()
-        tableView.reloadSections([0], with: .automatic)
+    private func openProfile() {
+        let profile = ProfileViewController(environment: environment)
+        navigationController?.pushViewController(profile, animated: true)
     }
 
-    private func commitServerURL(_ text: String) {
-        do {
-            _ = try ServerURL.parse(text)
-        } catch {
-            environment.haptics.error()
-            presentError(error)
-            return
-        }
-        environment.settings.serverURLString = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    private func openDeveloperSettings() {
+        let developer = DeveloperSettingsViewController(environment: environment)
+        navigationController?.pushViewController(developer, animated: true)
     }
 
-    /// Один запрос каталога тем: показывает, достижим ли сервер с этого устройства,
-    /// и при ошибке — адрес и код, чтобы причину было видно без отладчика.
-    private func checkConnection() {
-        guard !isCheckingConnection else { return }
-        // Адрес сохраняется, когда поле теряет фокус; без этого проверился бы старый адрес.
-        view.endEditing(true)
-        isCheckingConnection = true
-        reloadConnectionRow()
-
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                let directions = try await self.environment.makeRepository().loadDirections()
-                self.showConnectionResult(
-                    title: "Сервер отвечает",
-                    message: "Адрес \(self.environment.settings.serverURLString). "
-                        + "Тем в каталоге: \(directions.count)."
-                )
-            } catch {
-                self.environment.haptics.error()
-                self.showConnectionResult(
-                    title: "Нет связи с сервером",
-                    message: error.localizedDescription
-                )
-            }
-        }
-    }
-
-    private func showConnectionResult(title: String, message: String) {
-        isCheckingConnection = false
-        reloadConnectionRow()
-        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
-        alert.addAction(UIAlertAction(title: "Закрыть", style: .cancel))
-        present(alert, animated: true)
-    }
-
-    private func reloadConnectionRow() {
-        guard let section = sections.firstIndex(where: { $0.contains(.checkConnection) }),
-              let row = sections[section].firstIndex(of: .checkConnection) else { return }
-        tableView.reloadRows(at: [IndexPath(row: row, section: section)], with: .none)
+    private func openDirections() {
+        tabBarController?.selectedIndex = RootTabBarController.directionsTabIndex
     }
 
     private func confirmResetPath() {
@@ -154,20 +119,113 @@ final class SettingsViewController: UIViewController {
         present(alert, animated: true)
     }
 
-    private func makeHapticsSwitch() -> UISwitch {
+    private func setReminderEnabled(_ isEnabled: Bool) {
+        guard isEnabled else {
+            StudyReminder.cancel()
+            environment.settings.isReminderEnabled = false
+            reloadReminderSection()
+            return
+        }
+
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                try await StudyReminder.schedule(at: environment.settings.reminderTime)
+                environment.settings.isReminderEnabled = true
+                environment.haptics.success()
+            } catch {
+                environment.settings.isReminderEnabled = false
+                presentError(error)
+            }
+            reloadReminderSection()
+        }
+    }
+
+    private func changeReminderTime(to date: Date) {
+        let time = Calendar.current.dateComponents([.hour, .minute], from: date)
+        environment.settings.reminderTime = time
+        Task { [weak self] in
+            do {
+                try await StudyReminder.schedule(at: time)
+            } catch {
+                self?.environment.settings.isReminderEnabled = false
+                self?.presentError(error)
+                self?.reloadReminderSection()
+            }
+        }
+    }
+
+    private func changeAppearance(to mode: AppearanceMode) {
+        environment.settings.appearance = mode
+        view.window?.overrideUserInterfaceStyle = mode.interfaceStyle
+        environment.haptics.selectionChanged()
+    }
+
+    private func reloadReminderSection() {
+        guard let index = sections.firstIndex(where: { $0.rows.contains(.reminder) }) else {
+            return
+        }
+        tableView.reloadSections([index], with: .automatic)
+    }
+
+    // MARK: - Элементы строк
+
+    private func makeSwitch(
+        isOn: Bool,
+        label: String,
+        onChange: @escaping (Bool) -> Void
+    ) -> UISwitch {
         let toggle = UISwitch()
         toggle.onTintColor = Palette.accent
-        toggle.isOn = environment.settings.isHapticsEnabled
-        toggle.accessibilityLabel = "Тактильный отклик"
+        toggle.isOn = isOn
+        toggle.accessibilityLabel = label
         toggle.addAction(
-            UIAction { [weak self, weak toggle] _ in
-                guard let self, let toggle else { return }
-                self.environment.settings.isHapticsEnabled = toggle.isOn
-                self.environment.haptics.selectionChanged()
+            UIAction { [weak toggle] _ in
+                guard let toggle else { return }
+                onChange(toggle.isOn)
             },
             for: .valueChanged
         )
         return toggle
+    }
+
+    private func makeReminderTimePicker() -> UIDatePicker {
+        let picker = UIDatePicker()
+        picker.datePickerMode = .time
+        picker.preferredDatePickerStyle = .compact
+        picker.accessibilityLabel = "Время напоминания"
+        if let date = Calendar.current.date(from: environment.settings.reminderTime) {
+            picker.date = date
+        }
+        picker.sizeToFit()
+        picker.addAction(
+            UIAction { [weak self, weak picker] _ in
+                guard let picker else { return }
+                self?.changeReminderTime(to: picker.date)
+            },
+            for: .valueChanged
+        )
+        return picker
+    }
+
+    /// Кнопка-меню с тремя вариантами оформления; выбранный отмечен галочкой.
+    private func makeAppearanceButton() -> UIButton {
+        let current = environment.settings.appearance
+        let actions = AppearanceMode.allCases.map { mode in
+            UIAction(title: mode.title, state: mode == current ? .on : .off) { [weak self] _ in
+                self?.changeAppearance(to: mode)
+            }
+        }
+        var configuration = UIButton.Configuration.plain()
+        configuration.title = current.title
+        configuration.indicator = .popup
+        let button = UIButton(configuration: configuration)
+        button.menu = UIMenu(children: actions)
+        button.showsMenuAsPrimaryAction = true
+        button.changesSelectionAsPrimaryAction = true
+        button.accessibilityLabel = "Оформление"
+        button.sizeToFit()
+        return button
     }
 
     private var appVersionText: String {
@@ -184,173 +242,132 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        sections[section].count
+        sections[section].rows.count
     }
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        switch section {
-        case 0:
-            return "Сервер"
-        case 1:
-            return "Отклик"
-        case 3:
-            return "О приложении"
-        default:
-            return nil
-        }
+        sections[section].title
     }
 
     func tableView(_ tableView: UITableView, titleForFooterInSection section: Int) -> String? {
-        guard section == 0 else { return nil }
-        switch environment.settings.dataSource {
-        case .demo:
-            return "Демо: встроенный пример без сервера. Ответы проверяет само приложение, "
-                + "свободные ответы не оцениваются."
-        case .server:
-            return "Backend платформы — тот же, что у сайта. Для локальной разработки "
-                + "подойдёт http://127.0.0.1:8000 (симулятор) или адрес компьютера в сети."
-        }
+        sections[section].footer
     }
 
     func tableView(
         _ tableView: UITableView,
         cellForRowAt indexPath: IndexPath
     ) -> UITableViewCell {
-        switch sections[indexPath.section][indexPath.row] {
-        case .dataSource:
-            return dataSourceCell(for: indexPath)
-        case .serverURL:
-            return serverURLCell(for: indexPath)
-        case .haptics:
-            return valueCell(for: indexPath, title: "Тактильный отклик") { cell in
-                cell.accessoryView = self.makeHapticsSwitch()
-            }
-        case .checkConnection:
-            return checkConnectionCell(for: indexPath)
-        case .resetPath:
-            return resetCell(for: indexPath)
-        case .version:
-            return valueCell(for: indexPath, title: "Версия", value: appVersionText)
-        case .contract:
-            return valueCell(
-                for: indexPath,
-                title: "Контракт API",
-                value: Self.contractVersionText
+        let row = sections[indexPath.section].rows[indexPath.row]
+        if row == .profile {
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: ProfileSummaryCell.reuseIdentifier,
+                for: indexPath
             )
+            (cell as? ProfileSummaryCell)?.configure(name: environment.settings.profileName)
+            return cell
+        }
+
+        let cell = tableView.dequeueReusableCell(
+            withIdentifier: Self.valueCellIdentifier,
+            for: indexPath
+        )
+        cell.accessoryView = nil
+        cell.accessoryType = .none
+        cell.selectionStyle = .none
+        var content = UIListContentConfiguration.valueCell()
+        content.imageProperties.tintColor = Palette.accent
+        configure(row, content: &content, cell: cell)
+        cell.contentConfiguration = content
+        return cell
+    }
+
+    private func configure(
+        _ row: Row,
+        content: inout UIListContentConfiguration,
+        cell: UITableViewCell
+    ) {
+        switch row {
+        case .profile:
+            break
+        case .newPath:
+            content.text = "Новый маршрут"
+            content.image = .symbol(SymbolName.add)
+            cell.accessoryType = .disclosureIndicator
+            cell.selectionStyle = .default
+        case .resetPath:
+            content.text = "Сбросить текущий маршрут"
+            content.image = .symbol("arrow.counterclockwise")
+            let hasPath = environment.settings.currentPathID != nil
+            content.textProperties.color = hasPath ? .systemRed : .tertiaryLabel
+            content.imageProperties.tintColor = hasPath ? .systemRed : .tertiaryLabel
+            cell.selectionStyle = hasPath ? .default : .none
+        case .reminder:
+            content.text = "Напоминать о занятиях"
+            content.image = .symbol("bell")
+            cell.accessoryView = makeSwitch(
+                isOn: environment.settings.isReminderEnabled,
+                label: "Напоминать о занятиях"
+            ) { [weak self] isOn in
+                self?.setReminderEnabled(isOn)
+            }
+        case .reminderTime:
+            content.text = "Время"
+            content.image = .symbol("clock")
+            cell.accessoryView = makeReminderTimePicker()
+        case .appearance:
+            content.text = "Оформление"
+            content.image = .symbol("circle.lefthalf.filled")
+            cell.accessoryView = makeAppearanceButton()
+        case .haptics:
+            content.text = "Тактильный отклик"
+            content.image = .symbol("hand.tap")
+            cell.accessoryView = makeSwitch(
+                isOn: environment.settings.isHapticsEnabled,
+                label: "Тактильный отклик"
+            ) { [weak self] isOn in
+                self?.environment.settings.isHapticsEnabled = isOn
+                self?.environment.haptics.selectionChanged()
+            }
+        case .version:
+            content.text = "Версия"
+            content.secondaryText = appVersionText
+            content.image = .symbol(SymbolName.info)
+        case .developer:
+            content.text = "Для разработчиков"
+            content.image = .symbol("hammer")
+            cell.accessoryType = .disclosureIndicator
+            cell.selectionStyle = .default
         }
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        switch sections[indexPath.section][indexPath.row] {
+        switch sections[indexPath.section].rows[indexPath.row] {
+        case .profile:
+            openProfile()
+        case .newPath:
+            openDirections()
         case .resetPath:
-            confirmResetPath()
-        case .checkConnection:
-            checkConnection()
-        default:
+            if environment.settings.currentPathID != nil {
+                confirmResetPath()
+            }
+        case .developer:
+            openDeveloperSettings()
+        case .reminder, .reminderTime, .appearance, .haptics, .version:
             break
         }
     }
+}
 
-    func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
-        switch sections[indexPath.section][indexPath.row] {
-        case .resetPath:
-            return environment.settings.currentPathID != nil
-        case .checkConnection:
-            return !isCheckingConnection
-        default:
-            return false
+extension AppearanceMode {
+    var title: String {
+        switch self {
+        case .system:
+            return "Как в системе"
+        case .light:
+            return "Светлое"
+        case .dark:
+            return "Тёмное"
         }
-    }
-
-    // MARK: - Ячейки
-
-    private func dataSourceCell(for indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: SegmentedControlCell.reuseIdentifier,
-            for: indexPath
-        )
-        let selectedIndex = Self.dataSources.firstIndex(of: environment.settings.dataSource) ?? 0
-        (cell as? SegmentedControlCell)?.configure(
-            titles: ["Сервер", "Демо"],
-            selectedIndex: selectedIndex,
-            accessibilityLabel: "Источник данных"
-        ) { [weak self] index in
-            self?.changeDataSource(to: Self.dataSources[index])
-        }
-        return cell
-    }
-
-    private func serverURLCell(for indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: TextFieldCell.reuseIdentifier,
-            for: indexPath
-        )
-        (cell as? TextFieldCell)?.configure(
-            placeholder: AppSettings.defaultServerURL,
-            text: environment.settings.serverURLString,
-            isAddress: true,
-            onCommit: { [weak self] text in self?.commitServerURL(text) }
-        )
-        return cell
-    }
-
-    private func checkConnectionCell(for indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: Self.valueCellIdentifier,
-            for: indexPath
-        )
-        cell.selectionStyle = .default
-
-        var content = cell.defaultContentConfiguration()
-        content.text = isCheckingConnection ? "Проверяем…" : "Проверить соединение"
-        content.textProperties.color = Palette.accent
-        cell.contentConfiguration = content
-
-        if isCheckingConnection {
-            let spinner = UIActivityIndicatorView(style: .medium)
-            spinner.startAnimating()
-            cell.accessoryView = spinner
-        } else {
-            cell.accessoryView = nil
-        }
-        return cell
-    }
-
-    private func resetCell(for indexPath: IndexPath) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: Self.valueCellIdentifier,
-            for: indexPath
-        )
-        cell.accessoryView = nil
-        cell.selectionStyle = .default
-
-        var content = cell.defaultContentConfiguration()
-        content.text = "Сбросить текущий маршрут"
-        let hasPath = environment.settings.currentPathID != nil
-        content.textProperties.color = hasPath ? .systemRed : .tertiaryLabel
-        cell.contentConfiguration = content
-        return cell
-    }
-
-    private func valueCell(
-        for indexPath: IndexPath,
-        title: String,
-        value: String? = nil,
-        customize: ((UITableViewCell) -> Void)? = nil
-    ) -> UITableViewCell {
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: Self.valueCellIdentifier,
-            for: indexPath
-        )
-        cell.accessoryView = nil
-        cell.selectionStyle = .none
-
-        var content = UIListContentConfiguration.valueCell()
-        content.text = title
-        content.secondaryText = value
-        cell.contentConfiguration = content
-        customize?(cell)
-        return cell
     }
 }
