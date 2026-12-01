@@ -1,16 +1,18 @@
 import UIKit
 
-/// Карточка направления в сетке: плитка с символом, название, число специализаций.
+/// Строка-карточка темы на главной: плитка с символом, название, специализации и стрелка.
 final class DirectionCell: UICollectionViewCell {
-    static let reuseIdentifier = "DirectionCell"
-
-    private static let symbolPointSize: CGFloat = 22
+    private static let symbolPointSize: CGFloat = 24
+    private static let tileSize: CGFloat = 52
+    private static let contentInset: CGFloat = 16
     private static let fallbackSymbol = "book.closed"
     private static let customTopicSymbol = "pencil.line"
-    /// Символы для демо-направлений. Контракт не передаёт иконок, поэтому для неизвестных
-    /// направлений с сервера используется запасной символ.
+    /// Контракт не передаёт иконок: символы подобраны по id направлений Backend и демо.
     private static let symbolByDirectionID = [
         "programming": "chevron.left.forwardslash.chevron.right",
+        "english": "character.bubble",
+        "neural-networks": "brain.head.profile",
+        "exam-preparation": "graduationcap",
         "languages": "character.bubble",
         "math": "function",
         "design": "pencil.and.ruler"
@@ -19,7 +21,8 @@ final class DirectionCell: UICollectionViewCell {
     private let tileView = UIView()
     private let symbolView = UIImageView()
     private let titleLabel = UILabel.make(.headline)
-    private let subtitleLabel = UILabel.make(.footnote, color: .secondaryLabel)
+    private let subtitleLabel = UILabel.make(.subheadline, color: .secondaryLabel)
+    private let chevronView = UIImageView(image: .symbol("chevron.right"))
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -35,13 +38,22 @@ final class DirectionCell: UICollectionViewCell {
         let symbolName = Self.symbolByDirectionID[direction.id] ?? Self.fallbackSymbol
         symbolView.image = .symbol(symbolName, pointSize: Self.symbolPointSize)
         titleLabel.text = direction.title
-        subtitleLabel.text = Self.specializationsText(count: direction.specializations.count)
+
+        // Пустая подпись лучше, чем «Без специализаций»: это звучит как пустой курс.
+        let specializations = direction.specializations.map(\.title).joined(separator: ", ")
+        subtitleLabel.text = specializations
+        subtitleLabel.isHidden = specializations.isEmpty
+        accessibilityLabel = [direction.title, specializations]
+            .filter { !$0.isEmpty }
+            .joined(separator: ". ")
     }
 
     func configureCustomTopic() {
         symbolView.image = .symbol(Self.customTopicSymbol, pointSize: Self.symbolPointSize)
         titleLabel.text = "Своя тема"
         subtitleLabel.text = "Опишите, что хотите изучить"
+        subtitleLabel.isHidden = false
+        accessibilityLabel = "Своя тема. Опишите, что хотите изучить"
     }
 
     override var isHighlighted: Bool {
@@ -51,56 +63,52 @@ final class DirectionCell: UICollectionViewCell {
     }
 
     private func setUpLayout() {
+        isAccessibilityElement = true
+        accessibilityTraits = .button
+
         contentView.backgroundColor = .secondarySystemGroupedBackground
         contentView.layer.cornerRadius = Layout.cardCornerRadius
         contentView.layer.cornerCurve = .continuous
 
         tileView.backgroundColor = Palette.accentTile
-        tileView.layer.cornerRadius = Layout.iconTileSize / 4
+        tileView.layer.cornerRadius = Self.tileSize / 4
         tileView.layer.cornerCurve = .continuous
         tileView.translatesAutoresizingMaskIntoConstraints = false
 
         symbolView.tintColor = Palette.accent
         symbolView.contentMode = .center
         symbolView.translatesAutoresizingMaskIntoConstraints = false
-        symbolView.isAccessibilityElement = false
         tileView.addSubview(symbolView)
+
+        chevronView.tintColor = .tertiaryLabel
+        chevronView.setContentHuggingPriority(.required, for: .horizontal)
+        chevronView.setContentCompressionResistancePriority(.required, for: .horizontal)
 
         let textStack = UIStackView(arrangedSubviews: [titleLabel, subtitleLabel])
         textStack.axis = .vertical
         textStack.spacing = 2
 
-        let stack = UIStackView(arrangedSubviews: [tileView, UIView(), textStack])
-        stack.axis = .vertical
-        stack.alignment = .leading
-        stack.spacing = Layout.stackSpacing
-        stack.translatesAutoresizingMaskIntoConstraints = false
-        contentView.addSubview(stack)
+        let rowStack = UIStackView(arrangedSubviews: [tileView, textStack, chevronView])
+        rowStack.axis = .horizontal
+        rowStack.alignment = .center
+        rowStack.spacing = Layout.stackSpacing + 2
+        rowStack.translatesAutoresizingMaskIntoConstraints = false
+        contentView.addSubview(rowStack)
 
-        let inset = Layout.stackSpacing + 4
+        let inset = Self.contentInset
         NSLayoutConstraint.activate([
-            tileView.widthAnchor.constraint(equalToConstant: Layout.iconTileSize),
-            tileView.heightAnchor.constraint(equalToConstant: Layout.iconTileSize),
+            tileView.widthAnchor.constraint(equalToConstant: Self.tileSize),
+            tileView.heightAnchor.constraint(equalToConstant: Self.tileSize),
             symbolView.centerXAnchor.constraint(equalTo: tileView.centerXAnchor),
             symbolView.centerYAnchor.constraint(equalTo: tileView.centerYAnchor),
 
-            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: inset),
-            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: inset),
-            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -inset),
-            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -inset)
+            rowStack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: inset),
+            rowStack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -inset),
+            rowStack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: inset),
+            rowStack.trailingAnchor.constraint(
+                equalTo: contentView.trailingAnchor,
+                constant: -inset
+            )
         ])
-    }
-
-    private static func specializationsText(count: Int) -> String {
-        switch count {
-        case 0:
-            return "Без специализаций"
-        case 1:
-            return "1 специализация"
-        case 2...4:
-            return "\(count) специализации"
-        default:
-            return "\(count) специализаций"
-        }
     }
 }

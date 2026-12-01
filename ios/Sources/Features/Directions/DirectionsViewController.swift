@@ -1,24 +1,30 @@
+import OSLog
 import UIKit
 
-/// Вкладка «Направления»: сетка карточек и отдельная карточка «Своя тема».
+/// Вкладка «Главная»: карточка текущего курса, список тем и «Своя тема».
 final class DirectionsViewController: UIViewController {
     private enum Section: Int {
+        case continueLearning
         case directions
         case customTopic
     }
 
     private enum Item: Hashable {
+        case continueLearning
         case direction(Direction)
         case customTopic
     }
 
-    private static let gridColumnCount = 2
-    private static let cardHeight: CGFloat = 156
-    private static let customCardHeight: CGFloat = 112
+    private static let estimatedRowHeight: CGFloat = 84
+    private static let estimatedContinueHeight: CGFloat = 220
     private static let introHeaderHeight: CGFloat = 72
+    private static let logger = Logger(subsystem: "learning-platform", category: "home")
 
     private let environment: AppEnvironment
-    private var loadTask: Task<Void, Never>?
+    private var directions: [Direction] = []
+    private var currentPath: LearningPath?
+    private var directionsTask: Task<Void, Never>?
+    private var pathTask: Task<Void, Never>?
 
     private lazy var collectionView = UICollectionView(
         frame: .zero,
@@ -39,7 +45,8 @@ final class DirectionsViewController: UIViewController {
     }
 
     deinit {
-        loadTask?.cancel()
+        directionsTask?.cancel()
+        pathTask?.cancel()
     }
 
     override func viewDidLoad() {
@@ -51,25 +58,41 @@ final class DirectionsViewController: UIViewController {
 
         NotificationCenter.default.addObserver(
             self,
-            selector: #selector(reloadDirections),
+            selector: #selector(reloadContent),
             name: .learningStateDidChange,
             object: nil
         )
-        reloadDirections()
+        reloadContent()
+    }
+
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // Урок мог быть пройден на другой вкладке: прогресс в карточке курса обновляем.
+        if isViewLoaded, !directions.isEmpty {
+            reloadCurrentPath()
+        }
     }
 
     // MARK: - Загрузка
 
-    @objc private func reloadDirections() {
-        loadTask?.cancel()
-        setState(loading: true)
+    @objc private func reloadContent() {
+        reloadDirections()
+        reloadCurrentPath()
+    }
 
-        loadTask = Task { [weak self] in
+    private func reloadDirections() {
+        directionsTask?.cancel()
+        if directions.isEmpty {
+            setState(loading: true)
+        }
+
+        directionsTask = Task { [weak self] in
             guard let self else { return }
             do {
                 let repository = try environment.makeRepository()
-                let directions = try await repository.loadDirections()
-                show(directions)
+                directions = try await repository.loadDirections()
+                setState(loading: false)
+                applySnapshot()
             } catch is CancellationError {
                 return
             } catch {
@@ -78,13 +101,50 @@ final class DirectionsViewController: UIViewController {
         }
     }
 
-    private func show(_ directions: [Direction]) {
+    /// Карточка курса — дополнение к главной. Если путь не загрузился, карточки просто нет:
+    /// саму ошибку пользователь увидит на вкладке «Мой маршрут», здесь она только в логе.
+    private func reloadCurrentPath() {
+        pathTask?.cancel()
+        guard let pathID = environment.settings.currentPathID else {
+            currentPath = nil
+            applySnapshot()
+            return
+        }
+
+        pathTask = Task { [weak self] in
+            guard let self else { return }
+            do {
+                let repository = try environment.makeRepository()
+                currentPath = try await repository.loadPath(id: pathID)
+            } catch is CancellationError {
+                return
+            } catch {
+                Self.logger.error(
+                    "Не удалось загрузить курс для главной: \(error.localizedDescription)"
+                )
+                currentPath = nil
+            }
+            applySnapshot()
+        }
+    }
+
+    private func applySnapshot() {
+        guard !directions.isEmpty else { return }
+
+        let wasCardShown = dataSource.snapshot().itemIdentifiers.contains(.continueLearning)
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()
+        if currentPath != nil {
+            snapshot.appendSections([.continueLearning])
+            snapshot.appendItems([.continueLearning], toSection: .continueLearning)
+            if wasCardShown {
+                // Данные курса меняются без смены идентификатора: карточку перенастраиваем.
+                snapshot.reconfigureItems([.continueLearning])
+            }
+        }
         snapshot.appendSections([.directions, .customTopic])
         snapshot.appendItems(directions.map(Item.direction), toSection: .directions)
         snapshot.appendItems([.customTopic], toSection: .customTopic)
         dataSource.apply(snapshot, animatingDifferences: !UIAccessibility.isReduceMotionEnabled)
-        setState(loading: false)
     }
 
     private func showFailure(_ error: Error) {
@@ -94,7 +154,7 @@ final class DirectionsViewController: UIViewController {
             title: "Темы не загрузились",
             message: error.localizedDescription,
             actionTitle: "Повторить",
-            action: { [weak self] in self?.reloadDirections() }
+            action: { [weak self] in self?.reloadContent() }
         )
         emptyState.isHidden = false
     }
@@ -144,40 +204,33 @@ final class DirectionsViewController: UIViewController {
         ])
     }
 
+    /// Одна колонка карточек во всю ширину: на телефоне две колонки не помещают длинные
+    /// названия тем.
     private func makeLayout() -> UICollectionViewLayout {
-        UICollectionViewCompositionalLayout { sectionIndex, _ in
-            let isGrid = sectionIndex == Section.directions.rawValue
-            let columnCount = isGrid ? Self.gridColumnCount : 1
-            let height = isGrid ? Self.cardHeight : Self.customCardHeight
-
-            let item = NSCollectionLayoutItem(
-                layoutSize: NSCollectionLayoutSize(
-                    widthDimension: .fractionalWidth(1),
-                    heightDimension: .fractionalHeight(1)
-                )
+        UICollectionViewCompositionalLayout { [weak self] sectionIndex, _ in
+            let section = self?.dataSource.sectionIdentifier(for: sectionIndex)
+            let estimatedHeight = section == .continueLearning
+                ? Self.estimatedContinueHeight
+                : Self.estimatedRowHeight
+            let size = NSCollectionLayoutSize(
+                widthDimension: .fractionalWidth(1),
+                heightDimension: .estimated(estimatedHeight)
             )
-            let group = NSCollectionLayoutGroup.horizontal(
-                layoutSize: NSCollectionLayoutSize(
-                    widthDimension: .fractionalWidth(1),
-                    heightDimension: .estimated(height)
-                ),
-                repeatingSubitem: item,
-                count: columnCount
-            )
-            group.interItemSpacing = .fixed(Layout.stackSpacing)
+            let item = NSCollectionLayoutItem(layoutSize: size)
+            let group = NSCollectionLayoutGroup.horizontal(layoutSize: size, subitems: [item])
 
-            let section = NSCollectionLayoutSection(group: group)
-            if isGrid {
-                section.boundarySupplementaryItems = [Self.makeIntroHeaderItem()]
+            let layoutSection = NSCollectionLayoutSection(group: group)
+            if section == .directions {
+                layoutSection.boundarySupplementaryItems = [Self.makeIntroHeaderItem()]
             }
-            section.interGroupSpacing = Layout.stackSpacing
-            section.contentInsets = NSDirectionalEdgeInsets(
+            layoutSection.interGroupSpacing = Layout.stackSpacing
+            layoutSection.contentInsets = NSDirectionalEdgeInsets(
                 top: Layout.stackSpacing,
                 leading: Layout.screenMargin,
                 bottom: Layout.stackSpacing,
                 trailing: Layout.screenMargin
             )
-            return section
+            return layoutSection
         }
     }
 
@@ -193,13 +246,21 @@ final class DirectionsViewController: UIViewController {
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, Item> {
-        let registration = UICollectionView.CellRegistration<DirectionCell, Item> {
+        let directionRegistration = UICollectionView.CellRegistration<DirectionCell, Item> {
             cell, _, item in
             switch item {
             case .direction(let direction):
                 cell.configure(direction: direction)
             case .customTopic:
                 cell.configureCustomTopic()
+            case .continueLearning:
+                break
+            }
+        }
+        let continueRegistration = UICollectionView.CellRegistration<ContinueCardCell, Item> {
+            [weak self] cell, _, _ in
+            if let path = self?.currentPath {
+                cell.configure(path: path)
             }
         }
         let headerRegistration = UICollectionView.SupplementaryRegistration<IntroHeaderView>(
@@ -214,8 +275,15 @@ final class DirectionsViewController: UIViewController {
         let dataSource = UICollectionViewDiffableDataSource<Section, Item>(
             collectionView: collectionView
         ) { collectionView, indexPath, item in
-            collectionView.dequeueConfiguredReusableCell(
-                using: registration,
+            if case .continueLearning = item {
+                return collectionView.dequeueConfiguredReusableCell(
+                    using: continueRegistration,
+                    for: indexPath,
+                    item: item
+                )
+            }
+            return collectionView.dequeueConfiguredReusableCell(
+                using: directionRegistration,
                 for: indexPath,
                 item: item
             )
@@ -235,15 +303,18 @@ extension DirectionsViewController: UICollectionViewDelegate {
         collectionView.deselectItem(at: indexPath, animated: true)
         guard let item = dataSource.itemIdentifier(for: indexPath) else { return }
 
+        environment.haptics.selectionChanged()
         let source: TopicSource
         switch item {
+        case .continueLearning:
+            tabBarController?.selectedIndex = RootTabBarController.pathTabIndex
+            return
         case .direction(let direction):
             source = .direction(direction)
         case .customTopic:
             source = .customTopic
         }
 
-        environment.haptics.selectionChanged()
         let setup = PathSetupViewController(environment: environment, source: source)
         navigationController?.pushViewController(setup, animated: true)
     }
