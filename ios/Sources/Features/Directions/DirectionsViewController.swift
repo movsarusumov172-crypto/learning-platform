@@ -15,6 +15,7 @@ final class DirectionsViewController: UIViewController {
     private static let gridColumnCount = 2
     private static let cardHeight: CGFloat = 156
     private static let customCardHeight: CGFloat = 112
+    private static let introHeaderHeight: CGFloat = 72
 
     private let environment: AppEnvironment
     private var loadTask: Task<Void, Never>?
@@ -44,6 +45,8 @@ final class DirectionsViewController: UIViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         view.backgroundColor = .systemGroupedBackground
+        // Вкладка называется «Главная», а заголовок экрана — название продукта, как на сайте.
+        navigationItem.title = "Точка роста"
         setUpSubviews()
 
         NotificationCenter.default.addObserver(
@@ -88,7 +91,7 @@ final class DirectionsViewController: UIViewController {
         setState(loading: false, collectionHidden: true)
         emptyState.show(
             symbolName: SymbolName.warning,
-            title: "Направления не загрузились",
+            title: "Темы не загрузились",
             message: error.localizedDescription,
             actionTitle: "Повторить",
             action: { [weak self] in self?.reloadDirections() }
@@ -158,12 +161,15 @@ final class DirectionsViewController: UIViewController {
                     widthDimension: .fractionalWidth(1),
                     heightDimension: .estimated(height)
                 ),
-                subitem: item,
+                repeatingSubitem: item,
                 count: columnCount
             )
             group.interItemSpacing = .fixed(Layout.stackSpacing)
 
             let section = NSCollectionLayoutSection(group: group)
+            if isGrid {
+                section.boundarySupplementaryItems = [Self.makeIntroHeaderItem()]
+            }
             section.interGroupSpacing = Layout.stackSpacing
             section.contentInsets = NSDirectionalEdgeInsets(
                 top: Layout.stackSpacing,
@@ -173,6 +179,17 @@ final class DirectionsViewController: UIViewController {
             )
             return section
         }
+    }
+
+    private static func makeIntroHeaderItem() -> NSCollectionLayoutBoundarySupplementaryItem {
+        NSCollectionLayoutBoundarySupplementaryItem(
+            layoutSize: NSCollectionLayoutSize(
+                widthDimension: .fractionalWidth(1),
+                heightDimension: .estimated(Self.introHeaderHeight)
+            ),
+            elementKind: UICollectionView.elementKindSectionHeader,
+            alignment: .top
+        )
     }
 
     private func makeDataSource() -> UICollectionViewDiffableDataSource<Section, Item> {
@@ -185,14 +202,31 @@ final class DirectionsViewController: UIViewController {
                 cell.configureCustomTopic()
             }
         }
-        return UICollectionViewDiffableDataSource(collectionView: collectionView) {
-            collectionView, indexPath, item in
+        let headerRegistration = UICollectionView.SupplementaryRegistration<IntroHeaderView>(
+            elementKind: UICollectionView.elementKindSectionHeader
+        ) { header, _, _ in
+            header.configure(
+                title: "Чему хотите научиться?",
+                subtitle: "Выберите тему — соберём маршрут под ваш уровень и цель."
+            )
+        }
+
+        let dataSource = UICollectionViewDiffableDataSource<Section, Item>(
+            collectionView: collectionView
+        ) { collectionView, indexPath, item in
             collectionView.dequeueConfiguredReusableCell(
                 using: registration,
                 for: indexPath,
                 item: item
             )
         }
+        dataSource.supplementaryViewProvider = { collectionView, _, indexPath in
+            collectionView.dequeueConfiguredReusableSupplementary(
+                using: headerRegistration,
+                for: indexPath
+            )
+        }
+        return dataSource
     }
 }
 

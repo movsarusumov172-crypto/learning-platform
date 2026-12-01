@@ -1,14 +1,19 @@
 import UIKit
 
-/// Фрагмент кода. Только показывается как текст, никогда не выполняется.
-/// Долгое нажатие открывает контекстное меню (`UIContextMenuInteraction`) с копированием.
+/// Фрагмент кода на тёмной плашке, как `.code-block` на сайте. Только показывается как текст,
+/// никогда не выполняется. Долгое нажатие открывает контекстное меню
+/// (`UIContextMenuInteraction`) с копированием.
 final class CodeBlockCell: BlockCardCell, UIContextMenuInteractionDelegate {
     static let reuseIdentifier = "CodeBlockCell"
 
-    private static let snippetInset: CGFloat = 12
+    private static let snippetInset: CGFloat = 14
 
-    private let languageLabel = UILabel.make(.caption1, weight: .semibold, color: .secondaryLabel)
-    private let codeLabel = UILabel.make(.callout)
+    private let languageLabel = UILabel.make(
+        .caption1,
+        weight: .semibold,
+        color: Palette.codeCaption
+    )
+    private let codeLabel = UILabel.make(.callout, color: Palette.codeText)
     private let snippetView = UIView()
     private var code = ""
 
@@ -50,34 +55,35 @@ final class CodeBlockCell: BlockCardCell, UIContextMenuInteractionDelegate {
 
     private func setUpLayout() {
         codeLabel.font = .scaledMonospaced(.callout)
-        codeLabel.translatesAutoresizingMaskIntoConstraints = false
 
-        snippetView.backgroundColor = .tertiarySystemFill
+        snippetView.backgroundColor = Palette.codeSurface
         snippetView.layer.cornerRadius = Layout.stackSpacing
         snippetView.layer.cornerCurve = .continuous
-        snippetView.addSubview(codeLabel)
         snippetView.addInteraction(UIContextMenuInteraction(delegate: self))
 
+        let snippetStack = UIStackView(arrangedSubviews: [languageLabel, codeLabel])
+        snippetStack.axis = .vertical
+        snippetStack.spacing = 6
+        snippetStack.translatesAutoresizingMaskIntoConstraints = false
+        snippetView.addSubview(snippetStack)
+
+        let inset = Self.snippetInset
         NSLayoutConstraint.activate([
-            codeLabel.topAnchor.constraint(
-                equalTo: snippetView.topAnchor,
-                constant: Self.snippetInset
-            ),
-            codeLabel.bottomAnchor.constraint(
+            snippetStack.topAnchor.constraint(equalTo: snippetView.topAnchor, constant: inset),
+            snippetStack.bottomAnchor.constraint(
                 equalTo: snippetView.bottomAnchor,
-                constant: -Self.snippetInset
+                constant: -inset
             ),
-            codeLabel.leadingAnchor.constraint(
+            snippetStack.leadingAnchor.constraint(
                 equalTo: snippetView.leadingAnchor,
-                constant: Self.snippetInset
+                constant: inset
             ),
-            codeLabel.trailingAnchor.constraint(
+            snippetStack.trailingAnchor.constraint(
                 equalTo: snippetView.trailingAnchor,
-                constant: -Self.snippetInset
+                constant: -inset
             )
         ])
 
-        contentStack.addArrangedSubview(languageLabel)
         contentStack.addArrangedSubview(snippetView)
     }
 }

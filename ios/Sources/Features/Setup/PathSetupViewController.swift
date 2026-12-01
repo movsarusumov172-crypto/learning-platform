@@ -9,6 +9,7 @@ final class PathSetupViewController: UIViewController {
     }
 
     private static let topicCellIdentifier = "TopicCell"
+    private static let levelCellIdentifier = "LevelCell"
 
     private let environment: AppEnvironment
     private let source: TopicSource
@@ -42,7 +43,7 @@ final class PathSetupViewController: UIViewController {
         super.viewDidLoad()
         view.backgroundColor = .systemGroupedBackground
         navigationItem.largeTitleDisplayMode = .never
-        title = "Новый путь"
+        title = "Новый маршрут"
         setUpSubviews()
         updateCreateButton()
     }
@@ -65,7 +66,7 @@ final class PathSetupViewController: UIViewController {
         }
 
         view.endEditing(true)
-        loadingOverlay.setLoading(true, message: "Собираем путь…")
+        loadingOverlay.setLoading(true, message: "Собираем маршрут…")
 
         createTask = Task { [weak self] in
             guard let self else { return }
@@ -111,14 +112,14 @@ final class PathSetupViewController: UIViewController {
             forCellReuseIdentifier: TextFieldCell.reuseIdentifier
         )
         tableView.register(
-            SegmentedControlCell.self,
-            forCellReuseIdentifier: SegmentedControlCell.reuseIdentifier
+            UITableViewCell.self,
+            forCellReuseIdentifier: Self.levelCellIdentifier
         )
         tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.topicCellIdentifier)
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
 
-        actionBar.setTitle("Создать путь", symbolName: "wand.and.stars")
+        actionBar.setTitle("Создать маршрут", symbolName: "wand.and.stars")
         actionBar.button.addAction(
             UIAction { [weak self] _ in self?.createPath() },
             for: .primaryActionTriggered
@@ -169,10 +170,15 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        guard case .topic = Section(rawValue: section), case .direction = source else {
+        switch Section(rawValue: section) {
+        case .topic:
+            if case .direction = source { return 2 }
+            return 1
+        case .level:
+            return LearnerLevel.allCases.count
+        case .goal, .none:
             return 1
         }
-        return 2
     }
 
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
@@ -182,7 +188,7 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
         case .level:
             return "Ваш уровень"
         case .goal:
-            return "Цель"
+            return "Цель обучения"
         case .none:
             return nil
         }
@@ -259,24 +265,38 @@ extension PathSetupViewController: UITableViewDataSource, UITableViewDelegate {
         return button
     }
 
+    /// Уровень — три строки с галочкой, как карточки выбора на сайте.
     private func levelCell(
         in tableView: UITableView,
         for indexPath: IndexPath
     ) -> UITableViewCell {
         let cell = tableView.dequeueReusableCell(
-            withIdentifier: SegmentedControlCell.reuseIdentifier,
+            withIdentifier: Self.levelCellIdentifier,
             for: indexPath
         )
-        let levels = LearnerLevel.allCases
-        (cell as? SegmentedControlCell)?.configure(
-            titles: levels.map(\.title),
-            selectedIndex: levels.firstIndex(of: level) ?? 0,
-            accessibilityLabel: "Уровень"
-        ) { [weak self] index in
-            self?.level = levels[index]
-            self?.environment.haptics.selectionChanged()
-        }
+        let rowLevel = LearnerLevel.allCases[indexPath.row]
+
+        var content = cell.defaultContentConfiguration()
+        content.text = rowLevel.title
+        content.secondaryText = rowLevel.detail
+        cell.contentConfiguration = content
+        cell.accessoryType = rowLevel == level ? .checkmark : .none
+        cell.accessibilityTraits = rowLevel == level ? [.button, .selected] : [.button]
         return cell
+    }
+
+    func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
+        tableView.deselectRow(at: indexPath, animated: true)
+        guard case .level = Section(rawValue: indexPath.section) else { return }
+
+        level = LearnerLevel.allCases[indexPath.row]
+        environment.haptics.selectionChanged()
+        tableView.reloadSections([indexPath.section], with: .none)
+    }
+
+    func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
+        guard case .level = Section(rawValue: indexPath.section) else { return false }
+        return true
     }
 
     private func goalCell(in tableView: UITableView, for indexPath: IndexPath) -> UITableViewCell {

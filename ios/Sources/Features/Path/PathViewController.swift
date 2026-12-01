@@ -2,7 +2,6 @@ import UIKit
 
 /// Вкладка «Путь»: карта этапов и уроков.
 final class PathViewController: UIViewController {
-    private static let lessonCellIdentifier = "LessonCell"
     private static let summarySectionCount = 1
 
     private let environment: AppEnvironment
@@ -65,8 +64,9 @@ final class PathViewController: UIViewController {
                 show(loadedPath)
             } catch is CancellationError {
                 return
-            } catch let error as AppError where error.isNotFound {
-                // Путь пропал на сервере или в демо: забываем его и предлагаем создать новый.
+            } catch let error as AppError where error.isNotFound || error.isGuestSessionLost {
+                // Путь или гостевая сессия пропали (новая база, истёк срок): забываем курс
+                // и предлагаем создать новый.
                 environment.settings.currentPathID = nil
             } catch {
                 handleLoadFailure(error)
@@ -119,9 +119,9 @@ final class PathViewController: UIViewController {
         navigationItem.rightBarButtonItem = nil
         emptyState.show(
             symbolName: SymbolName.pathTab,
-            title: "Пока нет учебного пути",
-            message: "Выберите направление, уровень и цель — карта уроков соберётся под вас.",
-            actionTitle: "Выбрать направление",
+            title: "Маршрута пока нет",
+            message: "Выберите тему, уровень и цель — маршрут из уроков соберётся под вас.",
+            actionTitle: "Выбрать тему",
             action: { [weak self] in self?.openDirections() }
         )
         emptyState.isHidden = false
@@ -138,16 +138,26 @@ final class PathViewController: UIViewController {
             image: .symbol(SymbolName.add),
             primaryAction: UIAction { [weak self] _ in self?.openDirections() }
         )
-        button.accessibilityLabel = "Новый путь"
+        button.accessibilityLabel = "Новый маршрут"
         return button
     }
 
     private func open(_ lesson: LessonSummary) {
         guard let path else { return }
-        guard lesson.status != .locked else {
+        switch lesson.status {
+        case .locked:
             environment.haptics.warning()
-            showLockedAlert()
+            showNoticeAlert(
+                title: "Урок пока закрыт",
+                message: "Он откроется, когда вы пройдёте предыдущий урок."
+            )
             return
+        case .completed:
+            // Backend не открывает пройденный урок повторно (409 lesson_completed).
+            showNoticeAlert(title: "Урок пройден", message: "Этот урок вы уже завершили.")
+            return
+        case .available, .inProgress:
+            break
         }
 
         environment.haptics.selectionChanged()
@@ -160,10 +170,10 @@ final class PathViewController: UIViewController {
         navigationController?.pushViewController(lessonScreen, animated: true)
     }
 
-    private func showLockedAlert() {
+    private func showNoticeAlert(title: String, message: String) {
         let alert = UIAlertController(
-            title: "Урок пока закрыт",
-            message: "Он откроется, когда вы пройдёте предыдущий урок.",
+            title: title,
+            message: message,
             preferredStyle: .alert
         )
         alert.addAction(UIAlertAction(title: "Понятно", style: .default))
@@ -179,7 +189,10 @@ final class PathViewController: UIViewController {
             PathSummaryCell.self,
             forCellReuseIdentifier: PathSummaryCell.reuseIdentifier
         )
-        tableView.register(UITableViewCell.self, forCellReuseIdentifier: Self.lessonCellIdentifier)
+        tableView.register(
+            LessonRowCell.self,
+            forCellReuseIdentifier: LessonRowCell.reuseIdentifier
+        )
         refreshControl.addTarget(self, action: #selector(refreshByPull), for: .valueChanged)
         tableView.refreshControl = refreshControl
         tableView.isHidden = true
@@ -226,7 +239,7 @@ final class PathViewController: UIViewController {
             UIPasteboard.general.string = path.learningGoal
         }
         let newPath = UIAction(
-            title: "Создать новый путь",
+            title: "Создать новый маршрут",
             image: .symbol(SymbolName.add)
         ) { [weak self] _ in
             self?.openDirections()
@@ -270,13 +283,12 @@ extension PathViewController: UITableViewDataSource, UITableViewDelegate {
         }
 
         let cell = tableView.dequeueReusableCell(
-            withIdentifier: Self.lessonCellIdentifier,
+            withIdentifier: LessonRowCell.reuseIdentifier,
             for: indexPath
         )
-        guard let lesson = stage(forSection: indexPath.section)?.lessons[indexPath.row] else {
-            return cell
+        if let lesson = stage(forSection: indexPath.section)?.lessons[indexPath.row] {
+            (cell as? LessonRowCell)?.configure(lesson: lesson)
         }
-        configure(cell, with: lesson)
         return cell
     }
 
@@ -320,19 +332,5 @@ extension PathViewController: UITableViewDataSource, UITableViewDelegate {
             }
             return UIMenu(children: [openAction, copyTitle])
         }
-    }
-
-    private func configure(_ cell: UITableViewCell, with lesson: LessonSummary) {
-        var content = cell.defaultContentConfiguration()
-        content.text = lesson.title
-        content.secondaryText = lesson.status.title
-        content.secondaryTextProperties.color = .secondaryLabel
-        content.image = .symbol(lesson.status.symbolName)
-        content.imageProperties.tintColor = lesson.status.symbolColor
-        if lesson.status == .locked {
-            content.textProperties.color = .secondaryLabel
-        }
-        cell.contentConfiguration = content
-        cell.accessoryType = lesson.status == .locked ? .none : .disclosureIndicator
     }
 }

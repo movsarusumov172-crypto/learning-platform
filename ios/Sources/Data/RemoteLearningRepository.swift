@@ -1,12 +1,14 @@
 import Foundation
 
-/// Маршруты из `docs/API_CONTRACT.md`. `GET /learning-paths/{id}/progress` не используется:
-/// форма его ответа в контракте не описана, прогресс считается по карте пути.
+/// Маршруты Backend из `dev` (`backend/app/api/learning.py`). Мимо остаются диагностика,
+/// наставник, статистика и аккаунты: они в следующем этапе. `GET .../progress` тоже не
+/// нужен: те же числа приходят в карте пути и в ответе на отправку ответов.
 struct RemoteLearningRepository: LearningRepository {
     let client: APIClient
 
     func loadDirections() async throws -> [Direction] {
-        try await client.get(["directions"])
+        let response: DirectionsResponse = try await client.get(["directions"])
+        return response.directions
     }
 
     func createPath(_ request: CreatePathRequest) async throws -> LearningPath {
@@ -27,4 +29,9 @@ struct RemoteLearningRepository: LearningRepository {
             body: SubmissionRequest(answers: answers)
         )
     }
+}
+
+/// `GET /directions` отдаёт `{ "directions": [...] }`, а не голый массив.
+private struct DirectionsResponse: Decodable {
+    let directions: [Direction]
 }

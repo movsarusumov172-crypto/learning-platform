@@ -1,10 +1,10 @@
 import Foundation
 
 enum DataSource: String {
-    /// Встроенные примерные данные, сервер не нужен.
-    case demo
-    /// Настоящий Backend по адресу из настроек.
+    /// Настоящий Backend по адресу из настроек. Основной режим.
     case server
+    /// «Демо»: встроенные примерные данные, сервер не нужен.
+    case demo
 }
 
 extension Notification.Name {
@@ -21,7 +21,8 @@ final class AppSettings {
         static let pathIDPrefix = "settings.currentPathID."
     }
 
-    /// Адрес по умолчанию подходит для симулятора на том же Mac, где запущен Backend.
+    /// Порт и адрес `uvicorn` по умолчанию: тот же Backend, что у сайта (`LEARNING_API_ORIGIN`).
+    /// Подходит симулятору на том же Mac, где запущен Backend.
     static let defaultServerURL = "http://127.0.0.1:8000"
 
     private let defaults: UserDefaults
@@ -29,14 +30,14 @@ final class AppSettings {
     init(defaults: UserDefaults = .standard) {
         self.defaults = defaults
         defaults.register(defaults: [
-            Key.dataSource: DataSource.demo.rawValue,
+            Key.dataSource: DataSource.server.rawValue,
             Key.serverURL: Self.defaultServerURL,
             Key.isHapticsEnabled: true
         ])
     }
 
     var dataSource: DataSource {
-        get { DataSource(rawValue: defaults.string(forKey: Key.dataSource) ?? "") ?? .demo }
+        get { DataSource(rawValue: defaults.string(forKey: Key.dataSource) ?? "") ?? .server }
         set {
             defaults.set(newValue.rawValue, forKey: Key.dataSource)
             notifyLearningStateChanged()

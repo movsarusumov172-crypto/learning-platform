@@ -18,7 +18,7 @@ enum GlassStyle {
         configuration.title = title
         configuration.cornerStyle = .capsule
         configuration.buttonSize = .large
-        configuration.baseBackgroundColor = Palette.accent
+        configuration.baseBackgroundColor = Palette.buttonFill
         configuration.baseForegroundColor = .white
         if let symbolName {
             configuration.image = UIImage.symbol(symbolName)

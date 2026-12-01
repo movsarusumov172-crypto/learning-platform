@@ -1,15 +1,21 @@
 import UIKit
 
-/// Шапка карты: тема, название, цель, прогресс.
+/// Баннер курса, как `.learning-banner` на сайте: тёмная «ночная» карточка, салатовая подпись
+/// и полоса прогресса.
 final class PathSummaryCell: UITableViewCell {
     static let reuseIdentifier = "PathSummaryCell"
 
-    private let topicLabel = UILabel.make(.footnote, weight: .semibold, color: .secondaryLabel)
-    private let titleLabel = UILabel.make(.title2, weight: .bold)
-    private let goalLabel = UILabel.make(.subheadline, color: .secondaryLabel)
+    private static let cardInset: CGFloat = 20
+    private static let progressHeight: CGFloat = 8
+    private static let bannerText = UIColor(hex: 0xE7E9FC)
+    private static let bannerCaption = UIColor(hex: 0xC2C8E8)
+
+    private let topicLabel = UILabel.make(.footnote, weight: .bold, color: Palette.lime)
+    private let titleLabel = UILabel.make(.title1, weight: .heavy, color: .white)
+    private let goalLabel = UILabel.make(.subheadline, color: PathSummaryCell.bannerText)
     private let progressView = UIProgressView(progressViewStyle: .default)
-    private let progressLabel = UILabel.make(.footnote, color: .secondaryLabel)
-    private let noticeLabel = UILabel.make(.footnote, color: .secondaryLabel)
+    private let progressLabel = UILabel.make(.footnote, color: PathSummaryCell.bannerText)
+    private let noticeLabel = UILabel.make(.footnote, color: PathSummaryCell.bannerCaption)
     private let activityIndicator = UIActivityIndicatorView(style: .medium)
 
     override init(style: UITableViewCell.CellStyle, reuseIdentifier: String?) {
@@ -49,11 +55,13 @@ final class PathSummaryCell: UITableViewCell {
         noticeLabel.isHidden = noticeLabel.text == nil
     }
 
-    // MARK: - Сборка
-
     private func setUpLayout() {
         selectionStyle = .none
-        progressView.tintColor = Palette.accent
+        // Своя «ночная» подложка: у системной insetGrouped-ячейки она белая.
+        backgroundColor = Palette.night
+        progressView.progressTintColor = Palette.lime
+        progressView.trackTintColor = UIColor.white.withAlphaComponent(0.2)
+        activityIndicator.color = .white
 
         let progressStack = UIStackView(arrangedSubviews: [progressView, progressLabel])
         progressStack.axis = .vertical
@@ -69,26 +77,24 @@ final class PathSummaryCell: UITableViewCell {
         stack.translatesAutoresizingMaskIntoConstraints = false
         contentView.addSubview(stack)
 
-        let inset = Layout.stackSpacing
+        let inset = Self.cardInset
         NSLayoutConstraint.activate([
-            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: inset + 4),
-            stack.bottomAnchor.constraint(
-                equalTo: contentView.bottomAnchor,
-                constant: -(inset + 4)
-            ),
-            stack.leadingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.leadingAnchor),
-            stack.trailingAnchor.constraint(equalTo: contentView.layoutMarginsGuide.trailingAnchor)
+            progressView.heightAnchor.constraint(equalToConstant: Self.progressHeight),
+            stack.topAnchor.constraint(equalTo: contentView.topAnchor, constant: inset),
+            stack.bottomAnchor.constraint(equalTo: contentView.bottomAnchor, constant: -inset),
+            stack.leadingAnchor.constraint(equalTo: contentView.leadingAnchor, constant: inset),
+            stack.trailingAnchor.constraint(equalTo: contentView.trailingAnchor, constant: -inset)
         ])
     }
 
     private static func noticeText(for status: PathStatus, isDemo: Bool) -> String? {
         switch status {
         case .generating:
-            return "Путь ещё собирается. Потяните вниз, чтобы обновить."
+            return "Маршрут ещё собирается. Потяните вниз, чтобы обновить."
         case .failed:
-            return "Не удалось собрать путь. Создайте новый на вкладке «Направления»."
+            return "Не удалось собрать маршрут. Создайте новый на вкладке «Главная»."
         case .active, .completed:
-            return isDemo ? "Демо-режим: содержимое примерное, ответы оценивает приложение." : nil
+            return isDemo ? "Демо: примерное содержимое, ответы проверяет приложение." : nil
         }
     }
 }

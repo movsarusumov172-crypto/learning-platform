@@ -2,14 +2,26 @@ import UIKit
 
 /// Тексты и символы для доменных значений. Модели про оформление ничего не знают.
 extension LearnerLevel {
+    /// Названия и описания уровней — как в онбординге сайта (`onboarding.ts`).
     var title: String {
         switch self {
         case .beginner:
-            return "Начальный"
+            return "Начинаю с нуля"
         case .intermediate:
-            return "Средний"
+            return "Уже кое-что знаю"
         case .advanced:
-            return "Продвинутый"
+            return "Хочу углубиться"
+        }
+    }
+
+    var detail: String {
+        switch self {
+        case .beginner:
+            return "Пойдём от основ, без сложных терминов"
+        case .intermediate:
+            return "Закроем пробелы и добавим практику"
+        case .advanced:
+            return "Сосредоточимся на сложных задачах"
         }
     }
 }
@@ -48,7 +60,18 @@ extension LessonAvailability {
         case .available, .inProgress:
             return Palette.accent
         case .completed:
-            return .systemGreen
+            return Palette.completedSymbol
+        }
+    }
+
+    var tileColor: UIColor {
+        switch self {
+        case .locked:
+            return .tertiarySystemFill
+        case .available, .inProgress:
+            return Palette.accentTile
+        case .completed:
+            return Palette.completedTile
         }
     }
 }

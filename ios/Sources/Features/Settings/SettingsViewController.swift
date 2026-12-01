@@ -13,7 +13,7 @@ final class SettingsViewController: UIViewController {
 
     private static let valueCellIdentifier = "ValueCell"
     private static let contractVersionText = "v1.0"
-    private static let dataSources: [DataSource] = [.demo, .server]
+    private static let dataSources: [DataSource] = [.server, .demo]
 
     private let environment: AppEnvironment
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
@@ -95,8 +95,8 @@ final class SettingsViewController: UIViewController {
 
     private func confirmResetPath() {
         let alert = UIAlertController(
-            title: "Сбросить текущий путь?",
-            message: "Карта исчезнет с вкладки «Путь». Новый путь можно создать в любой момент.",
+            title: "Сбросить текущий маршрут?",
+            message: "Он исчезнет с вкладки «Мой маршрут». Новый можно создать в любой момент.",
             preferredStyle: .actionSheet
         )
         alert.addAction(
@@ -146,7 +146,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
     func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch section {
         case 0:
-            return "Источник данных"
+            return "Сервер"
         case 1:
             return "Отклик"
         case 3:
@@ -160,11 +160,12 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
         guard section == 0 else { return nil }
         switch environment.settings.dataSource {
         case .demo:
-            return "Встроенный пример: один путь по Python. Сервер не нужен, "
+            return "Демо: встроенный пример без сервера. Ответы проверяет само приложение, "
                 + "свободные ответы не оцениваются."
         case .server:
-            return "Адрес Backend платформы. С телефона нужен адрес компьютера в сети, "
-                + "не 127.0.0.1."
+            return "Backend платформы — тот же, что у сайта. На симуляторе подходит "
+                + "http://127.0.0.1:8000. Для iPhone нужен адрес компьютера в сети, а Backend "
+                + "запускается с --host 0.0.0.0."
         }
     }
 
@@ -215,7 +216,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
         )
         let selectedIndex = Self.dataSources.firstIndex(of: environment.settings.dataSource) ?? 0
         (cell as? SegmentedControlCell)?.configure(
-            titles: ["Демо", "Сервер"],
+            titles: ["Сервер", "Демо"],
             selectedIndex: selectedIndex,
             accessibilityLabel: "Источник данных"
         ) { [weak self] index in
@@ -247,7 +248,7 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
         cell.selectionStyle = .default
 
         var content = cell.defaultContentConfiguration()
-        content.text = "Сбросить текущий путь"
+        content.text = "Сбросить текущий маршрут"
         let hasPath = environment.settings.currentPathID != nil
         content.textProperties.color = hasPath ? .systemRed : .tertiaryLabel
         cell.contentConfiguration = content

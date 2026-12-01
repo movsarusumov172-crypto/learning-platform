@@ -1,3 +1,4 @@
+import OSLog
 import UIKit
 
 /// Отступы и размеры, которые повторяются на разных экранах.
@@ -46,24 +47,27 @@ extension UILabel {
 }
 
 extension UIImage {
-    /// SF Symbol по имени. Опечатка в имени не должна пройти незамеченной в отладке.
+    /// SF Symbol по имени. Если имени нет в системе, показывается вопросительный знак и
+    /// пишется ошибка в лог: сломанная иконка не должна ронять экран на показе.
     static func symbol(_ name: String, pointSize: CGFloat? = nil) -> UIImage {
         var configuration: UIImage.SymbolConfiguration?
         if let pointSize {
             configuration = UIImage.SymbolConfiguration(pointSize: pointSize, weight: .regular)
         }
-        guard let image = UIImage(systemName: name, withConfiguration: configuration) else {
-            assertionFailure("Нет SF Symbol с именем \(name)")
-            return UIImage()
+        if let image = UIImage(systemName: name, withConfiguration: configuration) {
+            return image
         }
-        return image
+        Logger(subsystem: "learning-platform", category: "design")
+            .error("Нет SF Symbol с именем \(name, privacy: .public)")
+        return UIImage(systemName: "questionmark.circle", withConfiguration: configuration)
+            ?? UIImage()
     }
 }
 
 /// Имена SF Symbols, которые используются в нескольких местах.
 enum SymbolName {
     static let pathTab = "map"
-    static let directionsTab = "square.grid.2x2"
+    static let directionsTab = "chart.line.uptrend.xyaxis"
     static let settingsTab = "gearshape"
     static let add = "plus"
     static let locked = "lock.fill"

@@ -114,7 +114,7 @@ final class SegmentedControlCell: UITableViewCell {
         selectionStyle = .none
 
         // Фиолетовая плашка выбранного сегмента: «активные элементы» из дизайн-задачи.
-        segmentedControl.selectedSegmentTintColor = Palette.accent
+        segmentedControl.selectedSegmentTintColor = Palette.buttonFill
         segmentedControl.setTitleTextAttributes([.foregroundColor: UIColor.white], for: .selected)
         segmentedControl.addAction(
             UIAction { [weak self] _ in

@@ -1,17 +1,20 @@
 import Foundation
 
-/// Клиент HTTP API `/api/v1`. Авторизация, пагинация и асинхронная генерация в контракте
-/// пока не определены, поэтому здесь их нет.
+/// Клиент HTTP API `/api/v1` того же Backend, к которому ходит сайт. Авторизация гостевая:
+/// cookie `learning_guest` выдаётся при создании курса и хранится в `GuestSessionStore`.
 struct APIClient: Sendable {
     private static let pathPrefix = ["api", "v1"]
-    private static let requestTimeoutSeconds: TimeInterval = 30
+    /// Как на сайте (`learning-api.ts`): проверка ответов моделью может занимать десятки секунд.
+    private static let requestTimeoutSeconds: TimeInterval = 90
 
     let baseURL: URL
     let session: URLSession
+    let guestSession: GuestSessionStore?
 
-    init(baseURL: URL, session: URLSession = .shared) {
+    init(baseURL: URL, session: URLSession = .shared, guestSession: GuestSessionStore? = nil) {
         self.baseURL = baseURL
         self.session = session
+        self.guestSession = guestSession
     }
 
     func get<Response: Decodable>(_ segments: [String]) async throws -> Response {
@@ -49,6 +52,11 @@ struct APIClient: Sendable {
         request.httpMethod = method
         request.timeoutInterval = Self.requestTimeoutSeconds
         request.setValue("application/json", forHTTPHeaderField: "Accept")
+        // Cookie ведём сами (см. GuestSessionStore), поэтому системный jar отключён.
+        request.httpShouldHandleCookies = false
+        if let cookieHeader = guestSession?.cookieHeader(for: baseURL) {
+            request.setValue(cookieHeader, forHTTPHeaderField: "Cookie")
+        }
         if let body {
             request.httpBody = body
             request.setValue("application/json", forHTTPHeaderField: "Content-Type")
@@ -62,6 +70,7 @@ struct APIClient: Sendable {
         guard (200..<300).contains(httpResponse.statusCode) else {
             throw makeServerError(data: data, status: httpResponse.statusCode, name: requestName)
         }
+        try rememberGuestSession(from: httpResponse, requestName: requestName)
 
         do {
             return try JSONCoding.makeDecoder().decode(Response.self, from: data)
@@ -69,6 +78,15 @@ struct APIClient: Sendable {
             throw AppError.decoding(request: requestName, reason: error.readableDescription)
         } catch {
             throw AppError.decoding(request: requestName, reason: error.localizedDescription)
+        }
+    }
+
+    private func rememberGuestSession(from response: HTTPURLResponse, requestName: String) throws {
+        do {
+            try guestSession?.update(from: response, serverURL: baseURL)
+        } catch {
+            // Без сохранённой cookie курс не восстановится после перезапуска: сообщаем сразу.
+            throw AppError.guestSessionNotSaved(request: requestName)
         }
     }
 
@@ -81,8 +99,25 @@ struct APIClient: Sendable {
         } catch let error as URLError where error.code == .cancelled {
             // Отмена — штатная ситуация (экран закрыт), пользователю её не показываем.
             throw CancellationError()
+        } catch let error as URLError {
+            throw AppError.network(request: requestName, reason: Self.describe(error))
         } catch {
             throw AppError.network(request: requestName, reason: error.localizedDescription)
+        }
+    }
+
+    private static func describe(_ error: URLError) -> String {
+        switch error.code {
+        case .cannotConnectToHost, .cannotFindHost, .networkConnectionLost:
+            return "сервер не отвечает. Проверьте адрес в настройках и что Backend запущен"
+        case .timedOut:
+            return "сервер не ответил вовремя"
+        case .notConnectedToInternet:
+            return "нет подключения к сети"
+        case .appTransportSecurityRequiresSecureConnection:
+            return "для этого адреса нужен https"
+        default:
+            return error.localizedDescription
         }
     }
 
@@ -124,7 +159,7 @@ struct APIClient: Sendable {
     }
 }
 
-/// Формат ошибки из контракта: `{ "error": { "code": "...", "message": "..." } }`.
+/// Формат ошибки Backend: `{ "error": { "code", "message", "details" } }`.
 private struct ErrorEnvelope: Decodable {
     struct Body: Decodable {
         let code: String

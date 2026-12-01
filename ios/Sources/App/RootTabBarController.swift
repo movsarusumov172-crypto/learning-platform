@@ -1,23 +1,23 @@
 import UIKit
 
-/// Три вкладки: карта пути, выбор направления, настройки.
+/// Три вкладки, как в навигации сайта: «Главная» (выбор темы), «Мой маршрут», «Настройки».
 final class RootTabBarController: UITabBarController {
-    static let pathTabIndex = 0
-    static let directionsTabIndex = 1
+    static let directionsTabIndex = 0
+    static let pathTabIndex = 1
 
     init(environment: AppEnvironment) {
         super.init(nibName: nil, bundle: nil)
 
         viewControllers = [
             makeTab(
-                PathViewController(environment: environment),
-                title: "Путь",
-                symbolName: SymbolName.pathTab
+                DirectionsViewController(environment: environment),
+                title: "Главная",
+                symbolName: SymbolName.directionsTab
             ),
             makeTab(
-                DirectionsViewController(environment: environment),
-                title: "Направления",
-                symbolName: SymbolName.directionsTab
+                PathViewController(environment: environment),
+                title: "Мой маршрут",
+                symbolName: SymbolName.pathTab
             ),
             makeTab(
                 SettingsViewController(environment: environment),
@@ -26,6 +26,9 @@ final class RootTabBarController: UITabBarController {
             )
         ]
         GlassStyle.configureTabBar(self)
+        // Вернувшийся пользователь сразу видит свой курс, новый — выбор темы.
+        let hasSavedPath = environment.settings.currentPathID != nil
+        selectedIndex = hasSavedPath ? Self.pathTabIndex : Self.directionsTabIndex
     }
 
     @available(*, unavailable)

@@ -5,7 +5,7 @@ struct Specialization: Decodable, Hashable, Identifiable, Sendable {
     let title: String
 }
 
-/// Форма ответа `GET /directions` в контракте не описана: здесь принят массив таких объектов.
+/// Элемент каталога `GET /directions` (`backend/app/models/learning.py`).
 struct Direction: Decodable, Hashable, Identifiable, Sendable {
     let id: String
     let title: String
