@@ -1,0 +1,1002 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-01",
+    "path_id": "programming-advanced",
+    "title": "Типы и границы данных",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nТипы и границы данных\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nАннотации описывают договорённость для инструмента проверки, но не проверяют внешние значения при исполнении. Внешний объект сначала рассматривают как неизвестный, затем последовательно сужают типы. Внутреннему коду передают уже проверенные данные. bool является подклассом int, что важно для числовой валидации."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: True"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "isinstance(True, int)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: False"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "type(True) is int"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: True"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "isinstance({'id': 1}, dict)"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь валидатор положительного id, принимающий True через isinstance(value,int).",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Типы и границы данных» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши parse_ids(value:object)->list[int], принимающую только список положительных int.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-02",
+    "path_id": "programming-advanced",
+    "title": "Итераторы и один проход",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИтераторы и один проход\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nИтератор имеет текущее положение, поэтому проверка или предварительный обход могут потребить данные. Однопроходный алгоритм работает и со списком, и с генератором. Для крупных потоков важна память, зависящая от размера окна, а не от общего числа элементов. Пустой поток обрабатывают явно."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: однонаправленный обход"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "iter([1, 2])"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: None"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "next(iter([]), None)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: одна пара (1,3)"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "zip([1, 2], [3])"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь if list(values): return sum(values), если values может быть генератором.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Итераторы и один проход» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши mean(values), вычисляющую среднее за один проход; пустой поток вызывает ValueError.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-03",
+    "path_id": "programming-advanced",
+    "title": "Контекстные менеджеры",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nКонтекстные менеджеры\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nКонтекстный менеджер задаёт получение и освобождение ресурса. finally нужен даже при исключении в пользовательском блоке. Генераторный менеджер через contextmanager выполняет освобождение после yield. Ошибка внутри with не должна исчезать, если её подавление не является явным контрактом."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: close при выходе"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "with open(...) as stream"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: finally выполняется при исключении"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "try/finally"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: менеджер из генераторной функции"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "import contextlib\n\ncontextlib.contextmanager"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь менеджер, вызывающий close после yield без finally.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Контекстные менеджеры» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши contextmanager managed(resource), вызывающий resource.close ровно один раз после блока.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-04",
+    "path_id": "programming-advanced",
+    "title": "Асинхронность и отмена",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nАсинхронность и отмена\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nawait отдаёт управление циклу событий, пока операция ожидает. Блокирующий time.sleep внутри корутины блокирует поток цикла. Отмена задачи должна освобождать ресурсы и передаваться выше. Число одновременных операций ограничивают отдельно от общего числа входных элементов."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: передача управления"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "await asyncio.sleep(0)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: до двух владельцев"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "import asyncio\n\nasyncio.Semaphore(2)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: освобождение при выходе"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "async with semaphore"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь async def pause(): time.sleep(1), чтобы не блокировать цикл.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Асинхронность и отмена» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши async limited_call(semaphore,operation), выполняющую await operation() под семафором.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-05",
+    "path_id": "programming-advanced",
+    "title": "Таймауты и повторные попытки",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nТаймауты и повторные попытки\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПовтор безопасен только при понятной семантике операции. Общий дедлайн включает все попытки и задержки, а не только один запрос. Повторяют ограниченный набор временных ошибок. Неидемпотентная запись без ключа может выполниться дважды, даже если клиент не получил первый ответ."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: до 6 секунд без задержек"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "3 попытки по 2 секунды"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: сервер может связать повторы"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Идемпотентный ключ"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: повтор тех же данных не исправляет ввод"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "ValueError ввода"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь бесконечный retry с except Exception без задержки и лимита.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Таймауты и повторные попытки» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши async retry(operation,attempts) для TimeoutError: максимум attempts вызовов, attempts>0.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-06",
+    "path_id": "programming-advanced",
+    "title": "Кэш и инвалидация",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nКэш и инвалидация\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nКэш хранит ранее рассчитанное значение, но срок его корректности зависит от источника. Ключ должен включать параметры, влияющие на результат, в том числе владельца данных. TTL ограничивает возраст записи, но не обеспечивает мгновенную актуальность. Изменяемый результат нельзя бездумно отдавать общим объектом."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: разделяет пользователей и языки"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "Ключ(user_id, locale)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: немедленное истечение по такой политике"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "TTL = 0"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: меняет данные следующих читателей"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Мутация общего списка"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь кэш профиля по ключу locale, раскрывающий профиль другого пользователя.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Кэш и инвалидация» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши маленький TTL-кэш с внедряемыми часами и операциями get/put.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-07",
+    "path_id": "programming-advanced",
+    "title": "Числа и точность",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nЧисла и точность\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nДвоичный float не представляет многие десятичные дроби точно. Decimal следует создавать из строки, если важна десятичная запись. Правило округления — часть требований, его не выбирают случайно. Сравнение float обычно опирается на допуск, но для денежных сумм допуск не заменяет фиксированное правило."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: False"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "0.1 + 0.2 == 0.3"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: Decimal('0.3')"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "from decimal import Decimal\n\nDecimal('0.1') + Decimal('0.2')"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: целое число без дробной ошибки"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "100 копеек"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь Decimal(0.1), когда источник — строка цены '0.1'.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Числа и точность» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши parse_money(text), возвращающую целые копейки; больше двух десятичных знаков запрещены.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-08",
+    "path_id": "programming-advanced",
+    "title": "Транзакции и целостность",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nТранзакции и целостность\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nТранзакция объединяет несколько изменений в одну успешную операцию либо откат. Проверка и запись в разных независимых шагах допускают гонку. Ограничения базы защищают данные даже при ошибках приложения. SQL-значения передают параметрами; текст пользователя не включают в сам SQL."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: фиксация группы"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "BEGIN / COMMIT"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: отмена незавершённых изменений"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "ROLLBACK"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: запрет дублирующей записи"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "UNIQUE(request_id)"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь перевод с commit после списания, но до зачисления.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Транзакции и целостность» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши Python-функцию insert_event(connection,event_id,text) с параметризованным SQLite-запросом.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-09",
+    "path_id": "programming-advanced",
+    "title": "Производительность по измерениям",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПроизводительность по измерениям\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nСначала выбирают входы, представляющие реальную нагрузку, затем измеряют время и память. Вложенный поиск по списку может дать квадратичное число сравнений. Множество ускоряет проверку принадлежности в среднем, но требует памяти и хешируемых элементов. Оптимизацию подтверждают равенством результатов и измерениями."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: до порядка n² сравнений"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Поиск каждого из n ключей в списке n"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: в среднем O(1) на проверку"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Множество для принадлежности"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: дополнительная память и изменение порядка результата"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "sorted"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь поиск общих элементов через вложенные циклы, сохраняя порядок первого списка и повторы.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Производительность по измерениям» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши intersection_preserving(left,right) для хешируемых элементов.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-advanced-10",
+    "path_id": "programming-advanced",
+    "title": "Итог: надёжная обработка событий",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИтог: надёжная обработка событий\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nНадёжность складывается из проверяемых границ: формата события, повторной обработки, атомарной записи и освобождения ресурсов. Лог не должен содержать секретные поля целиком. Ошибка обработки остаётся наблюдаемой и не превращается в успех. Итоговый проект объединяет типы, тесты и транзакционные ограничения."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: одна логическая запись"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "event_id повторён"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: отказ до изменения состояния"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Повреждённая сумма"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: транзакция откатывается"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Ошибка записи"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь обработчик, отмечающий событие обработанным до успешной записи результата.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Итог: надёжная обработка событий» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши validate_event(value), принимающую id:str непустой и amount:int>=0, bool запрещён.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  }
+]

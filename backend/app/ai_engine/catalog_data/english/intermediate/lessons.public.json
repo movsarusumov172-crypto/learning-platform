@@ -1,0 +1,1002 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-01",
+    "path_id": "english-intermediate",
+    "title": "Past Simple и Present Perfect",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nPast Simple и Present Perfect\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nPast Simple связывает действие с завершённым прошлым временем. Present Perfect образуется have/has + причастие и часто говорит об опыте или результате к настоящему без законченного времени. Yesterday обычно требует Past Simple. Контекст важнее попытки подобрать время по одному слову."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I saw the film yesterday."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I have seen this film before."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "She has just finished her work."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь I have seen him yesterday.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Past Simple и Present Perfect» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши четыре предложения: два о завершённом вчера и два об опыте без точной даты.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-02",
+    "path_id": "english-intermediate",
+    "title": "Длительность и Continuous",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nДлительность и Continuous\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nContinuous выделяет процесс, а Simple часто описывает привычку или факт. Present Continuous строится be + -ing. Past Continuous показывает процесс в определённый момент прошлого и может служить фоном для короткого события Past Simple. Некоторые глаголы состояния обычно не используют в Continuous в обычном значении."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I work at home, but today I'm working in a café."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I was reading when she called."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I know the answer."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь I am knowing the answer в значении знания факта.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Длительность и Continuous» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Опиши обычный рабочий день и то, что происходит иначе сегодня, четырьмя предложениями.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-03",
+    "path_id": "english-intermediate",
+    "title": "Количество и сравнение",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nКоличество и сравнение\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nCountable nouns сочетаются с many и fewer, uncountable с much и less в обычных учебных контекстах. A few означает некоторое количество исчисляемых, a little — немного неисчисляемого. Much чаще встречается в вопросах и отрицаниях; a lot of удобно в утверждениях."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "There are fewer cars today."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "We have a little time."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "How much information do you need?"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь I need many information.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Количество и сравнение» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши четыре предложения с fewer books, less time, a few questions и a little help.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-04",
+    "path_id": "english-intermediate",
+    "title": "Условные предложения",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nУсловные предложения\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nВ первом условном предложении if + Present Simple задаёт реалистичное условие будущего, основная часть часто содержит will. Во втором if + Past Simple описывает воображаемую ситуацию с would. Форма прошлого во втором типе не обязательно обозначает прошлое время."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "If it rains, I'll stay home."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "If I had more time, I would learn Italian."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "If you heat ice, it melts."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь If I will have time, I will call you в обычном условии будущего.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Условные предложения» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши одно реалистичное условие на завтра и одно воображаемое про свободный год.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-05",
+    "path_id": "english-intermediate",
+    "title": "Модальные обязанности и советы",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nМодальные обязанности и советы\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nMust и have to выражают необходимость, should — совет. Mustn't запрещает, don't have to сообщает об отсутствии необходимости. Это различие меняет действие человека, поэтому отрицания нельзя считать синонимами. Выбор формы зависит от смысла конкретного правила."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "You mustn't share passwords."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "You don't have to print this email."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "You should take a break."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь You mustn't come tomorrow, если смысл: завтра приходить необязательно.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Модальные обязанности и советы» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши правило безопасности, совет по учёбе и действие, которое делать необязательно.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-06",
+    "path_id": "english-intermediate",
+    "title": "Пассивный залог",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПассивный залог\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПассив выделяет действие над объектом: be + past participle. Время выражается формой be, а причастие остаётся. Исполнителя с by добавляют, когда он важен. Пассив не делает текст автоматически лучше: иногда актив яснее и короче."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The report is checked every week."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The report was sent yesterday."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The report will be published tomorrow."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь The email was send yesterday.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Пассивный залог» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Перепиши в пассиве: They check the files daily. They deleted the file yesterday.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-07",
+    "path_id": "english-intermediate",
+    "title": "Косвенная речь",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nКосвенная речь\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nВ косвенной речи передают содержание высказывания, меняя лицо и указатели времени по ситуации. При прошедшем reporting verb часто происходит сдвиг времени. В косвенном вопросе порядок слов прямой, без дополнительного do. Сдвиг не механический: актуальность и момент передачи важны."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "He said that he was tired."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "She asked where I lived."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "He told me to wait."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь She asked where did I live.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Косвенная речь» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Передай вчерашние слова Anna: I am tired. I will call you tomorrow. Сообщение передаётся сегодня.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-08",
+    "path_id": "english-intermediate",
+    "title": "Связный абзац",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСвязный абзац\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nАбзац развивает одну мысль: тезис, причина, пример и вывод. However противопоставляет идеи, therefore показывает следствие. Связка должна отражать реальную связь, а не украшать текст. Если новый факт противоречит тезису, его нужно объяснить или изменить вывод."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The route is longer. However, it is safer."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The file was missing. Therefore, we could not open it."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "For example, short quizzes can reveal gaps."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь связку: The road was closed. However, we took another route, если второе — следствие.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Связный абзац» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши абзац из 5 предложений о пользе коротких учебных занятий: тезис, причина, пример, ограничение, вывод.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-09",
+    "path_id": "english-intermediate",
+    "title": "Рабочая переписка",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nРабочая переписка\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nРабочее письмо должно дать адресату понятное действие и срок. Вежливость не требует длинных оборотов. Can/could в просьбе сочетается с конкретным запросом. Даты и время лучше уточнять явно, если возможна неоднозначность. Причины, которых нет в исходных данных, не придумывают."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Could you send the revised file by Friday?"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Thank you for your feedback."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Could we move the meeting to 14:00 on Monday?"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь двусмысленную просьбу Send it soon, указав отчёт и пятницу.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Рабочая переписка» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши письмо: попроси перенести встречу с понедельника на вторник 15:00 и запроси подтверждение.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-intermediate-10",
+    "path_id": "english-intermediate",
+    "title": "Итог: объяснить и договориться",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИтог: объяснить и договориться\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nУверенное письмо соединяет грамматику с задачей общения. Читателю должны быть понятны факт, ограничение и следующий шаг. Проверяйте временную линию: что уже произошло, что происходит сейчас, что планируется. Нельзя исправлять грамматику ценой изменения исходных фактов."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "We received the file yesterday."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "We are reviewing it now."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "We will send our comments tomorrow."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь We have received it yesterday and we reviewing it now.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Итог: объяснить и договориться» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши 100–130 слов: заказ пришёл вчера, один предмет повреждён, попроси замену и уточни срок.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  }
+]

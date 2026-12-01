@@ -1,0 +1,656 @@
+{
+  "easy": [
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-easy-1",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: easy, вариант 1",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Past Simple и Present Perfect». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Past Simple и Present Perfect». Прочитай пример: I saw the film yesterday.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Длительность и Continuous». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Длительность и Continuous». Прочитай пример: I work at home, but today I'm working in a café.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Количество и сравнение». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Количество и сравнение». Прочитай пример: There are fewer cars today.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Условные предложения». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-easy-2",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: easy, вариант 2",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Условные предложения». Прочитай пример: If it rains, I'll stay home.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Модальные обязанности и советы». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Модальные обязанности и советы». Прочитай пример: You mustn't share passwords.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Пассивный залог». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Пассивный залог». Прочитай пример: The report is checked every week.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Косвенная речь». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Косвенная речь». Прочитай пример: He said that he was tired.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-easy-3",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: easy, вариант 3",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Связный абзац». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Связный абзац». Прочитай пример: The route is longer. However, it is safer.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Рабочая переписка». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Рабочая переписка». Прочитай пример: Could you send the revised file by Friday?. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Итог: объяснить и договориться». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Итог: объяснить и договориться». Прочитай пример: We received the file yesterday.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "text_input",
+          "content": {
+            "prompt": "Назови по одному правилу из тем «Рабочая переписка» и «Итог: объяснить и договориться». Объясни кратко, в какой задаче каждое из них полезно.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        }
+      ]
+    }
+  ],
+  "normal": [
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-normal-1",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: normal, вариант 1",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I have seen him yesterday.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши четыре предложения: два о завершённом вчера и два об опыте без точной даты.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I am knowing the answer в значении знания факта.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Опиши обычный рабочий день и то, что происходит иначе сегодня, четырьмя предложениями.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I need many information.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши четыре предложения с fewer books, less time, a few questions и a little help.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь If I will have time, I will call you в обычном условии будущего.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-normal-2",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: normal, вариант 2",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши одно реалистичное условие на завтра и одно воображаемое про свободный год.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь You mustn't come tomorrow, если смысл: завтра приходить необязательно.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши правило безопасности, совет по учёбе и действие, которое делать необязательно.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь The email was send yesterday.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Перепиши в пассиве: They check the files daily. They deleted the file yesterday.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь She asked where did I live.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Передай вчерашние слова Anna: I am tired. I will call you tomorrow. Сообщение передаётся сегодня.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-normal-3",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: normal, вариант 3",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь связку: The road was closed. However, we took another route, если второе — следствие.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши абзац из 5 предложений о пользе коротких учебных занятий: тезис, причина, пример, ограничение, вывод.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь двусмысленную просьбу Send it soon, указав отчёт и пятницу.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши письмо: попроси перенести встречу с понедельника на вторник 15:00 и запроси подтверждение.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь We have received it yesterday and we reviewing it now.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши 100–130 слов: заказ пришёл вчера, один предмет повреждён, попроси замену и уточни срок.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Итоговая проверка, две независимые части.\n1. Напиши письмо: попроси перенести встречу с понедельника на вторник 15:00 и запроси подтверждение.\n2. Напиши 100–130 слов: заказ пришёл вчера, один предмет повреждён, попроси замену и уточни срок.\nПокажи обе части и проверь результаты.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    }
+  ],
+  "hard": [
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-hard-1",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: hard, вариант 1",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Ответь на Have you ever lost your keys? и расскажи об одном конкретном случае, переключив время.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I have seen him yesterday.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши рассказ о звонке во время работы: два фоновых процесса и два коротких события.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I am knowing the answer в значении знания факта.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Сравни две учебные программы: в A 8 уроков/4 часа, в B 12 уроков/3 часа; используй fewer, less, more.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I need many information.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Друг не может поехать из-за работы. Напиши реальный план при отмене смены и воображаемый вариант отпуска.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-hard-2",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: hard, вариант 2",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь If I will have time, I will call you в обычном условии будущего.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Перепиши инструкцию: пропуск обязателен, фотографировать запрещено, бумажный билет необязателен.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь You mustn't come tomorrow, если смысл: завтра приходить необязательно.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Составь сообщение о сбое: данные были сохранены, уведомление не было отправлено, повтор будет выполнен завтра.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь The email was send yesterday.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Передай вопрос и просьбу: Where do you work? Please send the report. Укажи адресата самостоятельно.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь She asked where did I live.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-intermediate-hard-3",
+      "path_id": "english-intermediate",
+      "title": "Проверка знаний: hard, вариант 3",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши аргумент за онлайн-учёбу и разумное возражение, затем предложи компромисс; 90–120 слов.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь связку: The road was closed. However, we took another route, если второе — следствие.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Откажи в сроке пятницы, предложи черновик в пятницу и итог в понедельник; 70–100 слов.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь двусмысленную просьбу Send it soon, указав отчёт и пятницу.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Ответь продавцу: он предлагает возврат за 10 дней, тебе нужна замена за неделю; объясни приоритет и альтернативу.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь We have received it yesterday and we reviewing it now.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Итоговая проверка, две независимые части.\n1. Откажи в сроке пятницы, предложи черновик в пятницу и итог в понедельник; 70–100 слов.\n2. Ответь продавцу: он предлагает возврат за 10 дней, тебе нужна замена за неделю; объясни приоритет и альтернативу.\nПокажи обе части и проверь результаты.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    }
+  ]
+}

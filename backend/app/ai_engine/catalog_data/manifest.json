@@ -1,0 +1,66 @@
+{
+  "catalog_version": "2026-12-02",
+  "contract_version": "1.0",
+  "programs": [
+    {
+      "direction_id": "programming",
+      "current_level": "beginner",
+      "directory": "programming/beginner"
+    },
+    {
+      "direction_id": "programming",
+      "current_level": "intermediate",
+      "directory": "programming/intermediate"
+    },
+    {
+      "direction_id": "programming",
+      "current_level": "advanced",
+      "directory": "programming/advanced"
+    },
+    {
+      "direction_id": "english",
+      "current_level": "beginner",
+      "directory": "english/beginner"
+    },
+    {
+      "direction_id": "english",
+      "current_level": "intermediate",
+      "directory": "english/intermediate"
+    },
+    {
+      "direction_id": "english",
+      "current_level": "advanced",
+      "directory": "english/advanced"
+    },
+    {
+      "direction_id": "neural-networks",
+      "current_level": "beginner",
+      "directory": "neural-networks/beginner"
+    },
+    {
+      "direction_id": "neural-networks",
+      "current_level": "intermediate",
+      "directory": "neural-networks/intermediate"
+    },
+    {
+      "direction_id": "neural-networks",
+      "current_level": "advanced",
+      "directory": "neural-networks/advanced"
+    },
+    {
+      "direction_id": "exam-preparation",
+      "current_level": "beginner",
+      "directory": "exam-preparation/beginner"
+    },
+    {
+      "direction_id": "exam-preparation",
+      "current_level": "intermediate",
+      "directory": "exam-preparation/intermediate"
+    },
+    {
+      "direction_id": "exam-preparation",
+      "current_level": "advanced",
+      "directory": "exam-preparation/advanced"
+    }
+  ]
+}

@@ -1,0 +1,1002 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-01",
+    "path_id": "exam-preparation-beginner",
+    "title": "Числа и порядок действий",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nЧисла и порядок действий\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nСначала выполняют действия в скобках, затем умножение и деление, потом сложение и вычитание. Действия одинакового приоритета выполняют слева направо. Отрицательный знак у числа и операция вычитания связаны, но при раскрытии скобок нужно учитывать знак каждого слагаемого. Записывайте промежуточный шаг, чтобы найти ошибку."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "2+3*4=14"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "(2+3)*4=20"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "8-3-2=3"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь решение 6+2*5=40, указав неверный шаг.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Числа и порядок действий» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Вычисли 18-2*(3+4), показывая порядок действий.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-02",
+    "path_id": "exam-preparation-beginner",
+    "title": "Дроби и общий знаменатель",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nДроби и общий знаменатель\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nДробь a/b имеет смысл при b≠0. Для сложения приводят дроби к общему знаменателю, а не складывают знаменатели. Числитель и знаменатель можно одновременно делить на один ненулевой общий множитель. Сокращение не меняет значение дроби."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "1/2+1/4=3/4"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "2/6=1/3"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "3/4-1/4=1/2"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь 1/2+1/3=2/5.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Дроби и общий знаменатель» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Вычисли 3/4-1/6 и сократи результат.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-03",
+    "path_id": "exam-preparation-beginner",
+    "title": "Десятичные дроби и единицы",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nДесятичные дроби и единицы\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nДесятичная запись основана на разрядах: десятые, сотые и далее. Для сложения удобно выровнять запятые. Перед сравнением физических величин их переводят в одинаковые единицы. В этой программе метр содержит 100 сантиметров, час — 60 минут: множитель выбирается по величине, а не по виду числа."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "0.5=1/2"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "1.25м=125см"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "1.5ч=90мин"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь перевод 2.5 часа = 250 минут.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Десятичные дроби и единицы» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Переведи 1.8 м в сантиметры и 135 минут в часы и минуты.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-04",
+    "path_id": "exam-preparation-beginner",
+    "title": "Проценты",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПроценты\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nОдин процент — одна сотая исходной величины. Чтобы найти p% от числа, умножают на p/100. Процентное изменение всегда считается от указанной базы. Два последовательных изменения используют разные базы, поэтому увеличение и уменьшение на один процент не обязательно отменяют друг друга."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "20% от150=30"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Цена200 со скидкой10%=180"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "100 увеличить на10%, затем уменьшить на10% =>99"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь После роста на20% и падения на20% цена вернулась к прежней.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Проценты» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Товар стоит 800 рублей. Найди цену после скидки 15% и сумму экономии.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-05",
+    "path_id": "exam-preparation-beginner",
+    "title": "Пропорции",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПропорции\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПрямая пропорциональность означает постоянное отношение величин. Перед составлением пропорции проверяют смысл: в задаче о скорости при фиксированном расстоянии зависимость обратная. Удобно сначала найти значение на единицу. Перемножать по диагонали можно только после верной записи отношения."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: одна30"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "3 тетради стоят90"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "5 тетрадей по30 =>150"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "120км при60км/ч =>2ч"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь вывод Если рабочих вдвое больше, время той же работы вдвое больше, при одинаковой производительности.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Пропорции» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "За 4 одинаковых билета заплатили 600. Сколько стоят 7?",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-06",
+    "path_id": "exam-preparation-beginner",
+    "title": "Линейные уравнения",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nЛинейные уравнения\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nУравнение требует найти значения, при которых обе части равны. Одно и то же действие над обеими частями сохраняет равенство, если оно допустимо. Перенос слагаемого — сокращённая запись прибавления противоположного числа. Ответ проверяют подстановкой в исходное уравнение."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "x+3=8 =>x=5"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "2x=10 =>x=5"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "3x-4=11 =>x=5"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь решение x-7=2 => x=2-7.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Линейные уравнения» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Реши 4x+3=19 с проверкой.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-07",
+    "path_id": "exam-preparation-beginner",
+    "title": "Неравенства и знак",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nНеравенства и знак\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nРешение неравенства обычно множество чисел. При прибавлении одного числа знак сохраняется. При умножении или делении на отрицательное число знак меняется на противоположный. Строгая граница не включается в ответ, нестрогая включается."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "x+2>5 =>x>3"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "-2x<6 =>x>-3"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "x<=4 =>4 включено"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь -3x>12 =>x>-4.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Неравенства и знак» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Реши 5-2x>=1 и опиши, включена ли граница.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-08",
+    "path_id": "exam-preparation-beginner",
+    "title": "Координаты и линейная функция",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nКоординаты и линейная функция\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nНа координатной плоскости точку записывают как (x,y). Для y=kx+b коэффициент k задаёт изменение y при увеличении x на1, а b — значение при x=0. Точка лежит на графике, если её координаты удовлетворяют формуле. График не заменяет точную подстановку."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "y=2x+1,x=0 =>y=1"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "y=2x+1,x=3 =>y=7"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "(2,5) лежит на y=2x+1"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь утверждение В y=3x-2 значение при x=0 равно3.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Координаты и линейная функция» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Для y=-2x+4 найди значения при x=0,1,2 и точку пересечения с осью x.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-09",
+    "path_id": "exam-preparation-beginner",
+    "title": "Площадь и периметр",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПлощадь и периметр\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПериметр — длина границы, площадь — размер поверхности. Для прямоугольника P=2(a+b), S=ab. Единицы различаются: длина в сантиметрах, площадь в квадратных сантиметрах. Нельзя складывать длину с площадью или сравнивать их как одну величину."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Прямоугольник3×4 =>P=14,S=12"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Квадрат5×5 =>P=20,S=25"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "1м²=10000см²"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь площадь прямоугольника2см на5см как14см.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Площадь и периметр» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Найди площадь и периметр прямоугольника со сторонами0.5м и30см в сантиметрах.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "exam-preparation-beginner-10",
+    "path_id": "exam-preparation-beginner",
+    "title": "Итог: задача и самопроверка",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИтог: задача и самопроверка\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nВ текстовой задаче сначала выписывают известное, неизвестное и единицы. Затем строят математическую модель и только после этого считают. Проверка включает подстановку, единицы и здравый смысл. Таймер полезен для организации попытки, но правильность определяется решением, а не скоростью."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Цена×количество =>стоимость"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Скорость×время =>расстояние"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Часть/целое×100% =>процент"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь решение Автобус ехал2ч со скоростью60км/ч, значит проехал30км.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Итог: задача и самопроверка» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Купили3 тетради по40 рублей и ручку за35. Заплатили200. Найди сдачу и проверь.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  }
+]

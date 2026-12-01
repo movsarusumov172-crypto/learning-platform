@@ -1,0 +1,1002 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-01",
+    "path_id": "programming-beginner",
+    "title": "Первый запуск и print",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПервый запуск и print\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПрограмма выполняет инструкции сверху вниз. print показывает значение в консоли; текст записывают в кавычках. Скобки передают значение функции. Если кавычка не закрыта, Python не сможет разобрать инструкцию: сначала исправляют синтаксис, затем запускают снова."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: Привет"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print('Привет')"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: 5"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(2 + 3)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: 2 + 3, потому что это текст"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print('2 + 3')"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь print('Привет), чтобы вывести Привет.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Первый запуск и print» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши программу, которая двумя вызовами print выводит Учусь и Python на отдельных строках.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-02",
+    "path_id": "programming-beginner",
+    "title": "Переменные и присваивание",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПеременные и присваивание\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nИмя переменной ссылается на значение. Присваивание вычисляет правую часть и связывает результат с именем слева. Повторное присваивание меняет эту связь, а не прошлое значение другой переменной. Имя должно помогать понять смысл, поэтому для цены подходит price, а не случайная буква."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: 4"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "points = 4\nprint(points)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: 6"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "points = 4\npoints = points + 2\nprint(points)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: 3"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "a = 3\nb = a\na = 9\nprint(b)"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь total == 10; print(total), чтобы создать переменную total со значением 10.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Переменные и присваивание» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Сохрани цену 40 и количество 3 в двух переменных и выведи стоимость покупки.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-03",
+    "path_id": "programming-beginner",
+    "title": "Числа и вычисления",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nЧисла и вычисления\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nPython различает целые числа int и дробные float. Деление / возвращает дробный результат, // даёт целую часть частного с округлением вниз, % — остаток. Скобки явно задают порядок вычисления. Денежные расчёты в этом уроке выполняем целыми рублями, чтобы не смешивать тему с округлением float."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: 3.5"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(7 / 2)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: 3 1"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(7 // 2, 7 % 2)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: 20"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print((2 + 3) * 4)"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь minutes = 125 / 60, если нужны только полные часы.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Числа и вычисления» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "В переменной total_minutes хранится 135. Выведи часы и оставшиеся минуты.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-04",
+    "path_id": "programming-beginner",
+    "title": "Ввод и преобразование типов",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nВвод и преобразование типов\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\ninput возвращает строку, даже если пользователь набрал цифры. int переводит строку с целым числом в int. Склеивание строк и сложение чисел дают разные результаты. Пока предполагаем корректный ввод целого числа; обработка некорректного ввода появится отдельно."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: 13"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "age = int('12')\nprint(age + 1)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: 121"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print('12' + '1')"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: Привет, Ада"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "name = 'Ада'\nprint('Привет, ' + name)"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь age = input(); print(age + 1) для корректного целого ввода.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Ввод и преобразование типов» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Прочитай две целые цены с отдельных строк и выведи сумму.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-05",
+    "path_id": "programming-beginner",
+    "title": "Условия и границы",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nУсловия и границы\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nif выполняет блок, когда условие истинно. elif проверяет следующую ветку только после ложного предыдущего условия; else покрывает оставшиеся случаи. Отступы определяют границы блока. При проверке порога отдельно рассматривают значение ниже, ровно на пороге и выше."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: True"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "age = 18\nprint(age >= 18)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: False"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "score = 4\nprint(score > 5)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: True"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "x = 0\nprint(x == 0)"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь условие age > 18, если доступ разрешён с 18 лет включительно.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Условия и границы» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Прочитай целое число и выведи плюс, минус или ноль в зависимости от знака.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-06",
+    "path_id": "programming-beginner",
+    "title": "Повторения с for и range",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПовторения с for и range\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nЦикл for обрабатывает элементы последовательности. range(start, stop) включает начало, но исключает конец. Накопитель создают до цикла, иначе предыдущий результат потеряется. Для понимания цикла полезно выписать значение переменной и накопителя после каждого шага."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: [0, 1, 2]"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(list(range(3)))"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: [1, 2, 3]"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(list(range(1, 4)))"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: 10"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(sum(range(1, 5)))"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь for number in range(1, 5): print(number), чтобы вывести от 1 до 5 включительно.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Повторения с for и range» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Прочитай положительное n и циклом посчитай сумму чисел от 1 до n.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-07",
+    "path_id": "programming-beginner",
+    "title": "Строки и индексы",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСтроки и индексы\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nСтрока — последовательность символов. Индексы начинаются с нуля, отрицательный индекс отсчитывается с конца. Срез [start:stop] исключает stop. Строки неизменяемы: преобразование создаёт новую строку. Перед первым индексом нужно убедиться, что строка непустая."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: P"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print('Python'[0])"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: n"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print('Python'[-1])"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: python"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(' Python '.strip().lower())"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь word[0] = 'p' для word = 'Python', чтобы получить python.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Строки и индексы» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Прочитай строку, убери пробелы по краям и выведи длину результата.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-08",
+    "path_id": "programming-beginner",
+    "title": "Списки и накопление",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСписки и накопление\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nСписок хранит упорядоченные элементы и допускает изменение. append добавляет элемент в конец, но сам возвращает None. len сообщает количество элементов. Если нужно отобрать элементы, удобно создать отдельный список и наполнять его в цикле, не меняя исходный при обходе."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: [2, 4, 6]"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "items = [2, 4]\nitems.append(6)\nprint(items)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: 0"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(len([]))"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: 5"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print([3, 5][1])"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь numbers = [1]; numbers = numbers.append(2), чтобы сохранить список.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Списки и накопление» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Из списка [-2, 0, 3, 5] собери новый список только положительных чисел.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-09",
+    "path_id": "programming-beginner",
+    "title": "Функции и return",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nФункции и return\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nФункция объединяет действие под именем и принимает аргументы через параметры. return передаёт результат вызывающему коду и завершает функцию. print только показывает значение, поэтому печать внутри функции не заменяет возврат. Отдельная функция удобна для повторных вызовов и проверки результата."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: 6"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "def double(x):\n    return x * 2\nprint(double(3))"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: 7"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "def add(a, b):\n    return a + b\nprint(add(2, 5))"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: 3: результат можно использовать дальше"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "len('кот')"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь функцию def square(x): print(x*x), чтобы её результат можно было складывать.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Функции и return» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши функцию is_even(number), возвращающую bool для целого числа.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-beginner-10",
+    "path_id": "programming-beginner",
+    "title": "Мини-проект: расходы",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nМини-проект: расходы\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nЗадачу делят на получение данных, расчёт и показ результата. Функция расчёта не должна сама спрашивать пользователя, иначе её трудно повторно использовать. В итоговом проекте объединим список, цикл, условие и return. До реализации запишем ожидаемый результат для обычного и пустого списка."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: сумма 35"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "Расходы[10, 20, 5]"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: сумма 0"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Расходы []"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: сумма 7"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "Расходы[0, 7]"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь расчёт total = 0 внутри цикла по расходам, из-за которого остаётся только последний расход.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Мини-проект: расходы» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши функцию total_expenses(amounts), возвращающую сумму целых неотрицательных расходов циклом.",
+          "language": "python",
+          "instructions": "Напиши решение самостоятельно. Объясни ключевой шаг. Python-код здесь передаётся как текст и не исполняется."
+        }
+      }
+    ]
+  }
+]
