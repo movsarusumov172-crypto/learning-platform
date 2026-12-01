@@ -5,6 +5,7 @@ final class SettingsViewController: UIViewController {
     private enum Row {
         case dataSource
         case serverURL
+        case checkConnection
         case haptics
         case resetPath
         case version
@@ -17,6 +18,7 @@ final class SettingsViewController: UIViewController {
 
     private let environment: AppEnvironment
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private var isCheckingConnection = false
 
     init(environment: AppEnvironment) {
         self.environment = environment
@@ -45,7 +47,7 @@ final class SettingsViewController: UIViewController {
     private var sections: [[Row]] {
         var dataSourceRows: [Row] = [.dataSource]
         if environment.settings.dataSource == .server {
-            dataSourceRows.append(.serverURL)
+            dataSourceRows.append(contentsOf: [.serverURL, .checkConnection])
         }
         return [dataSourceRows, [.haptics], [.resetPath], [.version, .contract]]
     }
@@ -91,6 +93,46 @@ final class SettingsViewController: UIViewController {
             return
         }
         environment.settings.serverURLString = text.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    /// Один запрос каталога тем: показывает, достижим ли сервер с этого устройства,
+    /// и при ошибке — адрес и код, чтобы причину было видно без отладчика.
+    private func checkConnection() {
+        guard !isCheckingConnection else { return }
+        isCheckingConnection = true
+        reloadConnectionRow()
+
+        Task { [weak self] in
+            guard let self else { return }
+            do {
+                let directions = try await self.environment.makeRepository().loadDirections()
+                self.showConnectionResult(
+                    title: "Сервер отвечает",
+                    message: "Адрес \(self.environment.settings.serverURLString). "
+                        + "Тем в каталоге: \(directions.count)."
+                )
+            } catch {
+                self.environment.haptics.error()
+                self.showConnectionResult(
+                    title: "Нет связи с сервером",
+                    message: error.localizedDescription
+                )
+            }
+        }
+    }
+
+    private func showConnectionResult(title: String, message: String) {
+        isCheckingConnection = false
+        reloadConnectionRow()
+        let alert = UIAlertController(title: title, message: message, preferredStyle: .alert)
+        alert.addAction(UIAlertAction(title: "Закрыть", style: .cancel))
+        present(alert, animated: true)
+    }
+
+    private func reloadConnectionRow() {
+        guard let section = sections.firstIndex(where: { $0.contains(.checkConnection) }),
+              let row = sections[section].firstIndex(of: .checkConnection) else { return }
+        tableView.reloadRows(at: [IndexPath(row: row, section: section)], with: .none)
     }
 
     private func confirmResetPath() {
@@ -181,6 +223,8 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
             return valueCell(for: indexPath, title: "Тактильный отклик") { cell in
                 cell.accessoryView = self.makeHapticsSwitch()
             }
+        case .checkConnection:
+            return checkConnectionCell(for: indexPath)
         case .resetPath:
             return resetCell(for: indexPath)
         case .version:
@@ -196,14 +240,25 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        if sections[indexPath.section][indexPath.row] == .resetPath {
+        switch sections[indexPath.section][indexPath.row] {
+        case .resetPath:
             confirmResetPath()
+        case .checkConnection:
+            checkConnection()
+        default:
+            break
         }
     }
 
     func tableView(_ tableView: UITableView, shouldHighlightRowAt indexPath: IndexPath) -> Bool {
-        sections[indexPath.section][indexPath.row] == .resetPath
-            && environment.settings.currentPathID != nil
+        switch sections[indexPath.section][indexPath.row] {
+        case .resetPath:
+            return environment.settings.currentPathID != nil
+        case .checkConnection:
+            return !isCheckingConnection
+        default:
+            return false
+        }
     }
 
     // MARK: - Ячейки
@@ -235,6 +290,28 @@ extension SettingsViewController: UITableViewDataSource, UITableViewDelegate {
             isAddress: true,
             onCommit: { [weak self] text in self?.commitServerURL(text) }
         )
+        return cell
+    }
+
+    private func checkConnectionCell(for indexPath: IndexPath) -> UITableViewCell {
+        let cell = tableView.dequeueReusableCell(
+            withIdentifier: Self.valueCellIdentifier,
+            for: indexPath
+        )
+        cell.selectionStyle = .default
+
+        var content = cell.defaultContentConfiguration()
+        content.text = isCheckingConnection ? "Проверяем…" : "Проверить соединение"
+        content.textProperties.color = Palette.accent
+        cell.contentConfiguration = content
+
+        if isCheckingConnection {
+            let spinner = UIActivityIndicatorView(style: .medium)
+            spinner.startAnimating()
+            cell.accessoryView = spinner
+        } else {
+            cell.accessoryView = nil
+        }
         return cell
     }
 

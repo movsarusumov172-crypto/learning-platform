@@ -100,24 +100,30 @@ struct APIClient: Sendable {
             // Отмена — штатная ситуация (экран закрыт), пользователю её не показываем.
             throw CancellationError()
         } catch let error as URLError {
-            throw AppError.network(request: requestName, reason: Self.describe(error))
+            throw AppError.network(
+                request: requestName,
+                reason: Self.describe(error, address: baseURL.absoluteString)
+            )
         } catch {
             throw AppError.network(request: requestName, reason: error.localizedDescription)
         }
     }
 
-    private static func describe(_ error: URLError) -> String {
+    /// Причина плюс адрес и числовой код: по ним с телефона можно сразу понять, что случилось
+    /// (-1022 — ATS, -1009 — нет сети, -1004 — сервер не принял соединение, -1001 — таймаут).
+    private static func describe(_ error: URLError, address: String) -> String {
+        let suffix = " Адрес: \(address), код \(error.code.rawValue)."
         switch error.code {
         case .cannotConnectToHost, .cannotFindHost, .networkConnectionLost:
-            return "сервер не отвечает. Проверьте адрес в настройках и что Backend запущен"
+            return "сервер не отвечает. Проверьте адрес в настройках и что сервер запущен." + suffix
         case .timedOut:
-            return "сервер не ответил вовремя"
+            return "сервер не ответил вовремя." + suffix
         case .notConnectedToInternet:
-            return "нет подключения к сети"
+            return "нет подключения к сети." + suffix
         case .appTransportSecurityRequiresSecureConnection:
-            return "для этого адреса нужен https"
+            return "iOS не разрешает http для этого адреса, нужен https." + suffix
         default:
-            return error.localizedDescription
+            return error.localizedDescription + suffix
         }
     }
 
