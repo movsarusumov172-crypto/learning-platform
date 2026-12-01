@@ -7,7 +7,8 @@ from pathlib import Path
 from unittest.mock import patch
 
 from engine import SAFE_HINT, ProviderError, TookenProvider, evaluate_answer
-from engine import generate_course, generate_followup_exercise, generate_hint, summarize_result
+from engine import generate_course, generate_diagnostic_lesson, generate_followup_exercise
+from engine import generate_hint, summarize_result
 from engine import validate_public_blocks_json
 
 
@@ -132,6 +133,89 @@ class LearningOperationTests(unittest.IsolatedAsyncioTestCase):
             await generate_hint(provider, question="Вопрос", answer="Ответ")
 
 
+class DiagnosticGenerationTests(unittest.IsolatedAsyncioTestCase):
+    def setUp(self) -> None:
+        self.draft = {
+            "blocks": [
+                {
+                    "id": f"block-{number}",
+                    "type": "text_input",
+                    "content": {"prompt": f"Вопрос {number}"},
+                }
+                for number in range(7)
+            ],
+            "assessments": [
+                {"block_id": f"block-{number}", "criteria": "Критерий", "correct_option_id": None}
+                for number in range(7)
+            ],
+        }
+
+    async def generate(self, draft: dict, level: str = "hard", lesson_number: int = 1) -> dict:
+        provider = FakeProvider(json.dumps(draft, ensure_ascii=False))
+        return await generate_diagnostic_lesson(
+            provider, topic="Python", goal="Вывод", level=level, lesson_number=lesson_number
+        )
+
+    async def test_accepts_seven_blocks_with_separate_private_assessments(self) -> None:
+        for level in ("easy", "normal", "hard"):
+            with self.subTest(level=level):
+                self.assertEqual(await self.generate(self.draft, level=level), self.draft)
+
+    async def test_rejects_wrong_count_and_missing_or_duplicate_assessment(self) -> None:
+        too_few = deepcopy(self.draft)
+        too_few["blocks"].pop()
+        missing = deepcopy(self.draft)
+        missing["assessments"].pop()
+        duplicate = deepcopy(self.draft)
+        duplicate["assessments"][1]["block_id"] = "block-0"
+        for draft in (too_few, missing, duplicate):
+            with self.subTest(draft=draft), self.assertRaises(ProviderError):
+                await self.generate(draft)
+
+    async def test_validates_choice_answer_against_public_options(self) -> None:
+        self.draft["blocks"][0] = {
+            "id": "block-0", "type": "multiple_choice",
+            "content": {"prompt": "?", "options": [{"id": "a", "text": "A"}]},
+        }
+        self.draft["assessments"][0]["correct_option_id"] = "a"
+        self.assertEqual(await self.generate(self.draft), self.draft)
+        self.draft["assessments"][0]["correct_option_id"] = "wrong"
+        with self.assertRaises(ProviderError):
+            await self.generate(self.draft)
+
+    async def test_rejects_repeated_questions(self) -> None:
+        self.draft["blocks"][1]["content"]["prompt"] = "  ВОПРОС 0  "
+        with self.assertRaises(ProviderError):
+            await self.generate(self.draft)
+
+    async def test_rejects_questions_repeated_from_earlier_lessons(self) -> None:
+        provider = FakeProvider(json.dumps(self.draft, ensure_ascii=False))
+        with self.assertRaises(ProviderError):
+            await generate_diagnostic_lesson(
+                provider, topic="Python", goal="Вывод", level="normal", lesson_number=2,
+                previous_questions=("  ВОПРОС 0  ",),
+            )
+
+    async def test_rejects_nonanswerable_blocks_and_private_public_fields(self) -> None:
+        self.draft["blocks"][0] = {
+            "id": "block-0", "type": "theory", "content": {"format": "markdown", "body": "x"},
+        }
+        with self.assertRaises(ProviderError):
+            await self.generate(self.draft)
+        self.draft["blocks"][0] = {
+            "id": "block-0", "type": "text_input", "content": {"prompt": "?", "answer": "x"},
+        }
+        with self.assertRaises(ProviderError):
+            await self.generate(self.draft)
+
+    async def test_rejects_unknown_level_or_lesson_number(self) -> None:
+        with self.assertRaises(ValueError):
+            await self.generate(self.draft, level="advanced")
+        for lesson_number in (0, 4, True, 1.0):
+            with self.subTest(lesson_number=lesson_number), self.assertRaises(ValueError):
+                await self.generate(self.draft, lesson_number=lesson_number)
+
+
 class AdaptationTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self) -> None:
         self.attempts = [{
@@ -198,6 +282,13 @@ class AdaptationTests(unittest.IsolatedAsyncioTestCase):
         provider = FakeProvider(json.dumps(self.summary, ensure_ascii=False))
         with self.assertRaises(ProviderError):
             await summarize_result(provider, objective="Порядок", attempts=self.attempts)
+
+    async def test_corrected_answer_preserves_earlier_error_for_summary(self) -> None:
+        self.attempts.append({**self.attempts[0], "answer": "Первая", "is_correct": True})
+        provider = FakeProvider(json.dumps(self.summary, ensure_ascii=False))
+        result = await summarize_result(provider, objective="Порядок", attempts=self.attempts)
+        self.assertEqual(result["focus_block_id"], "order")
+        self.assertEqual(json.loads(provider.user_data)["attempts"], self.attempts)
 
 
 class TookenProviderTests(unittest.IsolatedAsyncioTestCase):
