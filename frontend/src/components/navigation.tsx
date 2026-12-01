@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Home, LogIn, Route, TrendingUp } from "lucide-react";
+import { Home, LogIn, Route } from "lucide-react";
 
 const items = [
   { href: "/", label: "Главная", icon: Home },
@@ -17,9 +18,7 @@ export function Navigation() {
     <header className="site-header">
       <div className="shell header-inner">
         <Link href="/" className="brand" aria-label="Точка роста — на главную">
-          <span className="brand-mark">
-            <TrendingUp size={23} strokeWidth={2.25} />
-          </span>
+          <Image className="brand-avatar" src="/brand-avatar.jpg" alt="" width={44} height={44} priority />
           Точка<span>роста</span>
         </Link>
         <nav className="site-nav" aria-label="Основная навигация">
