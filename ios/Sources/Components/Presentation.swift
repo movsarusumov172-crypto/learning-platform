@@ -27,51 +27,17 @@ extension LearnerLevel {
 }
 
 extension LessonAvailability {
+    /// Короткая подпись под узлом урока на тропе.
     var title: String {
         switch self {
         case .locked:
-            return "Откроется после предыдущего урока"
+            return "Закрыт"
         case .available:
-            return "Можно начинать"
+            return "Начать"
         case .inProgress:
-            return "В процессе"
+            return "Продолжить"
         case .completed:
             return "Пройден"
-        }
-    }
-
-    var symbolName: String {
-        switch self {
-        case .locked:
-            return SymbolName.locked
-        case .available:
-            return SymbolName.available
-        case .inProgress:
-            return SymbolName.inProgress
-        case .completed:
-            return SymbolName.completed
-        }
-    }
-
-    var symbolColor: UIColor {
-        switch self {
-        case .locked:
-            return .tertiaryLabel
-        case .available, .inProgress:
-            return Palette.accent
-        case .completed:
-            return Palette.completedSymbol
-        }
-    }
-
-    var tileColor: UIColor {
-        switch self {
-        case .locked:
-            return .tertiarySystemFill
-        case .available, .inProgress:
-            return Palette.accentTile
-        case .completed:
-            return Palette.completedTile
         }
     }
 }

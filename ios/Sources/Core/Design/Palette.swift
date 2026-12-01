@@ -45,13 +45,4 @@ enum Palette {
     static let codeSurface = UIColor(hex: 0x242A46)
     static let codeText = UIColor(hex: 0xF4F5FF)
     static let codeCaption = UIColor(hex: 0xC2C8E8)
-
-    /// Плитка пройденного урока: зелёная, как у `.learning-lesson-row[data-status=completed]`.
-    static let completedTile = UIColor { traits in
-        if traits.userInterfaceStyle == .dark {
-            return UIColor.systemGreen.withAlphaComponent(0.22)
-        }
-        return UIColor(hex: 0xE3F2D8)
-    }
-    static let completedSymbol = UIColor.adaptive(light: 0x24552E, dark: 0x8FD19A)
 }

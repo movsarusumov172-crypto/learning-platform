@@ -1,14 +1,22 @@
 import UIKit
 
-/// Вкладка «Путь»: карта этапов и уроков.
+/// Вкладка «Путь»: тропа из узлов-уроков, сгруппированных по этапам.
 final class PathViewController: UIViewController {
-    private static let summarySectionCount = 1
+    /// Строка тропы: баннер курса, название этапа или узел урока.
+    private enum PathRow {
+        case summary
+        case stage(title: String)
+        case lesson(LessonSummary, placement: LessonNodePlacement)
+    }
+
+    private static let bottomScrollPadding: CGFloat = 24
 
     private let environment: AppEnvironment
     private var path: LearningPath?
+    private var rows: [PathRow] = []
     private var loadTask: Task<Void, Never>?
 
-    private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    private let tableView = UITableView(frame: .zero, style: .plain)
     private let refreshControl = UIRefreshControl()
     private let activityIndicator = UIActivityIndicatorView(style: .large)
     private let emptyState = EmptyStateView()
@@ -29,7 +37,7 @@ final class PathViewController: UIViewController {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        view.backgroundColor = .systemGroupedBackground
+        view.backgroundColor = .systemBackground
         setUpSubviews()
 
         NotificationCenter.default.addObserver(
@@ -48,6 +56,7 @@ final class PathViewController: UIViewController {
 
         guard let pathID = environment.settings.currentPathID else {
             path = nil
+            rows = []
             showEmptyPath()
             return
         }
@@ -80,6 +89,7 @@ final class PathViewController: UIViewController {
 
     private func show(_ loadedPath: LearningPath) {
         path = loadedPath
+        rows = makeRows(for: loadedPath)
         refreshControl.endRefreshing()
         activityIndicator.stopAnimating()
         emptyState.isHidden = true
@@ -190,9 +200,16 @@ final class PathViewController: UIViewController {
             forCellReuseIdentifier: PathSummaryCell.reuseIdentifier
         )
         tableView.register(
-            LessonRowCell.self,
-            forCellReuseIdentifier: LessonRowCell.reuseIdentifier
+            StageHeaderCell.self,
+            forCellReuseIdentifier: StageHeaderCell.reuseIdentifier
         )
+        tableView.register(
+            LessonNodeCell.self,
+            forCellReuseIdentifier: LessonNodeCell.reuseIdentifier
+        )
+        tableView.separatorStyle = .none
+        tableView.backgroundColor = .systemBackground
+        tableView.contentInset.bottom = Self.bottomScrollPadding
         refreshControl.addTarget(self, action: #selector(refreshByPull), for: .valueChanged)
         tableView.refreshControl = refreshControl
         tableView.isHidden = true
@@ -225,10 +242,32 @@ final class PathViewController: UIViewController {
         ])
     }
 
-    private func stage(forSection section: Int) -> Stage? {
-        let stageIndex = section - Self.summarySectionCount
-        guard let path, path.stages.indices.contains(stageIndex) else { return nil }
-        return path.stages[stageIndex]
+    /// Узлы всех уроков идут сквозной нумерацией: так тропа виляет непрерывно через этапы.
+    /// Пунктир тянется только между уроками одного этапа.
+    private func makeRows(for path: LearningPath) -> [PathRow] {
+        var rows: [PathRow] = [.summary]
+        var lessonIndex = 0
+        for stage in path.stages {
+            rows.append(.stage(title: stage.title))
+            for (position, lesson) in stage.lessons.enumerated() {
+                let hasPrevious = position > 0
+                let hasNext = position + 1 < stage.lessons.count
+                let placement = LessonNodePlacement(
+                    offset: LessonNodePlacement.offset(forLessonAt: lessonIndex),
+                    previousOffset: hasPrevious
+                        ? LessonNodePlacement.offset(forLessonAt: lessonIndex - 1)
+                        : nil,
+                    nextOffset: hasNext
+                        ? LessonNodePlacement.offset(forLessonAt: lessonIndex + 1)
+                        : nil,
+                    isPreviousCompleted: hasPrevious
+                        && stage.lessons[position - 1].status == .completed
+                )
+                rows.append(.lesson(lesson, placement: placement))
+                lessonIndex += 1
+            }
+        }
+        return rows
     }
 
     private func makeSummaryMenu(for path: LearningPath) -> UIMenu {
@@ -251,53 +290,46 @@ final class PathViewController: UIViewController {
 // MARK: - Таблица
 
 extension PathViewController: UITableViewDataSource, UITableViewDelegate {
-    func numberOfSections(in tableView: UITableView) -> Int {
-        guard let path else { return 0 }
-        return Self.summarySectionCount + path.stages.count
-    }
-
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
-        guard section >= Self.summarySectionCount else { return 1 }
-        return stage(forSection: section)?.lessons.count ?? 0
-    }
-
-    func tableView(_ tableView: UITableView, titleForHeaderInSection section: Int) -> String? {
-        stage(forSection: section)?.title
+        rows.count
     }
 
     func tableView(
         _ tableView: UITableView,
         cellForRowAt indexPath: IndexPath
     ) -> UITableViewCell {
-        guard let path else { return UITableViewCell() }
-
-        if indexPath.section < Self.summarySectionCount {
+        switch rows[indexPath.row] {
+        case .summary:
             let cell = tableView.dequeueReusableCell(
                 withIdentifier: PathSummaryCell.reuseIdentifier,
                 for: indexPath
             )
-            if let summaryCell = cell as? PathSummaryCell {
+            if let path, let summaryCell = cell as? PathSummaryCell {
                 summaryCell.configure(path: path, isDemo: environment.settings.dataSource == .demo)
             }
             return cell
+        case .stage(let title):
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: StageHeaderCell.reuseIdentifier,
+                for: indexPath
+            )
+            (cell as? StageHeaderCell)?.configure(title: title)
+            return cell
+        case .lesson(let lesson, let placement):
+            let cell = tableView.dequeueReusableCell(
+                withIdentifier: LessonNodeCell.reuseIdentifier,
+                for: indexPath
+            )
+            (cell as? LessonNodeCell)?.configure(lesson: lesson, placement: placement)
+            return cell
         }
-
-        let cell = tableView.dequeueReusableCell(
-            withIdentifier: LessonRowCell.reuseIdentifier,
-            for: indexPath
-        )
-        if let lesson = stage(forSection: indexPath.section)?.lessons[indexPath.row] {
-            (cell as? LessonRowCell)?.configure(lesson: lesson)
-        }
-        return cell
     }
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         tableView.deselectRow(at: indexPath, animated: true)
-        guard indexPath.section >= Self.summarySectionCount,
-              let lesson = stage(forSection: indexPath.section)?.lessons[indexPath.row]
-        else { return }
-        open(lesson)
+        if case .lesson(let lesson, _) = rows[indexPath.row] {
+            open(lesson)
+        }
     }
 
     func tableView(
@@ -305,32 +337,37 @@ extension PathViewController: UITableViewDataSource, UITableViewDelegate {
         contextMenuConfigurationForRowAt indexPath: IndexPath,
         point: CGPoint
     ) -> UIContextMenuConfiguration? {
-        if indexPath.section < Self.summarySectionCount {
+        switch rows[indexPath.row] {
+        case .summary:
             guard let path else { return nil }
             return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) {
                 [weak self] _ in
                 self?.makeSummaryMenu(for: path)
             }
-        }
-        guard let lesson = stage(forSection: indexPath.section)?.lessons[indexPath.row] else {
+        case .stage:
             return nil
+        case .lesson(let lesson, _):
+            return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) {
+                [weak self] _ in
+                self?.makeLessonMenu(for: lesson)
+            }
         }
+    }
 
-        return UIContextMenuConfiguration(identifier: nil, previewProvider: nil) { [weak self] _ in
-            let openAction = UIAction(
-                title: "Открыть",
-                image: .symbol("arrow.up.right"),
-                attributes: lesson.status == .locked ? .disabled : []
-            ) { _ in
-                self?.open(lesson)
-            }
-            let copyTitle = UIAction(
-                title: "Скопировать название",
-                image: .symbol("doc.on.doc")
-            ) { _ in
-                UIPasteboard.general.string = lesson.title
-            }
-            return UIMenu(children: [openAction, copyTitle])
+    private func makeLessonMenu(for lesson: LessonSummary) -> UIMenu {
+        let openAction = UIAction(
+            title: "Открыть",
+            image: .symbol("arrow.up.right"),
+            attributes: lesson.status == .locked ? .disabled : []
+        ) { [weak self] _ in
+            self?.open(lesson)
         }
+        let copyTitle = UIAction(
+            title: "Скопировать название",
+            image: .symbol("doc.on.doc")
+        ) { _ in
+            UIPasteboard.general.string = lesson.title
+        }
+        return UIMenu(children: [openAction, copyTitle])
     }
 }

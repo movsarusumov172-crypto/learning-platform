@@ -1,11 +1,16 @@
 import UIKit
 
-/// Урок: блоки в том порядке, в котором их прислал Backend, и кнопка проверки внизу.
+/// Урок по шагам: на экране один блок, сверху полоса прогресса, внизу большая кнопка.
+/// Блоки идут в том порядке, в котором их прислал Backend. Все ответы уходят на проверку
+/// разом на последнем шаге: так устроен Backend. После неудачной проверки остаются шаги
+/// только с ошибками, ответы на остальные блоки сохраняются.
 final class LessonViewController: UIViewController {
     /// Вызывается, когда урок пройден и карту пути нужно перечитать.
     var onProgressChanged: (() -> Void)?
 
     private static let sectionSpacing = Layout.blockSpacing
+    private static let progressBarHeight: CGFloat = 10
+    private static let progressBarTopInset: CGFloat = 8
 
     private let environment: AppEnvironment
     private let pathID: String
@@ -17,6 +22,12 @@ final class LessonViewController: UIViewController {
     private var isCompleted = false
     private var task: Task<Void, Never>?
 
+    /// Индексы блоков, которые проходит ученик: сначала все, после ошибок — только неверные.
+    private var steps: [Int] = []
+    private var stepPosition = 0
+    private var isFixingMistakes = false
+
+    private let progressView = UIProgressView(progressViewStyle: .default)
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
     private let actionBar = BottomActionBar()
     private let loadingOverlay = LoadingOverlayView()
@@ -43,6 +54,7 @@ final class LessonViewController: UIViewController {
         view.backgroundColor = .systemGroupedBackground
         title = lessonSummary.title
         navigationItem.largeTitleDisplayMode = .never
+        setUpNavigationItems()
         setUpSubviews()
         startLesson()
     }
@@ -74,13 +86,12 @@ final class LessonViewController: UIViewController {
 
     private func show(_ loadedLesson: Lesson) {
         lesson = loadedLesson
+        steps = Array(loadedLesson.blocks.indices)
+        stepPosition = 0
+        isFixingMistakes = false
         loadingOverlay.setLoading(false)
-        tableView.reloadData()
-
-        let hasQuestions = !loadedLesson.answerableBlocks.isEmpty
-        actionBar.isHidden = !hasQuestions
-        actionBar.setTitle("Проверить", symbolName: "paperplane.fill")
-        updateActionButton()
+        actionBar.isHidden = steps.isEmpty
+        showStep(animated: false)
         onProgressChanged?()
     }
 
@@ -109,16 +120,134 @@ final class LessonViewController: UIViewController {
         return lesson.answerableBlocks.allSatisfy { answers[$0.id]?.isFilled == true }
     }
 
+    private var currentBlock: LessonBlock? {
+        guard let lesson, steps.indices.contains(stepPosition) else { return nil }
+        return lesson.blocks[steps[stepPosition]]
+    }
+
+    private var isLastStep: Bool {
+        stepPosition == steps.count - 1
+    }
+
+    /// Теорию и код можно пролистать, на вопрос нужно ответить, чтобы идти дальше.
+    private var isCurrentStepAnswered: Bool {
+        guard let block = currentBlock, block.isAnswerable else { return true }
+        return answers[block.id]?.isFilled == true
+    }
+
     private func updateActionButton() {
-        actionBar.button.isEnabled = isCompleted || canSubmit
+        if isCompleted {
+            actionBar.button.isEnabled = true
+            return
+        }
+        actionBar.button.isEnabled = isCurrentStepAnswered && (!isLastStep || canSubmit)
     }
 
     private func actionTapped() {
         if isCompleted {
             navigationController?.popViewController(animated: true)
+        } else if !isLastStep {
+            goToStep(stepPosition + 1)
+        } else if lesson?.answerableBlocks.isEmpty == true {
+            // В уроке без заданий проверять нечего: Backend не ждёт ответов.
+            navigationController?.popViewController(animated: true)
         } else {
             submit()
         }
+    }
+
+    // MARK: - Шаги
+
+    private func goToStep(_ position: Int) {
+        guard steps.indices.contains(position) else { return }
+        view.endEditing(true)
+        environment.haptics.selectionChanged()
+        stepPosition = position
+        showStep(animated: true)
+    }
+
+    private func showStep(animated: Bool) {
+        refreshStepChrome()
+        let reload = {
+            self.tableView.reloadData()
+            self.tableView.setContentOffset(
+                CGPoint(x: 0, y: -self.tableView.adjustedContentInset.top),
+                animated: false
+            )
+        }
+        if animated {
+            Motion.crossDissolve(tableView, changes: reload)
+        } else {
+            reload()
+        }
+        updateActionButton()
+    }
+
+    /// Заголовок, полоса прогресса, кнопка «назад» и подпись главной кнопки.
+    private func refreshStepChrome() {
+        let total = steps.count
+        let prefix = isFixingMistakes ? "Исправляем" : "Шаг"
+        if total == 0 {
+            navigationItem.title = lessonSummary.title
+        } else {
+            navigationItem.title = "\(prefix) \(stepPosition + 1) из \(total)"
+        }
+        progressView.setProgress(
+            total == 0 ? 0 : Float(stepPosition) / Float(total),
+            animated: !UIAccessibility.isReduceMotionEnabled
+        )
+        navigationItem.rightBarButtonItem?.isEnabled = stepPosition > 0 && !isCompleted
+
+        if isCompleted || (isLastStep && lesson?.answerableBlocks.isEmpty == true) {
+            actionBar.setTitle("К карте пути", symbolName: "map")
+        } else if isLastStep {
+            let title = isFixingMistakes ? "Проверить снова" : "Проверить"
+            actionBar.setTitle(title, symbolName: "paperplane.fill")
+        } else {
+            actionBar.setTitle("Дальше", symbolName: "arrow.right")
+        }
+    }
+
+    private func setUpNavigationItems() {
+        navigationItem.hidesBackButton = true
+
+        let closeButton = UIBarButtonItem(
+            image: .symbol("xmark"),
+            primaryAction: UIAction { [weak self] _ in self?.requestClose() }
+        )
+        closeButton.accessibilityLabel = "Закрыть урок"
+        navigationItem.leftBarButtonItem = closeButton
+
+        let previousButton = UIBarButtonItem(
+            image: .symbol("chevron.backward"),
+            primaryAction: UIAction { [weak self] _ in
+                guard let self else { return }
+                self.goToStep(self.stepPosition - 1)
+            }
+        )
+        previousButton.accessibilityLabel = "Предыдущий шаг"
+        previousButton.isEnabled = false
+        navigationItem.rightBarButtonItem = previousButton
+    }
+
+    /// Выход посреди урока: введённые ответы не сохраняются, поэтому спрашиваем.
+    private func requestClose() {
+        guard !answers.isEmpty, !isCompleted else {
+            navigationController?.popViewController(animated: true)
+            return
+        }
+        let alert = UIAlertController(
+            title: "Выйти из урока?",
+            message: "Введённые ответы не сохранятся. Урок можно открыть снова.",
+            preferredStyle: .alert
+        )
+        alert.addAction(UIAlertAction(title: "Остаться", style: .cancel))
+        alert.addAction(
+            UIAlertAction(title: "Выйти", style: .destructive) { [weak self] _ in
+                self?.navigationController?.popViewController(animated: true)
+            }
+        )
+        present(alert, animated: true)
     }
 
     private func submit() {
@@ -154,18 +283,27 @@ final class LessonViewController: UIViewController {
         results = Dictionary(result.results.map { ($0.blockId, $0) }) { first, _ in first }
         isCompleted = result.isLessonCompleted
 
-        Motion.crossDissolve(tableView) { self.tableView.reloadData() }
-
         if isCompleted {
             environment.haptics.success()
-            actionBar.setTitle("К карте пути", symbolName: "map")
             onProgressChanged?()
         } else {
             environment.haptics.warning()
-            actionBar.setTitle("Проверить снова", symbolName: "paperplane.fill")
+            startFixingMistakes()
         }
-        updateActionButton()
+        showStep(animated: true)
         presentResult(result)
+    }
+
+    /// Остаются только блоки с ошибками, в порядке сервера. Если сервер не пометил ни одного
+    /// неверным, урок проходится заново целиком: ответы при этом сохранены.
+    private func startFixingMistakes() {
+        guard let lesson else { return }
+        let mistakeSteps = lesson.blocks.indices.filter { index in
+            results[lesson.blocks[index].id]?.isCorrect == false
+        }
+        steps = mistakeSteps.isEmpty ? Array(lesson.blocks.indices) : mistakeSteps
+        stepPosition = 0
+        isFixingMistakes = true
     }
 
     private func presentResult(_ result: SubmissionResult) {
@@ -211,6 +349,14 @@ final class LessonViewController: UIViewController {
         tableView.translatesAutoresizingMaskIntoConstraints = false
         view.addSubview(tableView)
 
+        progressView.progressTintColor = Palette.accent
+        progressView.trackTintColor = Palette.accentTile
+        progressView.layer.cornerRadius = Self.progressBarHeight / 2
+        progressView.clipsToBounds = true
+        progressView.isAccessibilityElement = false
+        progressView.translatesAutoresizingMaskIntoConstraints = false
+        view.addSubview(progressView)
+
         actionBar.isHidden = true
         actionBar.button.addAction(
             UIAction { [weak self] _ in self?.actionTapped() },
@@ -226,7 +372,24 @@ final class LessonViewController: UIViewController {
         view.addSubview(loadingOverlay)
 
         NSLayoutConstraint.activate([
-            tableView.topAnchor.constraint(equalTo: view.topAnchor),
+            progressView.topAnchor.constraint(
+                equalTo: view.safeAreaLayoutGuide.topAnchor,
+                constant: Self.progressBarTopInset
+            ),
+            progressView.heightAnchor.constraint(equalToConstant: Self.progressBarHeight),
+            progressView.leadingAnchor.constraint(
+                equalTo: view.leadingAnchor,
+                constant: Layout.screenMargin
+            ),
+            progressView.trailingAnchor.constraint(
+                equalTo: view.trailingAnchor,
+                constant: -Layout.screenMargin
+            ),
+
+            tableView.topAnchor.constraint(
+                equalTo: progressView.bottomAnchor,
+                constant: Self.progressBarTopInset
+            ),
             tableView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
             tableView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
 
@@ -258,9 +421,9 @@ final class LessonViewController: UIViewController {
 // MARK: - Таблица
 
 extension LessonViewController: UITableViewDataSource, UITableViewDelegate {
-    /// Каждый блок — своя секция: между карточками появляется системный просвет.
+    /// На экране один блок текущего шага.
     func numberOfSections(in tableView: UITableView) -> Int {
-        lesson?.blocks.count ?? 0
+        currentBlock == nil ? 0 : 1
     }
 
     func tableView(_ tableView: UITableView, numberOfRowsInSection section: Int) -> Int {
@@ -279,7 +442,7 @@ extension LessonViewController: UITableViewDataSource, UITableViewDelegate {
         _ tableView: UITableView,
         cellForRowAt indexPath: IndexPath
     ) -> UITableViewCell {
-        guard let block = lesson?.blocks[indexPath.section] else { return UITableViewCell() }
+        guard let block = currentBlock else { return UITableViewCell() }
 
         switch block.content {
         case .theory(let content):
