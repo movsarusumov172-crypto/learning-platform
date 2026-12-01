@@ -21,9 +21,9 @@ final class AppSettings {
         static let pathIDPrefix = "settings.currentPathID."
     }
 
-    /// Порт и адрес `uvicorn` по умолчанию: тот же Backend, что у сайта (`LEARNING_API_ORIGIN`).
-    /// Подходит симулятору на том же Mac, где запущен Backend.
-    static let defaultServerURL = "http://127.0.0.1:8000"
+    /// Рабочий сервер команды (nginx перед Backend, порт 80): тот же, что у сайта.
+    /// Для локальной разработки адрес меняется в настройках, например на http://127.0.0.1:8000.
+    static let defaultServerURL = "http://45.92.161.123"
 
     private let defaults: UserDefaults
 

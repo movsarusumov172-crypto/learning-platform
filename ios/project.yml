@@ -41,9 +41,13 @@ targets:
             UIWindowSceneSessionRoleApplication:
               - UISceneConfigurationName: Default Configuration
                 UISceneDelegateClassName: $(PRODUCT_MODULE_NAME).SceneDelegate
-        # Разрешает http только для локальной сети и localhost: Backend в разработке без TLS.
+        # Backend пока без TLS: http разрешён для локальной сети и localhost, а также для
+        # рабочего сервера команды. Когда появится HTTPS, исключение нужно убрать.
         NSAppTransportSecurity:
           NSAllowsLocalNetworking: true
+          NSExceptionDomains:
+            "45.92.161.123":
+              NSExceptionAllowsInsecureHTTPLoads: true
         NSLocalNetworkUsageDescription: "Приложение подключается к серверу платформы."
 
   LearningPlatformTests:

@@ -22,7 +22,7 @@ final class AppSettingsTests: XCTestCase {
         let settings = makeSettings()
 
         XCTAssertEqual(settings.dataSource, .server)
-        XCTAssertEqual(settings.serverURLString, "http://127.0.0.1:8000")
+        XCTAssertEqual(settings.serverURLString, "http://45.92.161.123")
     }
 
     func testCurrentPathSurvivesRelaunch() {
