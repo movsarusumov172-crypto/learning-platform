@@ -1996,3 +1996,22 @@ a.learning-lesson-row:hover {
     background: #101326 url("/prism-notebook.webp") center / cover no-repeat;
   }
 }
+
+/* Full-bleed footage gives the first step a real learning environment. */
+.hero { display: block; min-height: 510px; border: 0; border-radius: 24px; background: #101725; }
+.hero-motion { position: absolute; inset: 0; min-height: 0; height: auto; z-index: -2; background: #101725 url("/study-poster.jpg") center / cover no-repeat; }
+.hero-motion video { mask-image: none; object-position: center; }
+.hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(10,16,30,.94) 0%, rgba(10,16,30,.82) 43%, rgba(10,16,30,.26) 100%); pointer-events: none; }
+.hero-copy { max-width: 700px; padding: 64px; }
+.hero h1 { max-width: 650px; font-size: clamp(44px, 5.5vw, 72px); letter-spacing: -.055em; line-height: 1.04; }
+.hero p { max-width: 470px; line-height: 1.65; }
+.topic-form input:not([type="hidden"]) { background: rgba(15,22,38,.78); }
+@media (max-width: 760px) {
+  .hero { display: block; min-height: 550px; }
+  .hero-copy { padding: 44px 24px 36px; }
+  .hero::after { background: linear-gradient(180deg, rgba(10,16,30,.78), rgba(10,16,30,.88)); }
+  .hero-motion { position: absolute; height: auto; }
+  .hero-motion video { mask-image: none; }
+  .hero h1 { font-size: clamp(40px, 10vw, 56px); }
+}
+@media (prefers-reduced-motion: reduce) { .hero-motion { background: #101725 url("/study-poster.jpg") center / cover no-repeat; } }
