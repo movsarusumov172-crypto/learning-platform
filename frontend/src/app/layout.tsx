@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Navigation } from "@/components/navigation";
+import { SiteAssistant } from "@/components/site-assistant";
 import "@fontsource-variable/manrope";
 import "./globals.css";
 
@@ -27,6 +28,7 @@ export default function RootLayout({
         </a>
         <Navigation />
         {children}
+        <SiteAssistant />
         <footer className="site-footer shell">
           <strong>Точка роста</strong>
           <span>Персональная учебная платформа</span>
