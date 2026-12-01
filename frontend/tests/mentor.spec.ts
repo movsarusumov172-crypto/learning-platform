@@ -27,4 +27,3 @@ test("наставник получает контекст и сохраняет
   await expect(page.getByRole("region", { name: "Чат с помощником" }).getByRole("alert")).toContainText("временно недоступен");
   await expect(message).toHaveValue("Ещё вопрос");
 });
-
