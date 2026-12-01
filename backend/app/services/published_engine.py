@@ -14,6 +14,8 @@ from app.services.lesson_engine import (
     LessonContext,
     PrivateAssessment,
 )
+from app.services.errors import ApiError
+from app.services.generated_lesson import validate_generated_lesson
 from app.services.reference_course import BLOCK_LIST, ReferenceCourse
 
 INTRO_KEY = "programming-intro"
@@ -80,6 +82,27 @@ class PublishedEngineCourse(ReferenceCourse):
             raise RuntimeError("AI grading requires valid server-side TOOKEN_API_KEY and TOOKEN_MODEL settings") from None
         return cls(module, provider, source / "python_first_lesson.blocks.json")
 
+    def generate_course_draft(self, *, topic: str, goal: str, level: str) -> object:
+        try:
+            return asyncio.run(self.module.generate_course(
+                self.provider, topic=topic, goal=goal, level=level,
+            ))
+        except (self.module.ProviderError, ValueError):
+            raise ApiError(
+                503, "generation_unavailable", "Course generation is temporarily unavailable.",
+            ) from None
+
+    def generate_content(self, **context: str) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
+        try:
+            result = asyncio.run(self.module.generate_lesson(self.provider, **context))
+            if not isinstance(result, dict) or set(result) != {"blocks", "assessments"}:
+                raise ValueError("Invalid generated lesson")
+            return validate_generated_lesson(result["blocks"], result["assessments"])
+        except (self.module.ProviderError, ValueError, TypeError, KeyError):
+            raise ApiError(
+                503, "generation_unavailable", "Course generation is temporarily unavailable.",
+            ) from None
+
     def generate_lesson(self, context: LessonContext) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
         if context.lesson_key != INTRO_KEY:
             return super().generate_lesson(context)
@@ -106,11 +129,22 @@ class PublishedEngineCourse(ReferenceCourse):
         self, block: PublicBlock, answer: ChoiceValue | TextValue, private_assessment: PrivateAssessment,
     ) -> EvaluationResult:
         if private_assessment.evaluation_mode != "semantic":
+            if private_assessment.evaluation_mode == "choice" and "hint" not in private_assessment.criteria:
+                correct = (
+                    isinstance(answer, ChoiceValue)
+                    and answer.option_id == private_assessment.criteria["expected"]
+                )
+                return EvaluationResult(
+                    is_correct=correct, feedback="Верно." if correct else "Пока неверно.", hint=None,
+                )
             return super().evaluate_answer(block, answer, private_assessment)
         if block.type not in {"text_input", "practice"} or not isinstance(answer, TextValue):
             raise RuntimeError("Semantic assessment requires an open exercise")
         if not answer.text.strip():
-            return EvaluationResult(is_correct=False, feedback="Ответ пустой.", hint=str(private_assessment.criteria["hint"]))
+            return EvaluationResult(
+                is_correct=False, feedback="Ответ пустой.",
+                hint=str(private_assessment.criteria.get("hint", "Попробуйте ещё раз.")),
+            )
 
         if not self._slots.acquire(blocking=False):
             raise AssessmentUnavailable("AI grader is busy")
@@ -127,5 +161,5 @@ class PublishedEngineCourse(ReferenceCourse):
             self._slots.release()
         return EvaluationResult(
             is_correct=correct, feedback="Верно." if correct else "Пока неверно.",
-            hint=None if correct else str(private_assessment.criteria["hint"]),
+            hint=None if correct else str(private_assessment.criteria.get("hint", "Попробуйте ещё раз.")),
         )

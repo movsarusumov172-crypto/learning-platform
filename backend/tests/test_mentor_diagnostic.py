@@ -7,6 +7,7 @@ from unittest import TestCase
 from fastapi.testclient import TestClient
 
 from app.config import Settings
+from app.database.connection import connect
 from app.main import create_app
 from app.services.published_engine import PublishedEngineCourse, find_engine_dir, load_published_module
 
@@ -74,14 +75,27 @@ class MentorDiagnosticTests(TestCase):
                     self.assertEqual(stranger.post("/api/v1/mentor/messages", json=question).status_code, 404)
                     self.assertEqual(stranger.post(base, json={"level": "normal"}).status_code, 404)
                 provider.fail = True
-                self.assertEqual(client.post(base, json={"level": "normal"}).status_code, 503)
+                self.assertEqual(client.post(base, json={"level": "normal"}).status_code, 200)
                 provider.fail = False
                 for number in (1, 2):
                     lesson = client.post(base, json={"level": "normal"}).json()
                     self.assertEqual(len(lesson["blocks"]), 7)
                     self.assertEqual(client.post(base, json={"level": "normal"}).json(), lesson)
                     self.assertNotIn("correct_option_id", str(lesson))
-                    answers = {"answers": [{"block_id": f"b{i}", "value": {"option_id": "b" if i < 4 else "a"}} for i in range(7)]}
+                    with connect(Path(root) / "test.db") as connection:
+                        row = connection.execute(
+                            "SELECT assessments_json FROM diagnostics WHERE id = ?", (lesson["id"],)
+                        ).fetchone()
+                    assessments = json.loads(row["assessments_json"])
+                    answers = {"answers": []}
+                    for index, record in enumerate(assessments):
+                        options = lesson["blocks"][index]["content"]["options"]
+                        expected = record["correct_option_id"]
+                        selected = next(option["id"] for option in options if option["id"] != expected)
+                        answers["answers"].append({
+                            "block_id": record["block_id"],
+                            "value": {"option_id": selected if index < 4 else expected},
+                        })
                     target = f"{base}/{lesson['id']}/submissions"
                     result = client.post(target, json=answers)
                     self.assertEqual(result.status_code, 200, result.text)

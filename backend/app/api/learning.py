@@ -3,12 +3,12 @@ from fastapi import APIRouter, Depends, Request, Response
 from app.api.security import credentials, protect_learning, set_guest_cookie
 from app.database.connection import connect
 from app.database.identity import learning_owner, new_guest
-from app.models.learning import CreatePath, Direction, Directions, ErrorEnvelope, LearningPath, Progress, Specialization
+from app.models.learning import CreatePath, Directions, ErrorEnvelope, LearningPath, Progress
 from app.models.lesson import PublicLesson
 from app.models.mentor import DiagnosticStart, MentorRequest
 from app.models.submission import Submission, SubmissionResult
 from app.services.learning import LearningService
-from app.services.reference_course import COURSE_TOPIC, DIRECTION_ID, SPECIALIZATION_ID
+from app.services.directions import learning_directions
 from app.services.statistics import statistics
 from app.services.diagnostic_flow import start_diagnostic, submit_diagnostic
 from app.services.mentor import mentor_message
@@ -60,9 +60,7 @@ def course_statistics(path_id: str, request: Request) -> dict:
 
 @router.get("/directions")
 def directions() -> Directions:
-    python = Specialization(id=SPECIALIZATION_ID, title=COURSE_TOPIC)
-    programming = Direction(id=DIRECTION_ID, title="Программирование", specializations=[python])
-    return Directions(directions=[programming])
+    return Directions(directions=learning_directions())
 
 
 @router.post("/learning-paths", status_code=201)
