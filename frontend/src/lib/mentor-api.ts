@@ -1,4 +1,5 @@
 import { draftKey, readDraft } from "./onboarding";
+import { getMentorTopic } from "./mentor-context";
 
 export class MentorError extends Error {}
 
@@ -29,6 +30,7 @@ export async function askMentor(question: string): Promise<string> {
     const match = page.match(/^\/courses\/([^/]+)(?:\/lessons\/([^/]+))?\/?$/);
     let topic = "";
     try { topic = readDraft(localStorage.getItem(draftKey))?.topic ?? ""; } catch { /* Storage is optional. */ }
+    topic = getMentorTopic() ?? topic;
     const context: { page: string; topic: string; path_id?: string; lesson_id?: string } = { page, topic };
     if (match) {
       context.path_id = decodeURIComponent(match[1]);

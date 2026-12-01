@@ -50,6 +50,8 @@ test("наставник передаёт контекст урока, пока�
   await message.fill("Помоги с уроком");
   await message.press("Enter");
   await expect(page.getByText("Наставник думает…")).toBeVisible();
+  await expect(page.getByText("Помоги с уроком", { exact: true })).toBeVisible();
+  await expect(message).toBeEmpty();
   await expect(message).toBeDisabled();
   release();
   const alert = page.getByRole("region", { name: "Чат с помощником" }).getByRole("alert");
@@ -60,4 +62,18 @@ test("наставник передаёт контекст урока, пока�
   await message.press("Enter");
   await expect(alert).toContainText("временно недоступен");
   await expect(message).toHaveValue("Помоги с уроком");
+});
+
+test("наставник получает выбранную тему до сохранения курса", async ({ page }) => {
+  let received: unknown;
+  await page.route("**/api/v1/auth/csrf", (route) => route.fulfill({ json: { csrf_token: "token" } }));
+  await page.route("**/api/v1/guest-session", (route) => route.fulfill({ json: { status: "ready" } }));
+  await page.route("**/api/v1/mentor/messages", (route) => { received = route.request().postDataJSON(); return route.fulfill({ json: { answer: "Учиться можно с основ.", kind: "learning" } }); });
+  await page.goto("/onboarding?direction=custom&topic=Python");
+  await expect(page.getByRole("heading", { name: "С какой точки начнём?" })).toBeVisible();
+  await page.getByRole("button", { name: "Открыть помощника" }).click();
+  await page.getByLabel("Сообщение помощнику").fill("С чего начать?");
+  await page.getByRole("button", { name: "Отправить сообщение" }).click();
+  await expect(page.getByText("Учиться можно с основ.")).toBeVisible();
+  expect(received).toMatchObject({ context: { page: "/onboarding", topic: "Python" } });
 });
