@@ -19,7 +19,7 @@ final class ProfileViewController: UIViewController {
     private static let valueCellIdentifier = "ValueCell"
     private static let avatarSize: CGFloat = 88
     private static let initialsFontSize: CGFloat = 34
-    private static let headerHeight: CGFloat = 150
+    private static let headerVerticalPadding: CGFloat = 20
 
     private let environment: AppEnvironment
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
@@ -54,10 +54,18 @@ final class ProfileViewController: UIViewController {
 
     // MARK: - Данные
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        resizeHeaderToFit()
+    }
+
     private func loadStatistics() {
         statisticsTask?.cancel()
-        statisticsState = .loading
-        tableView.reloadData()
+        if case .failed = statisticsState {
+            // Повтор после ошибки: перерисовываем только статистику, поле имени не трогаем.
+            statisticsState = .loading
+            tableView.reloadSections([Section.statistics.rawValue], with: .none)
+        }
 
         statisticsTask = Task { [weak self] in
             guard let self else { return }
@@ -83,12 +91,35 @@ final class ProfileViewController: UIViewController {
     private func commitName(_ text: String) {
         environment.settings.profileName = text
         updateHeader()
+        // Сохранённое имя без пробелов по краям и не длиннее лимита: поле показывает его же.
+        if environment.settings.profileName != text {
+            let nameRow = IndexPath(row: 0, section: Section.name.rawValue)
+            tableView.reloadRows(at: [nameRow], with: .none)
+        }
     }
 
     private func updateHeader() {
         let name = environment.settings.profileName
         avatarView.configure(name: name, fontSize: Self.initialsFontSize)
         headerNameLabel.text = name.isEmpty ? L("Гость") : name
+        view.setNeedsLayout()
+    }
+
+    /// Высота шапки таблицы не считается сама: подгоняем её под имя и размер шрифта.
+    private func resizeHeaderToFit() {
+        guard let header = tableView.tableHeaderView, tableView.bounds.width > 0 else { return }
+        let fittingSize = CGSize(
+            width: tableView.bounds.width,
+            height: UIView.layoutFittingCompressedSize.height
+        )
+        let height = header.systemLayoutSizeFitting(
+            fittingSize,
+            withHorizontalFittingPriority: .required,
+            verticalFittingPriority: .fittingSizeLevel
+        ).height
+        guard abs(header.frame.height - height) > 0.5 else { return }
+        header.frame.size.height = height
+        tableView.tableHeaderView = header
     }
 
     // MARK: - Сборка
@@ -115,7 +146,7 @@ final class ProfileViewController: UIViewController {
     }
 
     private func makeHeaderView() -> UIView {
-        let header = UIView(frame: CGRect(x: 0, y: 0, width: 0, height: Self.headerHeight))
+        let header = UIView(frame: CGRect(x: 0, y: 0, width: view.bounds.width, height: 0))
         headerNameLabel.textAlignment = .center
 
         let stack = UIStackView(arrangedSubviews: [avatarView, headerNameLabel])
@@ -128,11 +159,21 @@ final class ProfileViewController: UIViewController {
         NSLayoutConstraint.activate([
             avatarView.widthAnchor.constraint(equalToConstant: Self.avatarSize),
             avatarView.heightAnchor.constraint(equalToConstant: Self.avatarSize),
-            stack.centerXAnchor.constraint(equalTo: header.centerXAnchor),
-            stack.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+            stack.topAnchor.constraint(
+                equalTo: header.topAnchor,
+                constant: Self.headerVerticalPadding
+            ),
+            stack.bottomAnchor.constraint(
+                equalTo: header.bottomAnchor,
+                constant: -Self.headerVerticalPadding
+            ),
             stack.leadingAnchor.constraint(
-                greaterThanOrEqualTo: header.leadingAnchor,
+                equalTo: header.leadingAnchor,
                 constant: Layout.screenMargin
+            ),
+            stack.trailingAnchor.constraint(
+                equalTo: header.trailingAnchor,
+                constant: -Layout.screenMargin
             )
         ])
         return header

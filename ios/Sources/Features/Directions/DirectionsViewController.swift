@@ -22,6 +22,7 @@ final class DirectionsViewController: UIViewController {
 
     private let environment: AppEnvironment
     private var directions: [Direction] = []
+    private var hasLoadedDirections = false
     private var currentPath: LearningPath?
     private var directionsTask: Task<Void, Never>?
     private var pathTask: Task<Void, Never>?
@@ -55,6 +56,8 @@ final class DirectionsViewController: UIViewController {
         // Вкладка называется «Главная», а заголовок экрана — название продукта, как на сайте.
         navigationItem.title = L("Точка роста")
         setUpSubviews()
+        // Источник данных создаём сразу, а не лениво внутри первой раскладки коллекции.
+        _ = dataSource
 
         NotificationCenter.default.addObserver(
             self,
@@ -74,7 +77,7 @@ final class DirectionsViewController: UIViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         // Урок мог быть пройден на другой вкладке: прогресс в карточке курса обновляем.
-        if isViewLoaded, !directions.isEmpty {
+        if hasLoadedDirections {
             reloadCurrentPath()
         }
     }
@@ -97,6 +100,7 @@ final class DirectionsViewController: UIViewController {
             do {
                 let repository = try environment.makeRepository()
                 directions = try await repository.loadDirections()
+                hasLoadedDirections = true
                 setState(loading: false)
                 applySnapshot()
             } catch is CancellationError {
@@ -143,7 +147,8 @@ final class DirectionsViewController: UIViewController {
     }
 
     private func applySnapshot() {
-        guard !directions.isEmpty else { return }
+        // Пока каталог не пришёл, карточку курса не показываем отдельно от тем.
+        guard hasLoadedDirections else { return }
 
         let wasCardShown = dataSource.snapshot().itemIdentifiers.contains(.continueLearning)
         var snapshot = NSDiffableDataSourceSnapshot<Section, Item>()

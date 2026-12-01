@@ -65,6 +65,7 @@ final class PathViewController: UIViewController {
         guard let pathID = environment.settings.currentPathID else {
             path = nil
             statistics = nil
+            statisticsTask?.cancel()
             rows = []
             tableView.reloadData()
             showEmptyPath()
@@ -114,23 +115,26 @@ final class PathViewController: UIViewController {
     }
 
     /// Статистика грузится отдельно: если она не пришла, карта пути всё равно работает,
-    /// а секция статистики просто не показывается (ошибка остаётся в логе).
+    /// а на экране остаются прежние цифры или секции нет (ошибка остаётся в логе).
     private func reloadStatistics(pathID: String) {
         statisticsTask?.cancel()
         statisticsTask = Task { [weak self] in
             guard let self else { return }
+            let loaded: PathStatistics?
             do {
                 let repository = try environment.makeRepository()
-                statistics = try await repository.loadStatistics(pathID: pathID)
+                loaded = try await repository.loadStatistics(pathID: pathID)
             } catch is CancellationError {
                 return
             } catch {
                 Self.logger.error(
                     "Не удалось загрузить статистику курса: \(error.localizedDescription)"
                 )
-                statistics = nil
+                return
             }
+            // Пока шёл запрос, могли открыть другой курс: чужие цифры не показываем.
             guard let path = self.path, path.id == pathID else { return }
+            statistics = loaded
             rows = makeRows(for: path)
             tableView.reloadData()
         }
@@ -297,8 +301,11 @@ final class PathViewController: UIViewController {
     private func makeRows(for path: LearningPath) -> [PathRow] {
         var rows: [PathRow] = [.summary]
         let hasLessons = path.totalLessonCount > 0
-        if hasLessons {
-            rows.append(.nextLesson(nextLesson(in: path)))
+        let isPathCompleted = hasLessons && path.completedLessonCount == path.totalLessonCount
+        if let next = nextLesson(in: path) {
+            rows.append(.nextLesson(next))
+        } else if isPathCompleted {
+            rows.append(.nextLesson(nil))
         }
         if let statistics {
             rows.append(.statistics(statistics))

@@ -28,6 +28,9 @@ final class SettingsViewController: UIViewController {
 
     private let environment: AppEnvironment
     private let tableView = UITableView(frame: .zero, style: .insetGrouped)
+    /// Последняя постановка напоминания. Новое действие отменяет прежнее, чтобы запоздавший
+    /// ответ системы не включил напоминание, которое пользователь уже выключил.
+    private var reminderTask: Task<Void, Never>?
 
     init(environment: AppEnvironment) {
         self.environment = environment
@@ -127,38 +130,44 @@ final class SettingsViewController: UIViewController {
     }
 
     private func setReminderEnabled(_ isEnabled: Bool) {
+        reminderTask?.cancel()
         guard isEnabled else {
             StudyReminder.cancel()
             environment.settings.isReminderEnabled = false
             reloadReminderSection()
             return
         }
-
-        Task { [weak self] in
-            guard let self else { return }
-            do {
-                try await StudyReminder.schedule(at: environment.settings.reminderTime)
-                environment.settings.isReminderEnabled = true
-                environment.haptics.success()
-            } catch {
-                environment.settings.isReminderEnabled = false
-                presentError(error)
-            }
-            reloadReminderSection()
-        }
+        scheduleReminder(at: environment.settings.reminderTime)
     }
 
     private func changeReminderTime(to date: Date) {
         let time = Calendar.current.dateComponents([.hour, .minute], from: date)
         environment.settings.reminderTime = time
-        Task { [weak self] in
+        reminderTask?.cancel()
+        scheduleReminder(at: time)
+    }
+
+    private func scheduleReminder(at time: DateComponents) {
+        reminderTask = Task { [weak self] in
+            var failure: Error?
             do {
                 try await StudyReminder.schedule(at: time)
             } catch {
-                self?.environment.settings.isReminderEnabled = false
-                self?.presentError(error)
-                self?.reloadReminderSection()
+                failure = error
             }
+            guard let self else { return }
+            if Task.isCancelled {
+                // Пока система отвечала, пользователь выключил напоминание: убираем его.
+                if !environment.settings.isReminderEnabled {
+                    StudyReminder.cancel()
+                }
+                return
+            }
+            environment.settings.isReminderEnabled = failure == nil
+            if let failure {
+                presentError(failure)
+            }
+            reloadReminderSection()
         }
     }
 
@@ -191,6 +200,8 @@ final class SettingsViewController: UIViewController {
         environment.settings.appearance = mode
         view.window?.overrideUserInterfaceStyle = mode.interfaceStyle
         environment.haptics.selectionChanged()
+        // Подпись кнопки сменилась, а ширина аксессуара считается при создании строки.
+        tableView.reloadData()
     }
 
     private func reloadReminderSection() {

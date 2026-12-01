@@ -8,6 +8,7 @@ final class ContinueCardCell: UICollectionViewCell {
     private static let actionVerticalPadding: CGFloat = 10
     private static let actionHorizontalPadding: CGFloat = 18
     private static let bannerText = UIColor(hex: 0xE7E9FC)
+    private static let actionCornerRadius: CGFloat = 14
 
     private let captionLabel = UILabel.make(.footnote, weight: .bold, color: Palette.lime)
     private let titleLabel = UILabel.make(.title2, weight: .heavy, color: .white)
@@ -52,11 +53,6 @@ final class ContinueCardCell: UICollectionViewCell {
         }
     }
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        actionBackground.layer.cornerRadius = actionBackground.bounds.height / 2
-    }
-
     private func setUpLayout() {
         isAccessibilityElement = true
         accessibilityTraits = .button
@@ -71,6 +67,8 @@ final class ContinueCardCell: UICollectionViewCell {
         progressView.clipsToBounds = true
 
         actionBackground.backgroundColor = Palette.lime
+        actionBackground.layer.cornerRadius = Self.actionCornerRadius
+        actionBackground.layer.cornerCurve = .continuous
         actionLabel.translatesAutoresizingMaskIntoConstraints = false
         actionBackground.addSubview(actionLabel)
 
