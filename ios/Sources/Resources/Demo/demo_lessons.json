@@ -1,0 +1,145 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "lesson-variables",
+    "path_id": "demo-path-python",
+    "title": "Переменные",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "var-theory-01",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "**Переменная** связывает имя со значением. Дальше в программе можно писать имя вместо самого значения.\n\nИмя состоит из букв, цифр и знака `_`, но не может начинаться с цифры."
+        }
+      },
+      {
+        "id": "var-code-01",
+        "type": "code",
+        "content": { "language": "python", "code": "name = 'Ада'\nprint(name)" }
+      },
+      {
+        "id": "var-choice-01",
+        "type": "multiple_choice",
+        "content": {
+          "prompt": "Какое имя переменной допустимо в Python?",
+          "options": [
+            { "id": "a", "text": "user_name" },
+            { "id": "b", "text": "2user" },
+            { "id": "c", "text": "my-name" }
+          ]
+        }
+      },
+      {
+        "id": "var-text-01",
+        "type": "text_input",
+        "content": {
+          "prompt": "Своими словами: что хранит переменная?",
+          "placeholder": "Напишите одно предложение",
+          "multiline": true
+        }
+      },
+      {
+        "id": "var-practice-01",
+        "type": "practice",
+        "content": {
+          "prompt": "Сохраните своё имя в переменную и выведите его на экран.",
+          "language": "python",
+          "instructions": "Используйте одну переменную и функцию print."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "lesson-types",
+    "path_id": "demo-path-python",
+    "title": "Типы данных",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "types-theory-01",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "У каждого значения есть **тип**: `int` — целые числа, `float` — дробные, `str` — строки, `bool` — истина или ложь."
+        }
+      },
+      {
+        "id": "types-code-01",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "age = 25\nprice = 19.99\ntitle = 'Курс'\nis_ready = True"
+        }
+      },
+      {
+        "id": "types-choice-01",
+        "type": "multiple_choice",
+        "content": {
+          "prompt": "Какой тип у значения 3.14?",
+          "options": [
+            { "id": "a", "text": "int" },
+            { "id": "b", "text": "float" },
+            { "id": "c", "text": "str" }
+          ]
+        }
+      },
+      {
+        "id": "types-practice-01",
+        "type": "practice",
+        "content": {
+          "prompt": "Создайте переменные с числом и строкой и выведите обе.",
+          "language": "python"
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "lesson-conditions",
+    "path_id": "demo-path-python",
+    "title": "Условия",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "cond-theory-01",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "Условие выполняет код только тогда, когда проверка верна. Для этого служат `if`, `elif` и `else`.\n\nКод внутри условия сдвигается на четыре пробела."
+        }
+      },
+      {
+        "id": "cond-code-01",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "age = 15\nif age >= 18:\n    print('Совершеннолетний')\nelse:\n    print('Несовершеннолетний')"
+        }
+      },
+      {
+        "id": "cond-choice-01",
+        "type": "multiple_choice",
+        "content": {
+          "prompt": "Что выведет программа из примера?",
+          "options": [
+            { "id": "a", "text": "Совершеннолетний" },
+            { "id": "b", "text": "Несовершеннолетний" },
+            { "id": "c", "text": "Ничего" }
+          ]
+        }
+      },
+      {
+        "id": "cond-text-01",
+        "type": "text_input",
+        "content": {
+          "prompt": "Какое слово открывает ветку «иначе»?",
+          "placeholder": "Одно слово",
+          "multiline": false
+        }
+      }
+    ]
+  }
+]

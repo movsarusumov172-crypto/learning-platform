@@ -1,0 +1,9 @@
+# Xcode-проект генерируется из project.yml командой `xcodegen generate`
+*.xcodeproj
+*.xcworkspace
+xcuserdata/
+DerivedData/
+build/
+
+# Info.plist тоже генерируется из project.yml
+Sources/App/Info.plist

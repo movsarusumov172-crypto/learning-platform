@@ -1,0 +1,35 @@
+[
+  {
+    "id": "programming",
+    "title": "Программирование",
+    "specializations": [
+      { "id": "python", "title": "Python" },
+      { "id": "cpp", "title": "C++" },
+      { "id": "web", "title": "Веб-разработка" }
+    ]
+  },
+  {
+    "id": "languages",
+    "title": "Иностранные языки",
+    "specializations": [
+      { "id": "english", "title": "Английский" },
+      { "id": "german", "title": "Немецкий" }
+    ]
+  },
+  {
+    "id": "math",
+    "title": "Математика",
+    "specializations": [
+      { "id": "algebra", "title": "Алгебра" },
+      { "id": "statistics", "title": "Статистика" }
+    ]
+  },
+  {
+    "id": "design",
+    "title": "Дизайн",
+    "specializations": [
+      { "id": "interface", "title": "Интерфейсы" },
+      { "id": "typography", "title": "Типографика" }
+    ]
+  }
+]

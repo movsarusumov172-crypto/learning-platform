@@ -1,0 +1,82 @@
+name: iOS
+
+# Сборка и тесты iOS-клиента на macOS-раннере GitHub. Для публичного репозитория
+# минуты macOS бесплатны. Подпись не нужна: сборка идёт под симулятор.
+on:
+  push:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  pull_request:
+    paths:
+      - "ios/**"
+      - ".github/workflows/ios.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: ios
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Версии инструментов
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Установить XcodeGen
+        run: brew install xcodegen
+
+      - name: Создать Xcode-проект из project.yml
+        run: xcodegen generate
+
+      - name: Выбрать симулятор iPhone
+        id: simulator
+        run: |
+          name=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          devices = json.load(sys.stdin)["devices"]
+          names = [
+              d["name"]
+              for runtime, items in devices.items() if "iOS" in runtime
+              for d in items if d["name"].startswith("iPhone")
+          ]
+          print(sorted(names)[-1])
+          ')
+          echo "name=$name" >> "$GITHUB_OUTPUT"
+          echo "Симулятор: $name"
+
+      - name: Сборка
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project LearningPlatform.xcodeproj \
+            -scheme LearningPlatform \
+            -destination "platform=iOS Simulator,name=${{ steps.simulator.outputs.name }}" \
+            CODE_SIGNING_ALLOWED=NO | tee build.log
+
+      - name: Тесты
+        run: |
+          set -o pipefail
+          xcodebuild test \
+            -project LearningPlatform.xcodeproj \
+            -scheme LearningPlatform \
+            -destination "platform=iOS Simulator,name=${{ steps.simulator.outputs.name }}" \
+            CODE_SIGNING_ALLOWED=NO | tee test.log
+
+      - name: Сохранить логи
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-logs
+          path: |
+            ios/build.log
+            ios/test.log
+          if-no-files-found: ignore

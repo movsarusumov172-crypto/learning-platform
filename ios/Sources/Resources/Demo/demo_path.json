@@ -1,0 +1,25 @@
+{
+  "id": "demo-path-python",
+  "title": "Основы Python",
+  "topic": "Программирование на Python",
+  "current_level": "beginner",
+  "learning_goal": "Написать небольшую программу",
+  "status": "active",
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Первые шаги",
+      "lessons": [
+        { "id": "lesson-variables", "title": "Переменные", "status": "available" },
+        { "id": "lesson-types", "title": "Типы данных", "status": "locked" }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": "Управление ходом программы",
+      "lessons": [
+        { "id": "lesson-conditions", "title": "Условия", "status": "locked" }
+      ]
+    }
+  ]
+}
