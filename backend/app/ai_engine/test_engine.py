@@ -188,6 +188,12 @@ class DiagnosticGenerationTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ProviderError):
             await self.generate(self.draft)
 
+    async def test_rejects_explicit_answer_in_public_prompt(self) -> None:
+        for question in ("Сколько будет 2 + 2? Ответ: 4", "What is 2 + 2? The answer is 4."):
+            self.draft["blocks"][0]["content"]["prompt"] = question
+            with self.subTest(question=question), self.assertRaises(ProviderError):
+                await self.generate(self.draft)
+
     async def test_rejects_questions_repeated_from_earlier_lessons(self) -> None:
         provider = FakeProvider(json.dumps(self.draft, ensure_ascii=False))
         with self.assertRaises(ProviderError):
