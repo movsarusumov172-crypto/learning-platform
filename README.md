@@ -9,13 +9,17 @@
 - `backend/app/ai_engine/` — внутренний AI Engine (участник №3).
 - `docs/` — архитектура, требования, API-контракт и командный процесс.
 
+Формат урока v1.0 утверждён: публичный урок содержит один упорядоченный массив типизированных
+`blocks`; правильные ответы и критерии проверки остаются внутренними данными Backend и AI Engine.
+
 ## Начало работы
 
 1. Клонируйте репозиторий, созданный владельцем.
 2. Прочитайте корневой `AGENTS.md` и документы в `docs/`.
 3. Переключитесь на свою ветку: `feature/frontend`, `feature/backend` или `feature/ai-engine`.
 4. Прочитайте инструкции `AGENTS.md` своей зоны.
-5. Согласуйте проект `docs/API_CONTRACT.md` до начала интеграционной разработки.
+5. Контракт content-driven урока v1.0 утверждён владельцем; согласуйте с затронутыми участниками
+   детали интеграций до реализации.
 6. Работайте только в своей зоне и отправляйте Pull Request в `dev`.
 
 Полная инструкция — в [`docs/TEAM_WORKFLOW.md`](docs/TEAM_WORKFLOW.md).
@@ -24,7 +28,8 @@
 
 - [Архитектура](docs/ARCHITECTURE.md)
 - [Требования](docs/REQUIREMENTS.md)
-- [Проект API-контракта](docs/API_CONTRACT.md)
+- [API-контракт v1.0](docs/API_CONTRACT.md)
+- [Контракт содержимого урока v1.0](docs/CONTENT_CONTRACT.md)
 - [Командный процесс](docs/TEAM_WORKFLOW.md)
 
 Локальные правила: [общие](AGENTS.md), [Frontend](frontend/AGENTS.md), [Backend](backend/AGENTS.md), [AI Engine](backend/app/ai_engine/AGENTS.md).
