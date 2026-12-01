@@ -11,6 +11,7 @@ from app.models.submission import ChoiceValue, validate_submission
 from app.services.diagnostic import WARNING
 from app.services.errors import ApiError
 from app.services.published_engine import PublishedEngineCourse
+from app.services.starter_courses import starter_diagnostic
 
 
 def owned_diagnostic(connection, credentials: Credentials, path_id: str, diagnostic_id: str | None = None):
@@ -47,24 +48,26 @@ def start_diagnostic(service, credentials: Credentials, path_id: str, level: str
         previous = tuple(block["content"]["prompt"] for row in rows for block in json.loads(row["blocks_json"]))
         number = len(rows) + 1
 
-    engine = service.engine
-    if not isinstance(engine, PublishedEngineCourse):
-        raise ApiError(503, "diagnostic_unavailable", "Diagnostics are temporarily unavailable.")
-    if not engine._slots.acquire(blocking=False):
-        raise ApiError(429, "diagnostic_busy", "Diagnostics are busy. Try again later.")
-    try:
-        draft = asyncio.run(engine.module.generate_diagnostic_lesson(
-            engine.provider, topic=path["topic"], goal=path["learning_goal"], level=level,
-            lesson_number=number, previous_questions=previous,
-        ))
-        generated = PublicLesson.model_validate({
-            "contract_version": "1.0", "id": uuid4().hex, "path_id": path_id,
-            "title": "Проверка уровня", "status": "in_progress", "blocks": draft["blocks"],
-        })
-    except (engine.module.ProviderError, ValueError, TypeError, KeyError):
-        raise ApiError(503, "diagnostic_unavailable", "Diagnostics are temporarily unavailable.") from None
-    finally:
-        engine._slots.release()
+    draft = starter_diagnostic(path["topic"], number)
+    if draft is None:
+        engine = service.engine
+        if not isinstance(engine, PublishedEngineCourse):
+            raise ApiError(503, "diagnostic_unavailable", "Diagnostics are temporarily unavailable.")
+        if not engine._slots.acquire(blocking=False):
+            raise ApiError(429, "diagnostic_busy", "Diagnostics are busy. Try again later.")
+        try:
+            draft = asyncio.run(engine.module.generate_diagnostic_lesson(
+                engine.provider, topic=path["topic"], goal=path["learning_goal"], level=level,
+                lesson_number=number, previous_questions=previous,
+            ))
+        except (engine.module.ProviderError, ValueError, TypeError, KeyError):
+            raise ApiError(503, "diagnostic_unavailable", "Diagnostics are temporarily unavailable.") from None
+        finally:
+            engine._slots.release()
+    generated = PublicLesson.model_validate({
+        "contract_version": "1.0", "id": uuid4().hex, "path_id": path_id,
+        "title": "Проверка уровня", "status": "in_progress", "blocks": draft["blocks"],
+    })
 
     with connect(service.database_path, write=True) as connection:
         owned_diagnostic(connection, credentials, path_id)
@@ -106,8 +109,6 @@ def submit_diagnostic(service, credentials: Credentials, path_id: str, diagnosti
         criteria = {item["block_id"]: item for item in json.loads(row["assessments_json"])}
 
     engine = service.engine
-    if not isinstance(engine, PublishedEngineCourse):
-        raise ApiError(503, "diagnostic_unavailable", "Diagnostics are temporarily unavailable.")
     results = []
     for block in lesson.blocks:
         answer = answers[block.id]
@@ -117,6 +118,8 @@ def submit_diagnostic(service, credentials: Credentials, path_id: str, diagnosti
         elif not answer.text.strip():
             correct = False
         else:
+            if not isinstance(engine, PublishedEngineCourse):
+                raise ApiError(503, "diagnostic_unavailable", "Diagnostics are temporarily unavailable.")
             if not engine._slots.acquire(blocking=False):
                 raise ApiError(429, "diagnostic_busy", "Diagnostics are busy. Try again later.")
             try:
