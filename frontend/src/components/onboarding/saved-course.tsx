@@ -155,8 +155,8 @@ export function SavedCourse({
       {!waiting && !error && path?.status === "completed" && (
         <p>Курс завершён.</p>
       )}
-      {!waiting && !error && path && draft.level !== "beginner" && (
-        <p className="diagnostic-availability" role="status">Проверка знаний для выбранного уровня пока недоступна. Начать курс можно без теста.</p>
+      {!waiting && !error && path && isReadyCourse(path) && (
+        <Link href={`${courseUrl(path.id)}/diagnostics`} className="text-link">Проверить знания: 7 заданий</Link>
       )}
       {!waiting && !error && path && lesson && (
         <>

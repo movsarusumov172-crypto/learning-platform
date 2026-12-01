@@ -10,6 +10,7 @@ export const metadata: Metadata = {
     template: "%s · Точка роста",
   },
   description: "Выбери тему, поставь цель и учись в своём темпе.",
+  icons: { icon: "/brand-avatar.jpg", apple: "/brand-avatar.jpg" },
 };
 
 export const viewport: Viewport = {

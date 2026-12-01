@@ -49,7 +49,7 @@ test("наставник передаёт контекст урока, пока�
   const message = page.getByLabel("Сообщение помощнику");
   await message.fill("Помоги с уроком");
   await message.press("Enter");
-  await expect(page.getByText("Наставник думает…")).toBeVisible();
+  await expect(page.getByRole("status", { name: "Ответ загружается" })).toBeVisible();
   await expect(page.getByText("Помоги с уроком", { exact: true })).toBeVisible();
   await expect(message).toBeEmpty();
   await expect(message).toBeDisabled();

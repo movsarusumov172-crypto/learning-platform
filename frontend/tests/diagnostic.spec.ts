@@ -1,0 +1,25 @@
+import { expect, test } from "@playwright/test";
+
+test("семь заданий, ожидание проверки и совет по результату", async ({ page }) => {
+  await page.route("**/api/v1/auth/csrf", (route) => route.fulfill({ json: { csrf_token: "test-token" } }));
+  const blocks = Array.from({ length: 7 }, (_, index) => ({
+    id: `q${index + 1}`, type: "multiple_choice", content: { prompt: `Вопрос ${index + 1}`, options: [{ id: "a", text: `Вариант А ${index + 1}` }, { id: "b", text: `Вариант Б ${index + 1}` }] },
+  }));
+  await page.route("**/api/v1/learning-paths/p/diagnostics", (route) => route.fulfill({ json: { contract_version: "1.0", id: "d", path_id: "p", title: "Проверка уровня", status: "in_progress", blocks } }));
+  let release!: () => void;
+  const waiting = new Promise<void>((resolve) => { release = resolve; });
+  await page.route("**/api/v1/learning-paths/p/diagnostics/d/submissions", async (route) => {
+    await waiting;
+    await route.fulfill({ json: { lesson_id: "d", level: "normal", lesson_number: 2, incorrect_count: 4, results: blocks.map((block, index) => ({ block_id: block.id, is_correct: index >= 4 })), warning: "Повтори тему", suggest_lower_level: true } });
+  });
+  await page.goto("/courses/p/diagnostics");
+  await page.getByRole("button", { name: "Нормальный" }).click();
+  await expect(page.getByText("Ответов: 0 из 7")).toBeVisible();
+  for (let index = 1; index <= 7; index++) await page.getByLabel(`Вариант А ${index}`).check();
+  await page.getByRole("button", { name: "Проверить ответы" }).click();
+  await expect(page.getByText(/Проверяем ответы/)).toBeVisible();
+  release();
+  await expect(page.getByText("Ошибочных заданий: 4 из 7.")).toBeVisible();
+  await expect(page.getByText(/Можешь попробовать более лёгкую проверку/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Попробовать легче" })).toBeVisible();
+});

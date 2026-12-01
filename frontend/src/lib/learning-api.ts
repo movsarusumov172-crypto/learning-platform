@@ -114,7 +114,7 @@ function isLearningPath(value: unknown): value is LearningPath {
   );
 }
 
-function isLessonBlock(value: unknown): value is LessonBlock {
+export function isLessonBlock(value: unknown): value is LessonBlock {
   if (
     !isRecord(value) ||
     typeof value.id !== "string" ||
@@ -164,13 +164,13 @@ function isLessonBlock(value: unknown): value is LessonBlock {
 async function request(
   url: string,
   signal: AbortSignal,
-  options?: { method: "POST"; body?: object },
+  options?: { method: "POST"; body?: object; timeoutMs?: number },
 ): Promise<unknown> {
   const init: RequestInit = {
     method: options?.method,
     headers: options?.body ? { "Content-Type": "application/json" } : undefined,
     body: options?.body ? JSON.stringify(options.body) : undefined,
-    signal: AbortSignal.any([signal, AbortSignal.timeout(90_000)]),
+    signal: AbortSignal.any([signal, AbortSignal.timeout(options?.timeoutMs ?? 90_000)]),
     cache: "no-store",
     credentials: "include",
   };
@@ -366,4 +366,52 @@ export function firstAvailableLesson(path: LearningPath) {
     );
     if (lesson) return lesson;
   }
+}
+
+export type DiagnosticLevel = "easy" | "normal" | "hard";
+export type DiagnosticResult = {
+  lesson_id: string;
+  level: DiagnosticLevel;
+  lesson_number: number;
+  incorrect_count: number;
+  results: { block_id: string; is_correct: boolean }[];
+  warning: string | null;
+  suggest_lower_level: boolean;
+};
+
+export async function startDiagnostic(pathId: string, level: DiagnosticLevel, signal: AbortSignal): Promise<PublicLesson> {
+  const data = await request(`${paths}/${encodeURIComponent(pathId)}/diagnostics`, signal, { method: "POST", body: { level } });
+  if (!hasTitleAndId(data) || data.contract_version !== "1.0" || data.path_id !== pathId ||
+    !publicLessonStatuses.has(String(data.status)) || !Array.isArray(data.blocks) ||
+    data.blocks.length !== 7 || !data.blocks.every(isLessonBlock) ||
+    !data.blocks.every((block: LessonBlock) => ["multiple_choice", "text_input", "practice"].includes(block.type)))
+    throw new Error("Сервис вернул проверку в неожиданном формате.");
+  return data as PublicLesson;
+}
+
+export async function submitDiagnostic(pathId: string, lessonId: string, answers: LessonAnswer[], signal: AbortSignal): Promise<DiagnosticResult> {
+  const data = await request(`${paths}/${encodeURIComponent(pathId)}/diagnostics/${encodeURIComponent(lessonId)}/submissions`, signal, { method: "POST", body: { answers }, timeoutMs: 180_000 });
+  if (!isRecord(data) || data.lesson_id !== lessonId || !["easy", "normal", "hard"].includes(String(data.level)) ||
+    !isCount(data.lesson_number) || !isCount(data.incorrect_count) || data.incorrect_count > 7 ||
+    !Array.isArray(data.results) || data.results.length !== 7 ||
+    !data.results.every((item: unknown) => isRecord(item) && typeof item.block_id === "string" && typeof item.is_correct === "boolean") ||
+    !(data.warning === null || typeof data.warning === "string") || typeof data.suggest_lower_level !== "boolean")
+    throw new Error("Сервис вернул результат в неожиданном формате.");
+  return data as DiagnosticResult;
+}
+
+export type CourseStatistics = {
+  completed_lessons: number; total_lessons: number; remaining_lessons: number;
+  correct_answers: number; incorrect_answers: number; success_percent: number | null;
+  errors: { attempt_id: string; block_id: string; lesson_title: string; occurred_at: string; feedback: string; hint: string | null }[];
+};
+
+export async function getCourseStatistics(pathId: string, signal: AbortSignal): Promise<CourseStatistics> {
+  const data = await request(`${paths}/${encodeURIComponent(pathId)}/statistics`, signal);
+  if (!isRecord(data) || !isCount(data.completed_lessons) || !isCount(data.total_lessons) ||
+    !isCount(data.remaining_lessons) || !isCount(data.correct_answers) || !isCount(data.incorrect_answers) ||
+    !(data.success_percent === null || typeof data.success_percent === "number") || !Array.isArray(data.errors) ||
+    !data.errors.every((item: unknown) => isRecord(item) && typeof item.attempt_id === "string" && typeof item.block_id === "string" && typeof item.lesson_title === "string" && typeof item.occurred_at === "string" && typeof item.feedback === "string" && (item.hint === null || typeof item.hint === "string")))
+    throw new Error("Сервис вернул статистику в неожиданном формате.");
+  return data as CourseStatistics;
 }
