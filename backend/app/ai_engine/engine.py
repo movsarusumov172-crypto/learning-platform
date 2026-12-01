@@ -43,17 +43,35 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 
 
 class TookenProvider:
-    """OpenAI-compatible Tooken chat endpoint; configuration remains server-side."""
+    """OpenAI-compatible provider retained under its existing Backend-facing name."""
 
-    def __init__(self, *, api_key: str, model: str, timeout: float = 30) -> None:
+    def __init__(
+        self, *, api_key: str, model: str, timeout: float = 30, provider: str = "tooken"
+    ) -> None:
         if not api_key.strip() or not model.strip() or timeout <= 0:
             raise ValueError("API key, model and a positive timeout are required")
+        endpoints = {
+            "tooken": "https://tooken.club/v1/chat/completions",
+            "vsellm": "https://api.vsellm.ru/v1/chat/completions",
+        }
+        if provider not in endpoints:
+            raise ValueError("Unsupported model provider")
         self._api_key = api_key
         self._model = model
         self._timeout = timeout
+        self._endpoint = endpoints[provider]
 
     @classmethod
     def from_environment(cls) -> "TookenProvider":
+        provider = os.environ.get("LEARNING_LLM_PROVIDER", "tooken")
+        if provider == "vsellm":
+            return cls(
+                api_key=os.environ.get("VSELLM_API_KEY", ""),
+                model=os.environ.get("VSELLM_MODEL", "google/gemini-3.8-flash"),
+                provider=provider,
+            )
+        if provider != "tooken":
+            raise ValueError("Unsupported model provider")
         return cls(
             api_key=os.environ.get("TOOKEN_API_KEY", ""),
             model=os.environ.get("TOOKEN_MODEL", "deepseek-v4.1-flash-1017"),
@@ -87,7 +105,7 @@ class TookenProvider:
             "max_tokens": max_tokens,
         }).encode("utf-8")
         request = urllib.request.Request(
-            "https://tooken.club/v1/chat/completions",
+            self._endpoint,
             data=payload,
             headers={
                 "Authorization": f"Bearer {self._api_key}",
@@ -288,7 +306,14 @@ async def _request_json(
     raw = await provider.generate(
         system_prompt=prompt, user_data=user_data, max_output_tokens=max_tokens
     )
+    if not isinstance(raw, str):
+        raise ProviderError("Model returned invalid JSON")
     try:
+        fenced = re.fullmatch(
+            r"```(?:json)?[ \t]*\r?\n(.*?)\r?\n```", raw.strip(), re.DOTALL | re.IGNORECASE
+        )
+        if fenced:
+            raw = fenced.group(1)
         result = json.loads(raw, object_pairs_hook=_reject_duplicate_keys)
     except (ValueError, TypeError) as error:
         raise ProviderError("Model returned invalid JSON") from error
