@@ -2,7 +2,10 @@ from pathlib import Path
 
 from app.database.connection import connect
 
-MIGRATIONS = ("001_learning.sql", "002_accounts.sql")
+MIGRATIONS = (
+    "001_learning.sql", "002_accounts.sql", "003_statistics.sql", "004_diagnostics.sql",
+    "005_external_identities.sql",
+)
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 
 

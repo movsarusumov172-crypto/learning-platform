@@ -192,6 +192,10 @@ class LearningApiTests(TestCase):
         schema = self.client.get("/openapi.json").json()
         learning_paths = {path for path in schema["paths"] if not path.startswith("/api/v1/auth/")}
         self.assertEqual(learning_paths, {
+            "/api/v1/statistics", "/api/v1/learning-paths/{path_id}/statistics",
+            "/api/v1/guest-session",
+            "/api/v1/mentor/messages", "/api/v1/learning-paths/{path_id}/diagnostics",
+            "/api/v1/learning-paths/{path_id}/diagnostics/{lesson_id}/submissions",
             "/api/v1/directions", "/api/v1/learning-paths", "/api/v1/learning-paths/{path_id}",
             "/api/v1/learning-paths/{path_id}/progress", "/api/v1/learning-paths/{path_id}/lessons/{lesson_id}/start",
             "/api/v1/lessons/{lesson_id}/submissions",
