@@ -47,6 +47,10 @@ const errorMessages: Record<string, string> = {
   lesson_completed: "Этот урок уже пройден.",
   lesson_locked: "Сначала пройди предыдущий урок.",
   lesson_not_started: "Сначала открой урок.",
+  diagnostic_required: "Сначала заверши обязательную проверку знаний.",
+  diagnostic_choice_required: "Выбери, как продолжить проверку знаний.",
+  diagnostic_completed: "Эта проверка уже завершена.",
+  diagnostic_unavailable: "Проверка знаний временно недоступна. Попробуй ещё раз позже.",
   invalid_answers:
     "Сервис не смог принять ответы. Проверь их и попробуй снова.",
   incomplete_submission: "Ответь на все задания перед проверкой.",
@@ -235,6 +239,7 @@ export async function createLearningPath(
       specialization_id: draft.source?.specializationId ?? null,
       custom_topic: draft.source ? null : draft.topic,
       current_level: draft.level,
+      diagnostic_level: draft.diagnosticLevel === "start_from_zero" ? null : draft.diagnosticLevel || null,
       learning_goal: draft.goal,
     },
   });
@@ -371,6 +376,17 @@ export function firstAvailableLesson(path: LearningPath) {
 }
 
 export type DiagnosticLevel = "easy" | "normal" | "hard";
+export type DiagnosticChoiceLevel = DiagnosticLevel | "beginner" | "stay";
+export type DiagnosticState = {
+  status: "not_required" | "ready" | "in_progress" | "decision_required" | "completed";
+  level: DiagnosticLevel | null;
+  completed_lessons: number;
+  lesson_access: boolean;
+  warning: string | null;
+  suggest_lower_level: boolean;
+  allowed_levels: DiagnosticChoiceLevel[];
+  decision_lesson_id: string | null;
+};
 export type DiagnosticResult = {
   lesson_id: string;
   level: DiagnosticLevel;
@@ -379,7 +395,34 @@ export type DiagnosticResult = {
   results: { block_id: string; is_correct: boolean }[];
   warning: string | null;
   suggest_lower_level: boolean;
+  allowed_levels: DiagnosticChoiceLevel[];
 };
+
+const diagnosticLevels = ["easy", "normal", "hard"] as const;
+const diagnosticChoices = ["easy", "normal", "hard", "beginner", "stay"] as const;
+
+function parseDiagnosticResult(data: unknown, lessonId: string): DiagnosticResult {
+  if (!isRecord(data) || data.lesson_id !== lessonId || !diagnosticLevels.includes(data.level as DiagnosticLevel) ||
+    !isCount(data.lesson_number) || !isCount(data.incorrect_count) || data.incorrect_count > 7 ||
+    !Array.isArray(data.results) || data.results.length !== 7 ||
+    !data.results.every((item: unknown) => isRecord(item) && typeof item.block_id === "string" && typeof item.is_correct === "boolean") ||
+    !(data.warning === null || typeof data.warning === "string") || typeof data.suggest_lower_level !== "boolean" ||
+    !Array.isArray(data.allowed_levels) || !data.allowed_levels.every((item: unknown) => diagnosticChoices.includes(item as DiagnosticChoiceLevel)))
+    throw new Error("Сервис вернул результат в неожиданном формате.");
+  return data as DiagnosticResult;
+}
+
+export async function getDiagnosticState(pathId: string, signal: AbortSignal): Promise<DiagnosticState> {
+  const data = await request(`${paths}/${encodeURIComponent(pathId)}/diagnostics/state`, signal);
+  if (!isRecord(data) || !["not_required", "ready", "in_progress", "decision_required", "completed"].includes(String(data.status)) ||
+    !(data.level === null || diagnosticLevels.includes(data.level as DiagnosticLevel)) ||
+    !isCount(data.completed_lessons) || data.completed_lessons > 3 || typeof data.lesson_access !== "boolean" ||
+    !(data.warning === null || typeof data.warning === "string") || typeof data.suggest_lower_level !== "boolean" ||
+    !(data.decision_lesson_id === null || typeof data.decision_lesson_id === "string") ||
+    !Array.isArray(data.allowed_levels) || !data.allowed_levels.every((item: unknown) => diagnosticChoices.includes(item as DiagnosticChoiceLevel)))
+    throw new Error("Сервис вернул состояние диагностики в неожиданном формате.");
+  return data as DiagnosticState;
+}
 
 export async function startDiagnostic(pathId: string, level: DiagnosticLevel, signal: AbortSignal): Promise<PublicLesson> {
   const data = await request(`${paths}/${encodeURIComponent(pathId)}/diagnostics`, signal, { method: "POST", body: { level } });
@@ -393,13 +436,19 @@ export async function startDiagnostic(pathId: string, level: DiagnosticLevel, si
 
 export async function submitDiagnostic(pathId: string, lessonId: string, answers: LessonAnswer[], signal: AbortSignal): Promise<DiagnosticResult> {
   const data = await request(`${paths}/${encodeURIComponent(pathId)}/diagnostics/${encodeURIComponent(lessonId)}/submissions`, signal, { method: "POST", body: { answers }, timeoutMs: 180_000 });
-  if (!isRecord(data) || data.lesson_id !== lessonId || !["easy", "normal", "hard"].includes(String(data.level)) ||
-    !isCount(data.lesson_number) || !isCount(data.incorrect_count) || data.incorrect_count > 7 ||
-    !Array.isArray(data.results) || data.results.length !== 7 ||
-    !data.results.every((item: unknown) => isRecord(item) && typeof item.block_id === "string" && typeof item.is_correct === "boolean") ||
-    !(data.warning === null || typeof data.warning === "string") || typeof data.suggest_lower_level !== "boolean")
-    throw new Error("Сервис вернул результат в неожиданном формате.");
-  return data as DiagnosticResult;
+  return parseDiagnosticResult(data, lessonId);
+}
+
+export async function completeDiagnostic(pathId: string, lessonId: string, signal: AbortSignal): Promise<DiagnosticResult> {
+  const data = await request(`${paths}/${encodeURIComponent(pathId)}/diagnostics/${encodeURIComponent(lessonId)}/complete`, signal, { method: "POST", body: {}, timeoutMs: 180_000 });
+  return parseDiagnosticResult(data, lessonId);
+}
+
+export async function chooseDiagnosticLevel(pathId: string, lessonId: string, level: DiagnosticChoiceLevel, signal: AbortSignal): Promise<{ selected_level: string; path_id: string | null }> {
+  const data = await request(`${paths}/${encodeURIComponent(pathId)}/diagnostics/${encodeURIComponent(lessonId)}/level-choice`, signal, { method: "POST", body: { level } });
+  if (!isRecord(data) || data.selected_level !== level || !(data.path_id === null || typeof data.path_id === "string") || (level !== "stay" && !data.path_id) || (level === "stay" && data.path_id !== null))
+    throw new Error("Сервис не подтвердил выбранный уровень.");
+  return data as { selected_level: string; path_id: string | null };
 }
 
 export type CourseStatistics = {

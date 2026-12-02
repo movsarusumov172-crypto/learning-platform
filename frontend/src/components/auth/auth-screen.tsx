@@ -7,7 +7,6 @@ import { authPost } from "@/lib/auth-api";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
   Eye,
   EyeOff,
   Mail,
@@ -310,10 +309,8 @@ function ProviderButton({
         />
       </span>
       <span className="provider-label">
-        <small>Продолжить через</small>
         <strong>{label}</strong>
       </span>
-      <ArrowUpRight size={15} className="provider-arrow" aria-hidden="true" />
     </>
   );
   const accessibleName = `Продолжить через ${label}`;

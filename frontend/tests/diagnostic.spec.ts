@@ -1,7 +1,18 @@
 import { expect, test } from "@playwright/test";
 
-test("семь заданий, ожидание проверки и совет по результату", async ({ page }) => {
+test("семь заданий, «Не знаю», повторная проверка и выбор уровня от backend", async ({ page }) => {
   await page.route("**/api/v1/auth/csrf", (route) => route.fulfill({ json: { csrf_token: "test-token" } }));
+  let stateReads = 0;
+  let choiceAccepted = false;
+  await page.route("**/api/v1/learning-paths/lower-path/diagnostics/state", (route) => route.fulfill({ json: { status: "ready", level: "easy", completed_lessons: 0, lesson_access: false, warning: null, suggest_lower_level: false, allowed_levels: [], decision_lesson_id: null } }));
+  await page.route("**/api/v1/learning-paths/p/diagnostics/state", (route) => {
+    stateReads++;
+    if (choiceAccepted) return route.fulfill({ json: { status: "ready", level: "easy", completed_lessons: 0, lesson_access: false, warning: null, suggest_lower_level: false, allowed_levels: [], decision_lesson_id: null } });
+    const decision = stateReads >= 3;
+    return route.fulfill({ json: decision
+      ? { status: "decision_required", level: "normal", completed_lessons: 2, lesson_access: false, warning: "Возможно, этот уровень пока сложноват.", suggest_lower_level: true, allowed_levels: ["easy", "stay"], decision_lesson_id: "d" }
+      : { status: "ready", level: "normal", completed_lessons: 1, lesson_access: false, warning: null, suggest_lower_level: false, allowed_levels: [], decision_lesson_id: null } });
+  });
   const blocks = Array.from({ length: 7 }, (_, index) => ({
     id: `q${index + 1}`, type: "multiple_choice", content: { prompt: `Вопрос ${index + 1}`, options: [{ id: "a", text: `Вариант А ${index + 1}` }, { id: "b", text: `Вариант Б ${index + 1}` }] },
   }));
@@ -10,18 +21,27 @@ test("семь заданий, ожидание проверки и совет �
   const waiting = new Promise<void>((resolve) => { release = resolve; });
   await page.route("**/api/v1/learning-paths/p/diagnostics/d/submissions", async (route) => {
     await waiting;
-    await route.fulfill({ json: { lesson_id: "d", level: "normal", lesson_number: 2, incorrect_count: 4, results: blocks.map((block, index) => ({ block_id: block.id, is_correct: index >= 4 })), warning: "Повтори тему", suggest_lower_level: true } });
+    await route.fulfill({ json: { lesson_id: "d", level: "normal", lesson_number: 2, status: "in_progress", incorrect_count: 4, results: blocks.map((block, index) => ({ block_id: block.id, is_correct: index >= 4 })), warning: "Повтори тему", suggest_lower_level: false, allowed_levels: [] } });
   });
+  await page.route("**/api/v1/learning-paths/p/diagnostics/d/complete", (route) => route.fulfill({ json: { lesson_id: "d", level: "normal", lesson_number: 2, status: "completed", incorrect_count: 4, results: blocks.map((block, index) => ({ block_id: block.id, is_correct: index >= 4 })), warning: "Повтори тему", suggest_lower_level: true, allowed_levels: ["easy", "stay"] } }));
+  await page.route("**/api/v1/learning-paths/p/diagnostics/d/level-choice", (route) => { choiceAccepted = true; return route.fulfill({ json: { selected_level: "easy", path_id: "lower-path" } }); });
+  await page.route("**/api/v1/learning-paths/lower-path/diagnostics", (route) => route.fulfill({ json: { contract_version: "1.0", id: "d2", path_id: "lower-path", title: "Проверка уровня", status: "in_progress", blocks } }));
   await page.goto("/courses/p/diagnostics");
-  await page.getByRole("button", { name: "Нормальный" }).click();
+  await expect(page.getByText("Нормальный уровень · урок 2 из 3 · 7 заданий")).toBeVisible();
   await expect(page.getByText("Ответов: 0 из 7")).toBeVisible();
-  for (let index = 1; index <= 7; index++) await page.getByLabel(`Вариант А ${index}`).check();
+  for (let index = 1; index <= 6; index++) await page.getByLabel(`Вариант А ${index}`).check();
+  await page.getByRole("button", { name: "Не знаю" }).last().click();
+  await expect(page.getByText("Ответов: 7 из 7")).toBeVisible();
   await page.getByRole("button", { name: "Проверить ответы" }).click();
-  await expect(page.getByText(/Проверяем ответы/)).toBeVisible();
+  await expect(page.getByText(/Сохраняем результат/)).toBeVisible();
   release();
   await expect(page.getByText("Ошибочных заданий: 4 из 7.")).toBeVisible();
-  await expect(page.getByText(/Можешь попробовать более лёгкую проверку/)).toBeVisible();
-  await expect(page.getByRole("button", { name: "Попробовать легче" })).toBeVisible();
+  await page.getByRole("button", { name: "Завершить диагностический урок" }).click();
+  await expect(page.getByRole("heading", { name: "Как продолжим?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Перейти на лёгкий уровень" })).toBeVisible();
+  await page.getByRole("button", { name: "Перейти на лёгкий уровень" }).click();
+  await expect(page).toHaveURL(/\/courses\/lower-path\/diagnostics\?level=easy/);
+  await expect(page.getByText("лёгкий уровень · урок 1 из 3 · 7 заданий")).toBeVisible();
 });
 
 test("ошибка AI сохраняет письменные ответы в форме", async ({ page }) => {
