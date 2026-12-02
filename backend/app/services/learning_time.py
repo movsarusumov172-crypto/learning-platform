@@ -19,14 +19,8 @@ def total(connection,path_id):
 def get_time(service,credentials,path_id):
  with connect(service.database_path) as connection:
   require_path(connection,require_learning_owner(connection,credentials),path_id)
-  return TimeSummary(path_id=path_id,total_seconds=total(connection,path_id))
+  legacy=total(connection,path_id)
+ from app.services.study_sessions import stats
+ confirmed=stats(service,credentials,path_id).confirmed_total_seconds
+ return TimeSummary(path_id=path_id,total_seconds=legacy+confirmed)
 
-def add_time(service,credentials,path_id,payload):
- with connect(service.database_path,write=True) as connection:
-  require_path(connection,require_learning_owner(connection,credentials),path_id)
-  existing=connection.execute('SELECT seconds FROM learning_time_events WHERE path_id=? AND request_id=?',(path_id,payload.request_id)).fetchone()
-  if existing and existing['seconds']!=payload.seconds:
-   raise ApiError(409,'request_conflict','Request ID was already used with a different duration.')
-  if not existing:
-   connection.execute('INSERT INTO learning_time_events (path_id,request_id,seconds) VALUES (?,?,?)',(path_id,payload.request_id,payload.seconds))
-  return TimeSummary(path_id=path_id,total_seconds=total(connection,path_id))

@@ -25,6 +25,8 @@ class ReviewTests(TestCase):
     self.assertEqual(len(client.get('/api/v1/reviews/history').json()),1)
     wrong=client.post(url,json={'request_id':'other','value':{'option_id':'a'}}); self.assertEqual(wrong.json()['stage'],0)
     self.assertEqual(client.post(url,json={'request_id':'same','value':{'option_id':'a'}}).status_code,409)
+    self.assertEqual(len(client.get('/api/v1/reviews/history',params={'limit':1,'offset':1}).json()),1)
+    self.assertEqual(client.get('/api/v1/reviews/history',params={'limit':0}).status_code,422)
     with TestClient(app) as stranger:
      stranger.post('/api/v1/guest-session'); self.assertEqual(stranger.post(url,json=data).status_code,404)
    with TestClient(create_app(settings)) as restarted:
