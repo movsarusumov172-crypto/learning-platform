@@ -200,7 +200,7 @@ class LearningApiTests(TestCase):
         learning_paths = {path for path in schema["paths"] if not path.startswith("/api/v1/auth/")}
         self.assertEqual(learning_paths, {
             "/api/v1/statistics", "/api/v1/learning-paths/{path_id}/statistics",
-            "/api/v1/dashboard",
+            "/api/v1/dashboard", "/api/v1/learning-paths/{path_id}/knowledge-map", "/api/v1/learning-paths/{path_id}/knowledge-map/topics", "/api/v1/learning-paths/{path_id}/knowledge-map/topics/{topic_id}", "/api/v1/learning-paths/{path_id}/adaptive-preferences",
             "/api/v1/reviews/due", "/api/v1/reviews/history", "/api/v1/lessons/{lesson_id}/reviews/{block_id}/attempts",
             "/api/v1/favorites/items", "/api/v1/lessons/{lesson_id}/blocks/{block_id}/favorite",
             "/api/v1/favorites", "/api/v1/lessons/{lesson_id}/favorite",

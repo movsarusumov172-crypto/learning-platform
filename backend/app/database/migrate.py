@@ -22,6 +22,7 @@ MIGRATIONS = (
     "020_daily_goals.sql",
     "021_course_runs.sql",
     "022_activity_timezones.sql",
+    "023_learning_preferences.sql",
 )
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 

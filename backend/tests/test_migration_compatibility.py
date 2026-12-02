@@ -19,7 +19,7 @@ class MigrationCompatibilityTests(TestCase):
             migrate(path)
             with sqlite3.connect(path) as db:
                 self.assertEqual(db.execute("SELECT title FROM learning_paths WHERE id='p'").fetchone()[0], 'title')
-                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 22)
+                self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 23)
                 self.assertEqual(db.execute('PRAGMA foreign_key_check').fetchall(), [])
 
     def test_incompatible_version_fifteen_does_not_change_data(self):

@@ -24,6 +24,8 @@ from app.services.statistics import statistics
 from app.services.mistakes import Mistake, MistakeSummary, MistakeHistoryItem, RetryRequest, RetryResult, mistakes, retry_mistake, mistake_summary, mistake_history
 from app.services.diagnostic_flow import start_diagnostic, submit_diagnostic
 from app.services.mentor import mentor_message
+from app.services.knowledge_map import knowledge_map
+from app.services.adaptive_preferences import Preferences, get_preferences, put_preferences
 
 router = APIRouter(
     prefix="/api/v1", dependencies=[Depends(protect_learning)],
@@ -33,6 +35,36 @@ router = APIRouter(
 
 def service(request: Request) -> LearningService:
     return request.app.state.learning_service
+
+
+@router.get("/learning-paths/{path_id}/knowledge-map")
+def get_knowledge_map(path_id: str, request: Request) -> dict:
+    return knowledge_map(service(request), credentials(request), path_id)
+
+
+@router.get("/learning-paths/{path_id}/knowledge-map/topics/{topic_id}")
+def get_knowledge_topic(path_id: str, topic_id: str, request: Request) -> dict:
+    result = knowledge_map(service(request), credentials(request), path_id)
+    topic = next((node for node in result['nodes'] if node['id'] == topic_id), None)
+    if topic is None:
+        raise ApiError(404, 'topic_not_found', 'Knowledge topic not found.')
+    return topic
+
+
+@router.get("/learning-paths/{path_id}/knowledge-map/topics")
+def list_knowledge_topics(path_id: str, request: Request, status: Literal['not_started', 'learning', 'weak', 'understood', 'mastered', 'needs_review'] | None = None) -> list[dict]:
+    nodes = knowledge_map(service(request), credentials(request), path_id)['nodes']
+    return [node for node in nodes if status is None or node['status'] == status]
+
+
+@router.get("/learning-paths/{path_id}/adaptive-preferences")
+def get_adaptive_preferences(path_id: str, request: Request) -> dict:
+    return get_preferences(service(request), credentials(request), path_id)
+
+
+@router.put("/learning-paths/{path_id}/adaptive-preferences")
+def update_adaptive_preferences(path_id: str, payload: Preferences, request: Request) -> dict:
+    return put_preferences(service(request), credentials(request), path_id, payload)
 
 
 @router.post("/guest-session")
