@@ -97,7 +97,8 @@ test("наставника можно скрыть и вернуть", async ({ 
     await page.getByRole("button", { name: "Скрыть наставника" }).click();
   } else {
     expect(rect!.width).toBeGreaterThan(68);
-    expect(viewport.height - (rect!.y + rect!.height)).toBeLessThanOrEqual(12);
+    // The direction-guide layout lifts the desktop assistant 40px above the bottom edge.
+    expect(viewport.height - (rect!.y + rect!.height)).toBeLessThanOrEqual(52);
     await pet.click({ button: "right" });
     await page.getByRole("menuitem", { name: "Скрыть наставника" }).click();
   }
