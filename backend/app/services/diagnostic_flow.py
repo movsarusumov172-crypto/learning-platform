@@ -94,6 +94,10 @@ def start_diagnostic(service, credentials: Credentials, path_id: str, level: str
 
 
 def submit_diagnostic(service, credentials: Credentials, path_id: str, diagnostic_id: str, payload: object) -> dict:
+    from app.models.submission import TextValue
+    from app.models.workspace import ExerciseAddress
+    from app.services.exercise_workspace import cached_evaluation
+
     with connect(service.database_path) as connection:
         path, row = owned_diagnostic(connection, credentials, path_id, diagnostic_id)
         lesson = PublicLesson.model_validate(public_diagnostic(row))
@@ -115,13 +119,23 @@ def submit_diagnostic(service, credentials: Credentials, path_id: str, diagnosti
         if row["completed"]:
             raise ApiError(409, "diagnostic_complete", "Diagnostic lesson is already complete.")
         criteria = {item["block_id"]: item for item in json.loads(row["assessments_json"])}
+        checked_blocks = {
+            block.id: cached_evaluation(
+                connection, ExerciseAddress(path_id, diagnostic_id, block.id, diagnostic=True),
+                answers[block.id],
+            )
+            for block in lesson.blocks if isinstance(answers[block.id], TextValue)
+        }
 
     engine = service.engine
     results = []
     for block in lesson.blocks:
         answer = answers[block.id]
         record = criteria[block.id]
-        if isinstance(answer, UnknownValue):
+        checked = checked_blocks.get(block.id)
+        if checked is not None:
+            correct = checked.is_correct
+        elif isinstance(answer, UnknownValue):
             correct = False
         elif isinstance(answer, ChoiceValue):
             correct = answer.option_id == record["correct_option_id"]

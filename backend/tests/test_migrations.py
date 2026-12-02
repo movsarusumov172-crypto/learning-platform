@@ -17,7 +17,7 @@ class MigrationTests(TestCase):
         migrate(self.path)
         migrate(self.path)
         with connect(self.path) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 7)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 9)
             names = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
             self.assertEqual(names, {
                 "guest_sessions", "learning_paths", "stages", "lessons", "lesson_blocks",
@@ -25,6 +25,7 @@ class MigrationTests(TestCase):
                 "accounts", "account_sessions", "pending_registrations", "password_resets", "auth_rate_limits",
                 "diagnostics", "diagnostic_attempts", "diagnostic_choices",
                 "external_identities",
+                "exercise_workspaces", "exercise_attempts",
             })
 
     def test_account_migration_preserves_existing_guest_ownership(self) -> None:

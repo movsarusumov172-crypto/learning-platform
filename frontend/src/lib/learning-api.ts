@@ -34,6 +34,9 @@ export type SubmissionResult = {
 };
 
 const errorMessages: Record<string, string> = {
+  workspace_unavailable: "Не удалось подготовить редактор. Попробуй загрузить его ещё раз.",
+  workspace_busy: "Сервис готовит другие задания. Через несколько секунд повтори загрузку.",
+  workspace_not_supported: "Для этого задания редактор Python недоступен.",
   generation_unavailable:
     "Курс по этой теме пока недоступен. Выбери готовое направление из каталога или попробуй позже.",
   assessment_unavailable:
@@ -166,7 +169,7 @@ export function isLessonBlock(value: unknown): value is LessonBlock {
   }
 }
 
-async function request(
+export async function request(
   url: string,
   signal: AbortSignal,
   options?: { method: "POST"; body?: object; timeoutMs?: number },

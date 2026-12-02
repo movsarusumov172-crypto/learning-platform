@@ -8,6 +8,9 @@ from app.models.lesson import PublicLesson
 from app.models.diagnostic import DiagnosticChoice, DiagnosticLevelChange, DiagnosticSubmission
 from app.models.mentor import DiagnosticStart, MentorRequest
 from app.models.submission import Submission, SubmissionResult
+from app.models.submission import BlockResult
+from app.models.workspace import ExerciseAddress, ExerciseSubmission, WorkspaceState
+from app.services.exercise_workspace import check_exercise, get_workspace
 from app.services.learning import LearningService
 from app.services.directions import learning_directions
 from app.services.statistics import statistics
@@ -117,3 +120,42 @@ def start_lesson(path_id: str, lesson_id: str, request: Request) -> PublicLesson
 @router.post("/lessons/{lesson_id}/submissions")
 def submit(lesson_id: str, payload: Submission, request: Request) -> SubmissionResult:
     return service(request).submit(credentials(request), lesson_id, payload)
+
+
+@router.get("/learning-paths/{path_id}/lessons/{lesson_id}/blocks/{block_id}/workspace")
+def lesson_workspace(
+    path_id: str, lesson_id: str, block_id: str, request: Request
+) -> WorkspaceState:
+    return get_workspace(
+        service(request), credentials(request), ExerciseAddress(path_id, lesson_id, block_id),
+    )
+
+
+@router.post("/learning-paths/{path_id}/lessons/{lesson_id}/blocks/{block_id}/submissions")
+def lesson_exercise_submission(
+    path_id: str, lesson_id: str, block_id: str, payload: ExerciseSubmission, request: Request
+) -> BlockResult:
+    return check_exercise(
+        service(request), credentials(request),
+        ExerciseAddress(path_id, lesson_id, block_id), payload.value,
+    )
+
+
+@router.get("/learning-paths/{path_id}/diagnostics/{lesson_id}/blocks/{block_id}/workspace")
+def diagnostic_workspace(
+    path_id: str, lesson_id: str, block_id: str, request: Request
+) -> WorkspaceState:
+    return get_workspace(
+        service(request), credentials(request),
+        ExerciseAddress(path_id, lesson_id, block_id, diagnostic=True),
+    )
+
+
+@router.post("/learning-paths/{path_id}/diagnostics/{lesson_id}/blocks/{block_id}/submissions")
+def diagnostic_exercise_submission(
+    path_id: str, lesson_id: str, block_id: str, payload: ExerciseSubmission, request: Request
+) -> BlockResult:
+    return check_exercise(
+        service(request), credentials(request),
+        ExerciseAddress(path_id, lesson_id, block_id, diagnostic=True), payload.value,
+    )

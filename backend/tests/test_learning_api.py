@@ -214,6 +214,10 @@ class LearningApiTests(TestCase):
             "/api/v1/directions", "/api/v1/learning-paths", "/api/v1/learning-paths/{path_id}",
             "/api/v1/learning-paths/{path_id}/progress", "/api/v1/learning-paths/{path_id}/lessons/{lesson_id}/start",
             "/api/v1/lessons/{lesson_id}/submissions",
+            "/api/v1/learning-paths/{path_id}/lessons/{lesson_id}/blocks/{block_id}/workspace",
+            "/api/v1/learning-paths/{path_id}/lessons/{lesson_id}/blocks/{block_id}/submissions",
+            "/api/v1/learning-paths/{path_id}/diagnostics/{lesson_id}/blocks/{block_id}/workspace",
+            "/api/v1/learning-paths/{path_id}/diagnostics/{lesson_id}/blocks/{block_id}/submissions",
         })
         errors = schema["paths"]["/api/v1/learning-paths"]["post"]["responses"]
         self.assertIn("ErrorEnvelope", str(errors["default"]))

@@ -386,6 +386,8 @@ async def generate_lesson(
         "content={language: язык, code: текст кода}. Выбор: type=multiple_choice, "
         "content={prompt: вопрос, options: [{id: строка, text: строка}]}. "
         "Открытые задания: type=text_input или practice, content={prompt: вопрос}. "
+        "Для написания или исправления Python-кода используй practice с language: python; "
+        "для объяснения словами — text_input. Редактор запросит исходный код отдельно. "
         "Обязательно включи теорию и от трёх до пяти заданий. Для каждого задания "
         "создай отдельную запись в assessments: для multiple_choice это "
         "{block_id: id блока, evaluation_mode: choice, criteria: {expected: id "

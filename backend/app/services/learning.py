@@ -309,6 +309,9 @@ class LearningService:
             return public_lesson(connection, lesson, "in_progress")
 
     def submit(self, credentials: Credentials, lesson_id: str, payload: object) -> SubmissionResult:
+        from app.models.workspace import ExerciseAddress
+        from app.services.exercise_workspace import cached_evaluation
+
         with connect(self.database_path) as connection:
             lesson = require_submittable_lesson(connection, credentials, lesson_id)
             public = public_lesson(connection, lesson, lesson["status"])
@@ -336,9 +339,20 @@ class LearningService:
                     "SELECT block_id, private_json FROM assessment_records WHERE lesson_id = ?", (lesson_id,)
                 )
             }
+            checked_blocks = {
+                block.id: cached_evaluation(
+                    connection, ExerciseAddress(lesson["path_id"], lesson_id, block.id),
+                    answers[block.id],
+                )
+                for block in blocks if block.type == "practice"
+            }
         # Published grading can make network calls. Close the read transaction before grading.
         results = []
         for block in blocks:
+            checked = checked_blocks.get(block.id)
+            if checked is not None:
+                results.append(checked)
+                continue
             evaluation = self.engine.evaluate_answer(block, answers[block.id], criteria[block.id])
             results.append(BlockResult(
                 block_id=block.id, is_correct=evaluation.is_correct,
