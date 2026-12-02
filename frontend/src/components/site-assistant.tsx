@@ -6,20 +6,27 @@ import { askMentor } from "@/lib/mentor-api";
 
 type Point = { x: number; y: number };
 
+function usableBottom() {
+  return window.innerWidth <= 760
+    ? document.querySelector(".site-nav")?.getBoundingClientRect().top ?? window.innerHeight - 61
+    : window.innerHeight;
+}
+
 function panelPosition(rect: DOMRect): Point {
   const margin = 12;
   const gap = 8;
   const width = Math.min(360, window.innerWidth - margin * 2);
-  const height = Math.min(390, window.innerHeight - margin * 2);
+  const bottom = usableBottom();
+  const height = Math.min(390, bottom - margin * 2);
   const clamp = (n: number, min: number, max: number) => Math.max(min, Math.min(n, max));
-  const y = clamp(rect.top + rect.height / 2 - height / 2, margin, window.innerHeight - height - margin);
+  const y = clamp(rect.top + rect.height / 2 - height / 2, margin, bottom - height - margin);
   if (rect.left >= width + gap + margin) return { x: rect.left - width - gap, y };
   if (window.innerWidth - rect.right >= width + gap + margin) return { x: rect.right + gap, y };
   const x = clamp(rect.left + rect.width / 2 - width / 2, margin, window.innerWidth - width - margin);
   if (rect.top >= height + gap + margin) return { x, y: rect.top - height - gap };
-  if (window.innerHeight - rect.bottom >= height + gap + margin) return { x, y: rect.bottom + gap };
+  if (bottom - rect.bottom >= height + gap + margin) return { x, y: rect.bottom + gap };
   // On a very small screen prefer the side with more space; the panel stays inside the viewport.
-  return { x, y: rect.top > window.innerHeight / 2 ? margin : window.innerHeight - height - margin };
+  return { x, y: rect.top > bottom / 2 ? margin : bottom - height - margin };
 }
 
 export function SiteAssistant() {
@@ -55,7 +62,7 @@ export function SiteAssistant() {
       else {
         const width = window.innerWidth <= 600 ? 68 : 104;
         const height = window.innerWidth <= 600 ? 64 : 96;
-        setPanel(panelPosition(new DOMRect(window.innerWidth - width - 12, window.innerHeight - height - 12, width, height)));
+        setPanel(panelPosition(new DOMRect(window.innerWidth - width - 12, usableBottom() - height - 12, width, height)));
       }
       setOpen(true);
     }
@@ -70,7 +77,7 @@ export function SiteAssistant() {
       const width = small ? 68 : 104;
       const height = small ? 64 : 96;
       const margin = small ? 8 : 12;
-      setPanel(panelPosition(new DOMRect(window.innerWidth - width - margin, window.innerHeight - height - margin, width, height)));
+      setPanel(panelPosition(new DOMRect(window.innerWidth - width - margin, usableBottom() - height - margin, width, height)));
     }
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
@@ -106,7 +113,7 @@ export function SiteAssistant() {
     if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
     if (d.moved) {
       const x = Math.max(0, Math.min(window.innerWidth - d.width, d.left + dx));
-      const y = Math.max(0, Math.min(window.innerHeight - d.height, d.top + dy));
+      const y = Math.max(0, Math.min(usableBottom() - d.height - 8, d.top + dy));
       setPosition({ x, y });
       if (open) setPanel(panelPosition(new DOMRect(x, y, d.width, d.height)));
     }

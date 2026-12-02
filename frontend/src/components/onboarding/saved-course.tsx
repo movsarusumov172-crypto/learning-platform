@@ -87,7 +87,7 @@ export function SavedCourse({
   }, [pathId, path, creating, error, onCourse]);
 
   async function generate() {
-    if (createRequest.current || !draft.level) return;
+    if (createRequest.current || !draft.level || !draft.diagnosticLevel) return;
     const request = new AbortController();
     createRequest.current = request;
     setCreating(true);
@@ -118,6 +118,9 @@ export function SavedCourse({
   const waiting =
     creating ||
     (!error && (path?.status === "generating" || (Boolean(pathId) && !path)));
+  const diagnosticUrl = path && draft.diagnosticLevel && draft.diagnosticLevel !== "start_from_zero"
+    ? `${courseUrl(path.id)}/diagnostics?level=${draft.diagnosticLevel}`
+    : undefined;
 
   return (
     <section className="saved-course" aria-labelledby="saved-course-title">
@@ -133,8 +136,10 @@ export function SavedCourse({
       {failed && !waiting && !error && (
         <Notice tone="error" title="Курс не удалось сформировать" />
       )}
+      {!waiting && !path && !draft.diagnosticLevel && <Notice title="Сначала выбери способ старта"><p>Укажи, начать ли с нуля или пройти проверку знаний.</p></Notice>}
       {!waiting && (error || failed || !path) && (
         <Button
+          disabled={!draft.diagnosticLevel}
           onClick={
             pathId && !failed && !lostCourse
               ? () => setError(undefined)
@@ -155,19 +160,16 @@ export function SavedCourse({
       {!waiting && !error && path?.status === "completed" && (
         <p>Курс завершён.</p>
       )}
-      {!waiting && !error && path && isReadyCourse(path) && (
-        <Link href={`${courseUrl(path.id)}/diagnostics`} className="text-link">Проверить знания: 7 заданий</Link>
+      {!waiting && !error && path && isReadyCourse(path) && diagnosticUrl && (
+        <p className="diagnostic-required-note">Перед обычными уроками пройди обязательную проверку: 3 коротких урока по 7 заданий.</p>
       )}
       {!waiting && !error && path && lesson && (
         <>
           <p>
             Следующий доступный урок: <strong>{lesson.title}</strong>
           </p>
-          <Link
-            href={lessonUrl(path.id, lesson.id)}
-            className="button button-primary"
-          >
-            <BookOpen size={18} aria-hidden="true" /> Попробовать курс
+          <Link href={diagnosticUrl ?? lessonUrl(path.id, lesson.id)} className="button button-primary">
+            <BookOpen size={18} aria-hidden="true" /> {diagnosticUrl ? "Начать проверку знаний" : "Попробовать курс"}
           </Link>
         </>
       )}

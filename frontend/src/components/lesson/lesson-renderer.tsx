@@ -173,12 +173,14 @@ export function LessonRenderer({
   answers,
   feedback,
   disabled,
+  allowUnknown = false,
   onAnswer,
 }: {
   blocks: LessonBlock[];
   answers: Record<string, AnswerValue>;
   feedback?: BlockResult[];
   disabled?: boolean;
+  allowUnknown?: boolean;
   onAnswer: (blockId: string, value: AnswerValue) => void;
 }) {
   if (!blocks.length)
@@ -206,6 +208,17 @@ export function LessonRenderer({
               disabled={disabled}
               onChange={(value) => onAnswer(block.id, value)}
             />
+            {allowUnknown && (
+              <button
+                type="button"
+                className={`lesson-unknown${answers[block.id] && "unknown" in answers[block.id] ? " selected" : ""}`}
+                disabled={disabled}
+                aria-pressed={Boolean(answers[block.id] && "unknown" in answers[block.id])}
+                onClick={() => onAnswer(block.id, { unknown: true })}
+              >
+                Не знаю
+              </button>
+            )}
             {evaluation && (
               <div
                 className="lesson-feedback"

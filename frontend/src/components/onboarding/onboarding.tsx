@@ -33,6 +33,12 @@ import { useDirections } from "@/lib/use-directions";
 import { setMentorTopic } from "@/lib/mentor-context";
 
 const steps = ["Интерес", "Тема", "Уровень", "Цель"];
+const startingOptions = [
+  { diagnosticLevel: "start_from_zero", level: "beginner", title: "Начинаю с нуля", description: "Без проверки — сразу перейдём к основам", icon: "○" },
+  { diagnosticLevel: "easy", level: "beginner", title: "Лёгкая проверка", description: "Покажи, что уже знаешь на базовом уровне", icon: "◔" },
+  { diagnosticLevel: "normal", level: "intermediate", title: "Средний уровень", description: "Три коротких урока, чтобы найти пробелы", icon: "◑" },
+  { diagnosticLevel: "hard", level: "advanced", title: "Продвинутый уровень", description: "Проверь знания на сложных заданиях", icon: "●" },
+] as const;
 const subscribeToHydration = () => () => {};
 const clientSnapshot = () => true;
 const serverSnapshot = () => false;
@@ -107,7 +113,7 @@ function OnboardingForm({
   const valid = [
     Boolean(draft.category),
     Boolean(draft.topic.trim()),
-    Boolean(draft.level),
+    Boolean(draft.level && draft.diagnosticLevel),
     Boolean(draft.goal.trim()),
   ][step];
   function update(patch: Partial<LearningDraft>) {
@@ -224,7 +230,7 @@ function OnboardingForm({
               <div>
                 <dt>Уровень</dt>
                 <dd>
-                  {levels.find((level) => level.value === draft.level)?.title}
+                  {startingOptions.find((option) => option.diagnosticLevel === draft.diagnosticLevel)?.title ?? levels.find((level) => level.value === draft.level)?.title}
                 </dd>
               </div>
               <div>
@@ -374,7 +380,7 @@ function OnboardingForm({
                     onChange={(event) =>
                       update({ topic: event.target.value, source: undefined })
                     }
-                    placeholder="Например, Python"
+                    placeholder={`Например, ${selectedDirection?.specializations[0]?.title ?? (selectedDirection?.title.toLowerCase().includes("англ") ? "Разговорный английский" : "интересующая тебя тема")}`}
                     aria-describedby="topic-help"
                   />
                   <p className="field-help" id="topic-help">
@@ -385,27 +391,27 @@ function OnboardingForm({
               {step === 2 && (
                 <fieldset className="level-options">
                   <legend className="sr-only">Текущий уровень знаний</legend>
-                  {levels.map((level) => (
+                  {startingOptions.map((option) => (
                     <label
-                      key={level.value}
-                      className={`choice-card level-card ${draft.level === level.value ? "selected" : ""}`}
+                      key={option.diagnosticLevel}
+                      className={`choice-card level-card ${draft.diagnosticLevel === option.diagnosticLevel ? "selected" : ""}`}
                     >
                       <input
                         type="radio"
                         name="level"
-                        value={level.value}
-                        checked={draft.level === level.value}
-                        onChange={() => update({ level: level.value })}
+                        value={option.diagnosticLevel}
+                        checked={draft.diagnosticLevel === option.diagnosticLevel}
+                        onChange={() => update({ level: option.level, diagnosticLevel: option.diagnosticLevel })}
                       />
                       <span className="choice-icon" aria-hidden="true">
-                        {level.icon}
+                        {option.icon}
                       </span>
                       <span>
-                        <strong>{level.title}</strong>
-                        <small>{level.description}</small>
+                        <strong>{option.title}</strong>
+                        <small>{option.description}</small>
                       </span>
                       <span className="choice-check" aria-hidden="true">
-                        {draft.level === level.value && (
+                        {draft.diagnosticLevel === option.diagnosticLevel && (
                           <Check size={13} strokeWidth={2.5} />
                         )}
                       </span>
@@ -427,7 +433,7 @@ function OnboardingForm({
                     required
                     maxLength={600}
                     onChange={(event) => update({ goal: event.target.value })}
-                    placeholder="Например, хочу написать своего Telegram-бота или свободно общаться в путешествиях"
+                    placeholder={selectedDirection?.title.toLowerCase().includes("англ") || draft.topic.toLowerCase().includes("англ") ? "Например, хочу свободно общаться в путешествиях" : selectedDirection?.title.toLowerCase().includes("программ") || /python|программ|код/i.test(draft.topic) ? "Например, хочу создать свой проект и разобраться в коде" : "Например, хочу применить знания в своём проекте"}
                     aria-describedby="goal-help"
                   />
                   <p className="field-help" id="goal-help">
