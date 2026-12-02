@@ -25,11 +25,19 @@ def restart(service,credentials,path_id,payload):
    old=require_path(db,owner,previous['path_id'])
    return map_path(old,path_lessons(db,old['id']))
   if path['lifecycle']!='active': raise ApiError(409,'path_inactive','Only an active course can be restarted.')
+  if path['generation_status'] != 'ready':
+   raise ApiError(409, 'course_not_ready', 'Wait for course generation before restarting.')
   rootrow=db.execute('SELECT root_path_id FROM course_runs WHERE path_id=?',(path_id,)).fetchone()
   root=rootrow['root_path_id'] if rootrow else path_id
   new_id=uuid4().hex
-  db.execute('''INSERT INTO learning_paths(id,guest_id,title,topic,current_level,learning_goal,lifecycle)
-    VALUES (?,?,?,?,?,?,'active')''',(new_id,owner,path['title'],path['topic'],path['current_level'],path['learning_goal']))
+  db.execute(
+   '''INSERT INTO learning_paths
+      (id, guest_id, title, topic, current_level, learning_goal,
+       lifecycle, diagnostic_level, lesson_window)
+      VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?)''',
+   (new_id, owner, path['title'], path['topic'], path['current_level'],
+    path['learning_goal'], path['diagnostic_level'], path['lesson_window']),
+  )
   db.execute('INSERT OR IGNORE INTO course_runs(path_id,root_path_id) VALUES (?,?)',(path_id,root))
   db.execute('INSERT INTO course_runs(path_id,root_path_id,restarted_from,request_id) VALUES (?,?,?,?)',(new_id,root,path_id,payload.request_id))
   first=True
@@ -47,6 +55,11 @@ def restart(service,credentials,path_id,payload):
       SELECT ?,block_id,position,public_json FROM lesson_blocks WHERE lesson_id=?''',(lesson_id,lesson['id']))
     db.execute('''INSERT INTO assessment_records(lesson_id,block_id,private_json)
       SELECT ?,block_id,private_json FROM assessment_records WHERE lesson_id=?''',(lesson_id,lesson['id']))
+    db.execute(
+     '''INSERT INTO exercise_workspaces(lesson_id, block_id, config_json)
+        SELECT ?, block_id, config_json FROM exercise_workspaces WHERE lesson_id = ?''',
+     (lesson_id, lesson['id']),
+    )
   db.execute("UPDATE learning_paths SET lifecycle='archived' WHERE id=?",(path_id,))
   db.execute("UPDATE study_sessions SET status='finished',ended_at=last_seen_at WHERE path_id=? AND status IN ('running','paused')",(path_id,))
   return map_path(require_path(db,owner,new_id),path_lessons(db,new_id))
