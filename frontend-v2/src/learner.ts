@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { getAccount } from "./api/auth";
 import { errorText } from "./api/http";
 import { ensureLearner, getGamification, getPreferences, listPaths } from "./api/learning";
@@ -15,8 +15,10 @@ export type Learner = {
 export function useLearner() {
   const [learner, setLearner] = useState<Learner | null>(null);
   const [loadError, setLoadError] = useState("");
+  const loadVersion = useRef(0);
 
   const reload = useCallback(async () => {
+    const version = ++loadVersion.current;
     try {
       await ensureLearner();
       const [account, preferences, paths, gamification] = await Promise.all([
@@ -25,15 +27,18 @@ export function useLearner() {
         listPaths(),
         getGamification(),
       ]);
+      if (version !== loadVersion.current) return;
       setLearner({ account, preferences, paths, gamification });
       setLoadError("");
     } catch (error) {
+      if (version !== loadVersion.current) return;
       setLoadError(`Не удалось загрузить данные. ${errorText(error)}`);
     }
   }, []);
 
   useEffect(() => {
     void reload();
+    return () => { loadVersion.current += 1; };
   }, [reload]);
 
   return { learner, loadError, reload, setLearner };

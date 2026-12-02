@@ -18,14 +18,18 @@ export function SettingsScreen({ learner, onChanged, onSignedOut }: SettingsProp
   const [name, setName] = useState(displayName(learner));
   const [status, setStatus] = useState("");
   const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
 
   async function update(change: Partial<Preferences>) {
+    setBusy(true);
     setError("");
     try {
       const preferences = await savePreferences({ ...learner.preferences, ...change });
       onChanged({ ...learner, preferences });
     } catch (cause) {
       setError(`Настройка не сохранилась. ${errorText(cause)}`);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -33,6 +37,7 @@ export function SettingsScreen({ learner, onChanged, onSignedOut }: SettingsProp
     const clean = name.trim();
     if (!clean) return;
     setError("");
+    setBusy(true);
     try {
       if (learner.account) {
         const account = await renameAccount(clean);
@@ -44,15 +49,20 @@ export function SettingsScreen({ learner, onChanged, onSignedOut }: SettingsProp
       setStatus("Имя сохранено.");
     } catch (cause) {
       setError(`Имя не сохранилось. ${errorText(cause)}`);
+    } finally {
+      setBusy(false);
     }
   }
 
   async function signOut() {
+    setBusy(true);
     try {
       await logout();
       onSignedOut();
     } catch (cause) {
       setError(`Не удалось выйти. ${errorText(cause)}`);
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -66,13 +76,14 @@ export function SettingsScreen({ learner, onChanged, onSignedOut }: SettingsProp
           <input
             value={name}
             maxLength={80}
+            disabled={busy}
             onChange={(event) => {
               setName(event.target.value);
               setStatus("");
             }}
           />
         </label>
-        <button className="outline" disabled={!name.trim()} onClick={() => void saveName()}>
+        <button className="outline" disabled={!name.trim() || busy} onClick={() => void saveName()}>
           <Save size={17} aria-hidden="true" /> Сохранить имя
         </button>
         {status && <p role="status">{status}</p>}
@@ -82,6 +93,7 @@ export function SettingsScreen({ learner, onChanged, onSignedOut }: SettingsProp
           </span>
           <input
             type="checkbox"
+            disabled={busy}
             checked={learner.preferences.show_mentor}
             onChange={(event) => void update({ show_mentor: event.target.checked })}
           />
@@ -92,12 +104,13 @@ export function SettingsScreen({ learner, onChanged, onSignedOut }: SettingsProp
           </span>
           <input
             type="checkbox"
+            disabled={busy}
             checked={!learner.preferences.reduce_motion}
             onChange={(event) => void update({ reduce_motion: !event.target.checked })}
           />
         </label>
         {learner.account && (
-          <button className="outline" onClick={() => void signOut()}>
+          <button className="outline" disabled={busy} onClick={() => void signOut()}>
             <LogOut size={17} aria-hidden="true" /> Выйти
           </button>
         )}

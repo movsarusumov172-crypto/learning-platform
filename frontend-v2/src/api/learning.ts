@@ -1,4 +1,8 @@
-import { api, invalidResponse, isRecord } from "./http";
+import { api, invalidResponse, isRecord } from "./http.ts";
+import {
+  checked, isGamification, isHistory, isLearningPath, isMentorHistory, isPreferences,
+  isPublicLesson, isSubmission,
+} from "./validation.ts";
 import type {
   AnswerValue,
   Direction,
@@ -13,15 +17,20 @@ import type {
 } from "./types";
 
 function checkedPath(value: unknown): LearningPath {
-  if (!isRecord(value) || typeof value.id !== "string" || !Array.isArray(value.stages)) {
-    throw invalidResponse("курс");
-  }
-  return value as LearningPath;
+  return checked(value, isLearningPath, "курс");
 }
 
 /** Starts a guest session unless one (or an account) already exists. */
+let guestRequest: Promise<unknown> | null = null;
+
 export async function ensureLearner(): Promise<void> {
-  await api("/guest-session", { method: "POST" });
+  // A pair of first requests could otherwise create two guests and overwrite the cookie.
+  if (!guestRequest) guestRequest = api("/guest-session", { method: "POST" });
+  try {
+    await guestRequest;
+  } finally {
+    guestRequest = null;
+  }
 }
 
 export async function getDirections(): Promise<Direction[]> {
@@ -29,7 +38,11 @@ export async function getDirections(): Promise<Direction[]> {
   if (!isRecord(payload) || !Array.isArray(payload.directions)) {
     throw invalidResponse("список направлений");
   }
-  return payload.directions as Direction[];
+  return payload.directions.map((direction) => {
+    if (!isRecord(direction) || typeof direction.id !== "string" ||
+        typeof direction.title !== "string") throw invalidResponse("направление");
+    return { id: direction.id, title: direction.title };
+  });
 }
 
 export async function listPaths(): Promise<LearningPath[]> {
@@ -54,9 +67,16 @@ export async function createPath(request: NewPath): Promise<LearningPath> {
     direction_id: request.directionId,
     custom_topic: request.directionId ? null : request.topic,
     current_level: request.level,
+    diagnostic_level: diagnosticLevel(request.level),
     learning_goal: request.goal,
   };
   return checkedPath(await api<unknown>("/learning-paths", { method: "POST", body }));
+}
+
+function diagnosticLevel(level: Level): "normal" | "hard" | null {
+  if (level === "intermediate") return "normal";
+  if (level === "advanced") return "hard";
+  return null;
 }
 
 export async function startLesson(pathId: string, lessonId: string): Promise<PublicLesson> {
@@ -64,26 +84,26 @@ export async function startLesson(pathId: string, lessonId: string): Promise<Pub
   const lesson = await api<unknown>(`${path}${encodeURIComponent(lessonId)}/start`, {
     method: "POST",
   });
-  if (!isRecord(lesson) || !Array.isArray(lesson.blocks)) throw invalidResponse("урок");
-  return lesson as PublicLesson;
+  return checked(lesson, isPublicLesson, "урок");
 }
 
-export function submitLesson(
+export async function submitLesson(
   lessonId: string,
   answers: { block_id: string; value: AnswerValue }[],
 ): Promise<SubmissionResult> {
-  return api(`/lessons/${encodeURIComponent(lessonId)}/submissions`, {
+  const result = await api<unknown>(`/lessons/${encodeURIComponent(lessonId)}/submissions`, {
     method: "POST",
     body: { answers },
   });
+  return checked(result, isSubmission, "результат проверки");
 }
 
-export function getGamification(): Promise<Gamification> {
-  return api("/gamification");
+export async function getGamification(): Promise<Gamification> {
+  return checked(await api<unknown>("/gamification"), isGamification, "прогресс");
 }
 
-export function getHistory(): Promise<HistoryItem[]> {
-  return api("/history");
+export async function getHistory(): Promise<HistoryItem[]> {
+  return checked(await api<unknown>("/history"), isHistory, "историю занятий");
 }
 
 export async function getMentorMessages(pathId: string | null): Promise<MentorMessage[]> {
@@ -92,7 +112,7 @@ export async function getMentorMessages(pathId: string | null): Promise<MentorMe
   if (!isRecord(payload) || !Array.isArray(payload.messages)) {
     throw invalidResponse("переписку с наставником");
   }
-  return payload.messages as MentorMessage[];
+  return checked(payload.messages, isMentorHistory, "переписку с наставником");
 }
 
 export async function askMentor(question: string, path: LearningPath | null): Promise<string> {
@@ -109,10 +129,11 @@ export async function askMentor(question: string, path: LearningPath | null): Pr
   return reply.answer;
 }
 
-export function getPreferences(): Promise<Preferences> {
-  return api("/preferences");
+export async function getPreferences(): Promise<Preferences> {
+  return checked(await api<unknown>("/preferences"), isPreferences, "настройки");
 }
 
-export function savePreferences(preferences: Preferences): Promise<Preferences> {
-  return api("/preferences", { method: "PUT", body: preferences });
+export async function savePreferences(preferences: Preferences): Promise<Preferences> {
+  const saved = await api<unknown>("/preferences", { method: "PUT", body: preferences });
+  return checked(saved, isPreferences, "настройки");
 }

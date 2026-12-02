@@ -22,7 +22,9 @@ import { errorText } from "./api/http";
 import { getDirections } from "./api/learning";
 import type { Direction, LearningPath, MapLesson } from "./api/types";
 import { ErrorBanner } from "./components/common";
+import { CourseAccess } from "./components/CourseAccess";
 import { defaultPath, displayName, pathLessons, useLearner } from "./learner";
+import { useAppRoute, type Page } from "./navigation";
 import {
   CoursesScreen,
   GeneratingScreen,
@@ -40,20 +42,6 @@ import {
   ProfileScreen,
 } from "./screens/ProgressScreens";
 import { SettingsScreen } from "./screens/SettingsScreen";
-
-type Page =
-  | "home"
-  | "courses"
-  | "map"
-  | "lesson"
-  | "history"
-  | "achievements"
-  | "mentor"
-  | "profile"
-  | "settings"
-  | "auth"
-  | "personalize"
-  | "generating";
 
 const MOBILE_MAX_WIDTH = 700;
 
@@ -88,13 +76,11 @@ function App() {
   const mobile = useMobile();
   const { learner, loadError, reload, setLearner } = useLearner();
   const [directions, setDirections] = useState<Direction[]>([]);
-  const [page, setPage] = useState<Page>("home");
+  const { route, navigate } = useAppRoute();
+  const { page, pathId: currentPathId } = route;
   const [menu, setMenu] = useState(false);
   const [error, setError] = useState("");
-  const [currentPathId, setCurrentPathId] = useState<string | null>(null);
   const [draft, setDraft] = useState<Draft>({ directionId: null, topic: "" });
-  const [lesson, setLesson] = useState<MapLesson | null>(null);
-  const [generating, setGenerating] = useState<LearningPath | null>(null);
 
   useEffect(() => {
     getDirections()
@@ -103,43 +89,37 @@ function App() {
   }, []);
 
   const paths = learner?.paths ?? [];
-  const path = paths.find((item) => item.id === currentPathId) ?? defaultPath(paths);
+  const path = currentPathId
+    ? paths.find((item) => item.id === currentPathId) ?? null
+    : defaultPath(paths);
+  const lessons = path ? pathLessons(path) : [];
+  const lesson = lessons.find((item) => item.id === route.lessonId) ?? null;
 
   const go = useCallback((next: Page) => {
-    setPage(next);
+    navigate({ ...route, page: next, pathId: path?.id ?? null });
     setMenu(false);
-    window.scrollTo(0, 0);
-  }, []);
+  }, [navigate, route, path?.id]);
   const choose = (next: Draft) => {
     setDraft(next);
     go("personalize");
   };
   const openLesson = (next: MapLesson) => {
-    setLesson(next);
-    go("lesson");
+    if (!path) return;
+    navigate({ page: "lesson", pathId: path.id, lessonId: next.id });
+    setMenu(false);
   };
   const openPath = async (next: LearningPath) => {
-    setCurrentPathId(next.id);
     await reload();
-    go("map");
+    navigate({ page: "map", pathId: next.id, lessonId: null });
   };
   const created = (next: LearningPath) => {
-    setCurrentPathId(next.id);
-    if (next.status === "generating") {
-      setGenerating(next);
-      go("generating");
-      return;
-    }
     void openPath(next);
   };
-  const ready = useCallback(() => {
-    setGenerating(null);
-    void reload().then(() => go("map"));
-  }, [reload, go]);
+  const ready = useCallback(() => { void reload(); }, [reload]);
   const restart = async () => {
-    setCurrentPathId(null);
+    setLearner(null);
     await reload();
-    go("home");
+    navigate({ page: "home", pathId: null, lessonId: null });
   };
 
   if (!learner) {
@@ -157,7 +137,6 @@ function App() {
     );
   }
 
-  const lessons = path ? pathLessons(path) : [];
   const lessonIndex = lesson ? lessons.findIndex((item) => item.id === lesson.id) : -1;
 
   return (
@@ -204,7 +183,11 @@ function App() {
             <ChevronLeft />
           </button>
           <div className="top-actions">
-            <button className="profile-pill" onClick={() => go("profile")}>
+            <button
+              className="profile-pill"
+              aria-label="Открыть профиль"
+              onClick={() => go("profile")}
+            >
               <span className="avatar">
                 <UserRound size={20} aria-hidden="true" />
               </span>
@@ -217,6 +200,7 @@ function App() {
         </header>
         <main key={page} className="content">
           {error && <ErrorBanner text={error} onClose={() => setError("")} />}
+          {loadError && <ErrorBanner text={loadError} onClose={() => void reload()} />}
           {page === "home" && (
             <HomeScreen
               learner={learner}
@@ -240,26 +224,47 @@ function App() {
           {page === "personalize" && (
             <PersonalizeScreen draft={draft} directions={directions} onCreated={created} />
           )}
-          {page === "generating" && generating && (
-            <GeneratingScreen path={generating} onReady={ready} onBack={() => void restart()} />
+          {page === "map" && path?.status === "generating" && (
+            <GeneratingScreen path={path} onReady={ready} onBack={() => go("courses")} />
           )}
-          {page === "map" && (
+          {page === "map" && path?.status === "failed" && (
+            <>
+              <p role="alert">Не получилось собрать этот курс. Выбери тему заново.</p>
+              <button className="outline" onClick={() => go("courses")}>К выбору темы</button>
+            </>
+          )}
+          {page === "map" && !path && (
             <MapScreen
-              path={path}
+              path={null}
               mobile={mobile}
               onOpenLesson={openLesson}
               onChooseCourse={() => go("courses")}
             />
           )}
+          {page === "map" && path && ["active", "completed"].includes(path.status) && (
+            <CourseAccess key={path.id} path={path} onPathChange={created}>
+              <MapScreen
+                path={path}
+                mobile={mobile}
+                onOpenLesson={openLesson}
+                onChooseCourse={() => go("courses")}
+              />
+            </CourseAccess>
+          )}
           {page === "lesson" && path && lesson && (
-            <LessonScreen
-              key={lesson.id}
-              path={path}
-              lesson={lesson}
-              position={`урок ${lessonIndex + 1} из ${lessons.length}`}
-              onBack={() => go("map")}
-              onCompleted={() => void reload()}
-            />
+            <CourseAccess key={path.id} path={path} onPathChange={created}>
+              <LessonScreen
+                key={lesson.id}
+                path={path}
+                lesson={lesson}
+                position={`урок ${lessonIndex + 1} из ${lessons.length}`}
+                onBack={() => go("map")}
+                onCompleted={() => void reload()}
+              />
+            </CourseAccess>
+          )}
+          {page === "lesson" && (!path || !lesson) && (
+            <p role="alert">Урок не найден. Открой курс из списка «Курсы».</p>
           )}
           {page === "history" && <HistoryScreen onOpenMap={() => go("map")} />}
           {page === "achievements" && <AchievementsScreen learner={learner} />}
@@ -299,8 +304,11 @@ function App() {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("The page has no #root element for the app");
-createRoot(root).render(
+const appRoot = createRoot(root);
+appRoot.render(
   <React.StrictMode>
     <App />
   </React.StrictMode>,
 );
+
+if (import.meta.hot) import.meta.hot.dispose(() => appRoot.unmount());

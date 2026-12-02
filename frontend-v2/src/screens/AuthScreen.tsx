@@ -113,6 +113,7 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
               minLength={CODE_LENGTH}
               maxLength={CODE_LENGTH}
               inputMode="numeric"
+              pattern="[0-9]{6}"
               autoComplete="one-time-code"
             />
           </label>
@@ -124,6 +125,7 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
           <button
             type="button"
             className="subtle"
+            disabled={busy}
             onClick={() => setMode(mode === "login" ? "register" : "login")}
           >
             {mode === "login" ? "Создать аккаунт" : "Уже есть аккаунт? Войти"}

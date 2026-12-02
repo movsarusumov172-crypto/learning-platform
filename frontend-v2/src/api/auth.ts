@@ -1,10 +1,11 @@
 import { ApiError, api } from "./http";
 import type { Account } from "./types";
+import { checked, isAccount } from "./validation";
 
 /** The signed-in account, or null for a guest or a server without accounts. */
 export async function getAccount(): Promise<Account | null> {
   try {
-    return await api<Account>("/auth/me");
+    return checked(await api<unknown>("/auth/me"), isAccount, "профиль");
   } catch (error) {
     const guest =
       error instanceof ApiError &&
@@ -14,11 +15,12 @@ export async function getAccount(): Promise<Account | null> {
   }
 }
 
-export function login(email: string, password: string): Promise<Account> {
-  return api("/auth/login", {
+export async function login(email: string, password: string): Promise<Account> {
+  const account = await api<unknown>("/auth/login", {
     method: "POST",
     body: { email, password, remember_me: true },
   });
+  return checked(account, isAccount, "профиль");
 }
 
 export type Registration = { name: string; email: string; password: string; confirmation: string };
@@ -36,14 +38,18 @@ export async function register(registration: Registration): Promise<void> {
   });
 }
 
-export function verifyEmail(email: string, code: string): Promise<Account> {
-  return api("/auth/verify-email", { method: "POST", body: { email, code } });
+export async function verifyEmail(email: string, code: string): Promise<Account> {
+  const account = await api<unknown>("/auth/verify-email", {
+    method: "POST", body: { email, code },
+  });
+  return checked(account, isAccount, "профиль");
 }
 
 export async function logout(): Promise<void> {
   await api("/auth/logout", { method: "POST" });
 }
 
-export function renameAccount(name: string): Promise<Account> {
-  return api("/auth/me", { method: "PATCH", body: { name } });
+export async function renameAccount(name: string): Promise<Account> {
+  const account = await api<unknown>("/auth/me", { method: "PATCH", body: { name } });
+  return checked(account, isAccount, "профиль");
 }

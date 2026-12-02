@@ -79,7 +79,6 @@ export function KnowledgeMap({ lessons, selectedId, mobile, onSelect }: MapProps
         panOnDrag
         zoomOnPinch
         zoomOnScroll
-        proOptions={{ hideAttribution: true }}
       >
         <Background color="#33251d" gap={26} />
         <Controls showInteractive={false} />

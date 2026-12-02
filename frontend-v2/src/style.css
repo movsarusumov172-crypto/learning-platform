@@ -29,3 +29,59 @@
 .map-list button:disabled {
   opacity: 0.55;
 }
+
+.diagnostic-question {
+  display: grid;
+  gap: 12px;
+  margin-block: 24px;
+  padding-block: 20px;
+  border-bottom: 1px solid #29292f;
+}
+
+.diagnostic-unknown {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.diagnostic-unknown input {
+  width: auto;
+}
+
+.diagnostic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.lesson-body {
+  overflow-wrap: anywhere;
+}
+
+.python-exercise,
+.python-runner {
+  display: grid;
+  gap: 12px;
+  margin-block: 16px;
+}
+
+.python-exercise label,
+.python-runner label {
+  display: grid;
+  gap: 8px;
+}
+
+.python-source {
+  min-height: 180px;
+  font-family: Consolas, monospace;
+  tab-size: 4;
+}
+
+.python-output {
+  max-height: 320px;
+  overflow: auto;
+  padding: 14px;
+  white-space: pre-wrap;
+  background: #090a0d;
+}

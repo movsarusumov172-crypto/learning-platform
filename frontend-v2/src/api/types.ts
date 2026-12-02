@@ -22,8 +22,16 @@ export type LessonBlock =
   | { id: string; type: "theory"; content: { format: "markdown"; body: string } }
   | { id: string; type: "code"; content: { language: string; code: string } }
   | { id: string; type: "multiple_choice"; content: { prompt: string; options: ChoiceOption[] } }
-  | { id: string; type: "text_input"; content: { prompt: string; placeholder?: string } }
-  | { id: string; type: "practice"; content: { prompt: string; instructions?: string } }
+  | {
+      id: string;
+      type: "text_input";
+      content: { prompt: string; placeholder?: string; multiline?: boolean };
+    }
+  | {
+      id: string;
+      type: "practice";
+      content: { prompt: string; instructions?: string; language?: string };
+    }
   | { id: string; type: "widget"; content: { title: string; alt?: string } };
 export type PublicLesson = { id: string; path_id: string; title: string; blocks: LessonBlock[] };
 

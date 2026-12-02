@@ -67,7 +67,7 @@ export function CoursesScreen({
         <>
           <PageHeader
             title="Мои маршруты"
-            text="Курсы сохранены на сервере и доступны после входа."
+            text="Курсы сохранены на сервере для твоего аккаунта или этого браузера."
           />
           <div className="map-list">
             {paths.map((path) => (
@@ -141,9 +141,15 @@ export function PersonalizeScreen({ draft, directions, onCreated }: PersonalizeP
             placeholder="Например, история архитектуры"
           />
         </label>
+        {level !== "beginner" && (
+          <p>Перед курсом нужно пройти три проверки знаний по семь заданий.</p>
+        )}
         <label>
           Текущий уровень
-          <select value={level} onChange={(event) => setLevel(event.target.value as Level)}>
+          <select value={level} onChange={(event) => {
+            const selected = LEVELS.find((option) => option.value === event.target.value);
+            if (selected) setLevel(selected.value);
+          }}>
             {LEVELS.map((option) => (
               <option key={option.value} value={option.value}>
                 {option.label}
@@ -192,26 +198,29 @@ export function GeneratingScreen({ path, onReady, onBack }: GeneratingProps) {
 
   useEffect(() => {
     let cancelled = false;
-    const timer = window.setInterval(() => {
-      getPath(path.id)
-        .then((current) => {
-          if (cancelled || current.status === "generating") return;
-          window.clearInterval(timer);
-          if (current.status === "failed") {
-            setFailed("Не получилось собрать курс по этой теме. Попробуй ещё раз.");
-            return;
-          }
-          onReady(current);
-        })
-        .catch((cause: unknown) => {
-          if (cancelled) return;
-          window.clearInterval(timer);
-          setFailed(errorText(cause));
-        });
-    }, GENERATION_POLL_MS);
+    let timer: number | undefined;
+    async function poll() {
+      try {
+        const current = await getPath(path.id);
+        if (cancelled) return;
+        if (current.status === "generating") {
+          timer = window.setTimeout(() => void poll(), GENERATION_POLL_MS);
+          return;
+        }
+        if (current.status === "failed") {
+          setFailed("Не получилось собрать курс по этой теме. Попробуй ещё раз.");
+          return;
+        }
+        onReady(current);
+      } catch (cause) {
+        if (cancelled) return;
+        setFailed(errorText(cause));
+      }
+    }
+    void poll();
     return () => {
       cancelled = true;
-      window.clearInterval(timer);
+      window.clearTimeout(timer);
     };
   }, [path.id, onReady]);
 
@@ -230,7 +239,7 @@ export function GeneratingScreen({ path, onReady, onBack }: GeneratingProps) {
       <div className="spinner" />
       <h1>Собираем твой маршрут</h1>
       <p>ИИ подбирает последовательность тем для «{path.topic}»</p>
-      <small>Обычно это занимает до минуты</small>
+      <small>Можно вернуться позже: маршрут останется в списке курсов.</small>
     </div>
   );
 }

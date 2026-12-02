@@ -4,6 +4,8 @@ import rehypeKatex from "rehype-katex";
 import remarkGfm from "remark-gfm";
 import remarkMath from "remark-math";
 import type { AnswerValue, BlockResult, LessonBlock } from "../api/types";
+import type { ExerciseAddress } from "../api/workspaces";
+import { PythonExercise } from "./PythonExercise";
 
 export const ANSWERABLE = new Set<LessonBlock["type"]>([
   "multiple_choice",
@@ -17,6 +19,7 @@ type BlockProps = {
   result: BlockResult | undefined;
   disabled: boolean;
   onAnswer: (value: AnswerValue) => void;
+  address?: ExerciseAddress;
 };
 
 function Feedback({ result }: { result: BlockResult | undefined }) {
@@ -34,7 +37,21 @@ function textOf(value: AnswerValue | undefined): string {
 }
 
 /** One lesson block from the server; markup in theory is rendered as text, never executed. */
-export function LessonBlockView({ block, value, result, disabled, onAnswer }: BlockProps) {
+export function LessonBlockView({ block, value, result, disabled, onAnswer, address }: BlockProps) {
+  if (block.type === "practice" && block.content.language === "python" && address) {
+    return (
+      <>
+        <PythonExercise
+          address={address}
+          prompt={block.content.prompt}
+          value={value}
+          disabled={disabled}
+          onAnswer={onAnswer}
+        />
+        <Feedback result={result} />
+      </>
+    );
+  }
   switch (block.type) {
     case "theory":
       return (
@@ -82,7 +99,9 @@ export function LessonBlockView({ block, value, result, disabled, onAnswer }: Bl
             aria-label={block.content.prompt}
             value={textOf(value)}
             disabled={disabled}
-            placeholder="Напиши свой ответ"
+            placeholder={
+              block.type === "text_input" ? block.content.placeholder : "Напиши свой ответ"
+            }
             onChange={(event) => onAnswer({ text: event.target.value })}
           />
           <Feedback result={result} />

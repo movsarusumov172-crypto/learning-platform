@@ -16,7 +16,10 @@ const MESSAGES: Record<string, string> = {
   lesson_not_found: "Урок не найден.",
   lesson_locked: "Сначала пройди предыдущий урок.",
   lesson_completed: "Этот урок уже пройден.",
-  diagnostic_required: "Сначала пройди обязательную проверку знаний в основной версии сайта.",
+  diagnostic_required: "Сначала пройди проверку знаний.",
+  diagnostic_unavailable: "Проверка знаний временно недоступна. Ответы остались в форме.",
+  diagnostic_busy: "Проверка знаний занята. Попробуй через несколько секунд.",
+  diagnostic_choice_not_allowed: "Этот уровень сейчас недоступен. Обнови проверку знаний.",
   invalid_answers: "Сервис не смог принять ответы. Проверь их и попробуй снова.",
   incomplete_submission: "Ответь на все задания урока перед проверкой.",
   invalid_credentials: "Неверная почта или пароль.",
@@ -33,12 +36,17 @@ const MESSAGES: Record<string, string> = {
 const FALLBACK_MESSAGE = "Сервис временно недоступен. Попробуй ещё раз.";
 
 export class ApiError extends Error {
+  readonly code: string;
+  readonly status: number;
+
   constructor(
-    readonly code: string,
+    code: string,
     message: string,
-    readonly status: number,
+    status: number,
   ) {
     super(message);
+    this.code = code;
+    this.status = status;
   }
 }
 
@@ -60,10 +68,14 @@ async function readError(response: Response): Promise<ApiError> {
 }
 
 let csrfToken: string | null = null;
+let csrfRequest: Promise<string | null> | null = null;
 
 /** A CSRF token, or null when the server runs without accounts (guests need none). */
 async function loadCsrf(): Promise<string | null> {
-  const response = await fetch(`${API_BASE}/auth/csrf`, { cache: "no-store" });
+  const response = await fetch(`${API_BASE}/auth/csrf`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
+  });
   if (!response.ok) {
     const error = await readError(response);
     if (error.code === "auth_unavailable") return null;
@@ -74,6 +86,16 @@ async function loadCsrf(): Promise<string | null> {
     throw invalidResponse("ключ сессии");
   }
   return payload.csrf_token;
+}
+
+async function getCsrf(): Promise<string | null> {
+  // StrictMode and simultaneous actions must share the token and its cookie.
+  if (!csrfRequest) csrfRequest = loadCsrf();
+  try {
+    return await csrfRequest;
+  } finally {
+    csrfRequest = null;
+  }
 }
 
 type RequestOptions = { method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE"; body?: unknown };
@@ -94,12 +116,12 @@ function send(path: string, options: RequestOptions, csrf: string | null): Promi
 /** Calls the API; returns the parsed JSON body, or undefined for an empty response. */
 export async function api<T>(path: string, options: RequestOptions = {}): Promise<T> {
   const unsafe = (options.method ?? "GET") !== "GET";
-  if (unsafe && csrfToken === null) csrfToken = await loadCsrf();
+  if (unsafe && csrfToken === null) csrfToken = await getCsrf();
   let response = await send(path, options, unsafe ? csrfToken : null);
   if (unsafe && response.status === 403) {
     const error = await readError(response.clone());
     if (error.code === "csrf_invalid") {
-      csrfToken = await loadCsrf();
+      csrfToken = await getCsrf();
       response = await send(path, options, csrfToken);
     }
   }

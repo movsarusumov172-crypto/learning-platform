@@ -21,7 +21,9 @@ class MigrationCompatibilityTests(TestCase):
                 migrate(path)
                 migrate(path)
                 with closing(sqlite3.connect(path)) as db:
-                    self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 26)
+                    self.assertEqual(
+                        db.execute('PRAGMA user_version').fetchone()[0], len(MIGRATIONS)
+                    )
                     self.assertEqual(db.execute(
                         'SELECT occurred_at FROM ai_rate_events'
                     ).fetchone()[0], 1234)
@@ -49,7 +51,9 @@ class MigrationCompatibilityTests(TestCase):
                 migrate(path)
                 migrate(path)
                 with closing(sqlite3.connect(path)) as db:
-                    self.assertEqual(db.execute('PRAGMA user_version').fetchone()[0], 26)
+                    self.assertEqual(
+                        db.execute('PRAGMA user_version').fetchone()[0], len(MIGRATIONS)
+                    )
                     self.assertEqual(db.execute(
                         "SELECT guest_id FROM learning_paths WHERE id='p'"
                     ).fetchone()[0], 10)

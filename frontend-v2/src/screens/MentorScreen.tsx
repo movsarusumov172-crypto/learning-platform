@@ -15,14 +15,20 @@ export function MentorScreen({ path }: { path: LearningPath | null }) {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    let cancelled = false;
+    setMessages(null);
+    setError("");
     getMentorMessages(path?.id ?? null)
-      .then(setMessages)
-      .catch((cause: unknown) => setError(`Не удалось загрузить переписку. ${errorText(cause)}`));
+      .then((history) => { if (!cancelled) setMessages(history); })
+      .catch((cause: unknown) => {
+        if (!cancelled) setError(`Не удалось загрузить переписку. ${errorText(cause)}`);
+      });
+    return () => { cancelled = true; };
   }, [path?.id]);
 
   async function send() {
     const text = question.trim();
-    if (!text || sending) return;
+    if (!text || sending || messages === null) return;
     setSending(true);
     setError("");
     try {
@@ -50,6 +56,7 @@ export function MentorScreen({ path }: { path: LearningPath | null }) {
       <section className="panel chat">
         <div className="chat-messages" aria-live="polite">
           <div className="bubble ai">Привет! Я помогу тебе разобраться с {topic}.</div>
+          {messages === null && !error && <p role="status">Загружаем переписку…</p>}
           {messages?.map((message, index) => (
             <div key={index} className={`bubble ${message.role === "learner" ? "user" : "ai"}`}>
               {message.role === "mentor" ? (
@@ -78,7 +85,10 @@ export function MentorScreen({ path }: { path: LearningPath | null }) {
             onChange={(event) => setQuestion(event.target.value)}
             placeholder="Задай вопрос..."
           />
-          <button aria-label="Отправить" disabled={!question.trim() || sending}>
+          <button
+            aria-label="Отправить"
+            disabled={!question.trim() || sending || messages === null}
+          >
             <Send size={17} aria-hidden="true" />
           </button>
         </form>
