@@ -1,6 +1,7 @@
 import Form from "next/form";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { DirectionGuide } from "@/components/course/direction-guide";
 import { DirectionCatalog } from "@/components/course/direction-catalog";
 import { HeroMotion } from "@/components/course/hero-motion";
 import { maxTopicLength } from "@/lib/onboarding";
@@ -45,6 +46,7 @@ export default function Home() {
         <HeroMotion />
       </section>
 
+      <DirectionGuide />
       <DirectionCatalog />
       <section className="materials-entry" aria-labelledby="materials-entry-title">
         <div><h2 id="materials-entry-title">Свои материалы</h2><p>Открой текстовый конспект или добавь заметку для обучения.</p></div>

@@ -78,7 +78,7 @@ function OnboardingForm({
     const validCategory = Boolean(category?.trim());
     const showSaved =
       !validCategory &&
-      Boolean(restored?.topic.trim() && restored.level && restored.goal.trim());
+      Boolean(restored?.topic.trim() && restored.level);
     return {
       draft: validCategory
         ? { ...emptyDraft, category: category!, topic }
@@ -114,7 +114,7 @@ function OnboardingForm({
     Boolean(draft.category),
     Boolean(draft.topic.trim()),
     Boolean(draft.level && draft.diagnosticLevel),
-    Boolean(draft.goal.trim()),
+    true,
   ][step];
   function update(patch: Partial<LearningDraft>) {
     setDraft((current) => ({
@@ -125,11 +125,11 @@ function OnboardingForm({
     }));
     setSaved(false);
   }
-  function save() {
+  function save(goal = draft.goal) {
     const normalized = {
       ...draft,
       topic: draft.topic.trim(),
-      goal: draft.goal.trim(),
+      goal: goal.trim(),
     };
     try {
       localStorage.setItem(draftKey, JSON.stringify(normalized));
@@ -235,7 +235,7 @@ function OnboardingForm({
               </div>
               <div>
                 <dt>Цель</dt>
-                <dd>{draft.goal}</dd>
+                <dd>{draft.goal || "Пока не указана"}</dd>
               </div>
             </dl>
             <SavedCourse draft={draft} onCourse={rememberCourse} />
@@ -424,20 +424,24 @@ function OnboardingForm({
                   <label className="field-label" htmlFor="goal">
                     Твоя цель
                   </label>
+                  <div className="goal-suggestions" aria-label="Быстрый выбор цели">
+                    {["Освоить основы", "Применять знания на практике", "Подготовиться к работе"].map((goal) => (
+                      <button key={goal} type="button" className={draft.goal === goal ? "selected" : ""} aria-pressed={draft.goal === goal} onClick={() => update({ goal })}>{goal}</button>
+                    ))}
+                  </div>
                   <textarea
                     className="text-input"
                     id="goal"
                     name="goal"
                     rows={5}
                     value={draft.goal}
-                    required
                     maxLength={600}
                     onChange={(event) => update({ goal: event.target.value })}
                     placeholder={selectedDirection?.title.toLowerCase().includes("англ") || draft.topic.toLowerCase().includes("англ") ? "Например, хочу свободно общаться в путешествиях" : selectedDirection?.title.toLowerCase().includes("программ") || /python|программ|код/i.test(draft.topic) ? "Например, хочу создать свой проект и разобраться в коде" : "Например, хочу применить знания в своём проекте"}
                     aria-describedby="goal-help"
                   />
                   <p className="field-help" id="goal-help">
-                    Что ты хочешь уметь после обучения?{" "}
+                    Можно выбрать вариант, написать свой или пропустить этот шаг.{" "}
                     <span>{draft.goal.length}/600</span>
                   </p>
                 </div>
@@ -457,6 +461,7 @@ function OnboardingForm({
                   <ArrowLeft size={17} /> На главную
                 </Link>
               )}
+              {step === 3 && <Button type="button" variant="ghost" onClick={() => save("")}>Пропустить</Button>}
               <Button type="submit" disabled={!valid}>
                 {step === 3 ? "Сохранить пожелания" : "Продолжить"}
                 <ArrowRight size={18} aria-hidden="true" />
