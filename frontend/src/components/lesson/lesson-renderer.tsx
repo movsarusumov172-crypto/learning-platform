@@ -4,6 +4,7 @@ import type { ComponentType } from "react";
 import type { BlockResult } from "@/lib/learning-api";
 import Markdown from "react-markdown";
 import { Notice } from "@/components/ui";
+import { WidgetBlock } from "@/components/lesson/widget-block";
 import type {
   AnswerValue,
   BlockContent,
@@ -137,6 +138,7 @@ export const blockRegistry: BlockRegistry = {
   multiple_choice: MultipleChoiceBlock,
   text_input: TextInputBlock,
   practice: PracticeBlock,
+  widget: WidgetBlock,
 };
 
 function RegisteredBlock<K extends BlockType>({

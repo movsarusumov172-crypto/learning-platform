@@ -1,15 +1,33 @@
-from pydantic import TypeAdapter
+import logging
+import re
 
-from app.models.lesson import PublicBlock
+from pydantic import TypeAdapter, ValidationError
+
+from app.models.lesson import PublicBlock, WidgetBlock
 from app.services.lesson_engine import PrivateAssessment
 
 BLOCKS = TypeAdapter(list[PublicBlock])
 ASSESSMENTS = TypeAdapter(list[PrivateAssessment])
+WIDGET = TypeAdapter(WidgetBlock)
+MAX_WIDGETS_PER_LESSON = 1
+# Shorter answer texts ("Да", "int", "5") also appear in honest widgets, so they are not matched.
+MIN_REVEALING_TEXT_LENGTH = 8
+ANSWER_PHRASE = re.compile(r"правильн\w*\s+ответ|correct\s+answer", re.IGNORECASE)
+
+logger = logging.getLogger(__name__)
 
 
 def validate_generated_lesson(blocks: object, assessments: object) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
-    """Validate public blocks and private criteria before saving a generated lesson."""
-    public = BLOCKS.validate_python(blocks)
+    """Validate public blocks and private criteria before saving a generated lesson.
+
+    A widget is optional decoration, so an invalid one is dropped instead of failing the lesson.
+    """
+    if not isinstance(blocks, list):
+        raise ValueError("Generated blocks must be a list")
+    widget_positions = [index for index, block in enumerate(blocks) if _is_widget(block)]
+    public = BLOCKS.validate_python([
+        block for index, block in enumerate(blocks) if index not in widget_positions
+    ])
     private = ASSESSMENTS.validate_python(assessments)
     block_ids = [block.id for block in public]
     if len(set(block_ids)) != len(block_ids):
@@ -30,4 +48,86 @@ def validate_generated_lesson(blocks: object, assessments: object) -> tuple[list
                 raise ValueError("Choice assessment must reference a valid option")
         elif record.evaluation_mode != "semantic" or not isinstance(record.criteria.get("rubric"), str) or not record.criteria["rubric"].strip():
             raise ValueError("Open exercise requires an evaluation rubric")
-    return public, private
+    return _insert_safe_widgets(blocks, widget_positions, public, private), private
+
+
+def _is_widget(block: object) -> bool:
+    return isinstance(block, dict) and block.get("type") == "widget"
+
+
+def _insert_safe_widgets(
+    raw_blocks: list[object],
+    widget_positions: list[int],
+    public: list[PublicBlock],
+    private: list[PrivateAssessment],
+) -> list[PublicBlock]:
+    """Put back at most one valid widget at its original position."""
+    revealing_texts = _revealing_texts(public, private)
+    used_ids = {block.id for block in public}
+    accepted: dict[int, WidgetBlock] = {}
+    for position in widget_positions:
+        widget = _accept_widget(raw_blocks[position], used_ids, revealing_texts)
+        if widget is None:
+            continue
+        if len(accepted) == MAX_WIDGETS_PER_LESSON:
+            logger.warning("Dropped extra generated widget %s", widget.id)
+            continue
+        accepted[position] = widget
+        used_ids.add(widget.id)
+    if not accepted:
+        return public
+    result: list[PublicBlock] = []
+    remaining = iter(public)
+    for position in range(len(raw_blocks)):
+        if position in accepted:
+            result.append(accepted[position])
+        elif position not in widget_positions:
+            result.append(next(remaining))
+    return result
+
+
+def _accept_widget(
+    raw_block: object, used_ids: set[str], revealing_texts: list[str]
+) -> WidgetBlock | None:
+    # Log only the reason: the markup itself may contain the leaked answer.
+    try:
+        widget = WIDGET.validate_python(raw_block)
+    except ValidationError as error:
+        logger.warning(
+            "Dropped invalid generated widget: %d validation errors", error.error_count()
+        )
+        return None
+    if widget.id in used_ids:
+        logger.warning("Dropped generated widget %s: its ID is already used", widget.id)
+        return None
+    if _reveals_answer(widget, revealing_texts):
+        logger.warning("Dropped generated widget %s: it may reveal an answer", widget.id)
+        return None
+    return widget
+
+
+def _revealing_texts(public: list[PublicBlock], private: list[PrivateAssessment]) -> list[str]:
+    """Collect correct option texts and rubrics that must not appear in a widget."""
+    blocks = {block.id: block for block in public}
+    texts: list[str] = []
+    for record in private:
+        block = blocks[record.block_id]
+        if block.type == "multiple_choice":
+            expected = record.criteria["expected"]
+            texts += [option.text for option in block.content.options if option.id == expected]
+        else:
+            texts.append(record.criteria["rubric"])
+    normalized = (_normalize(text) for text in texts)
+    return [text for text in normalized if len(text) >= MIN_REVEALING_TEXT_LENGTH]
+
+
+def _reveals_answer(widget: WidgetBlock, revealing_texts: list[str]) -> bool:
+    content = widget.content
+    visible = _normalize(" ".join((content.title, content.description, content.html)))
+    if ANSWER_PHRASE.search(visible):
+        return True
+    return any(text in visible for text in revealing_texts)
+
+
+def _normalize(text: str) -> str:
+    return " ".join(text.casefold().split())

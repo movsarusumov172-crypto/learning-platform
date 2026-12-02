@@ -142,6 +142,14 @@ and correctness after submission, but never the answer key or hidden rubric. Sco
 pass threshold, retries, and partial completion are fixed by the internal content contract where
 applicable and otherwise require an explicit team decision before implementation.
 
+## Proposed v1.1: `widget` block
+
+**Status:** Proposal, awaiting owner approval. `CONTENT_CONTRACT.md` defines an additional
+informational block type `widget` (a sandboxed interactive illustration). Routes and request
+shapes do not change. A public lesson response may contain at most one `widget` block in its
+ordered `blocks`; it never carries answers or criteria, and submissions for its ID are rejected
+like those for theory and code. Until approval, responses keep `contract_version` `1.0`.
+
 ## Lesson status
 
 Public lesson status is `not_started`, `in_progress`, `submitted`, or `completed`. A successful
