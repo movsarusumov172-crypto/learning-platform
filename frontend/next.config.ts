@@ -11,14 +11,23 @@ const config: NextConfig = {
     proxyTimeout: aiAssessmentTimeoutMs,
   },
   async headers() {
-    // Only public runtime assets are readable by the opaque sandbox iframe.
-    return [{
-      source: "/python-runtime/:path*",
-      headers: [
-        { key: "Access-Control-Allow-Origin", value: "*" },
-        { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
-      ],
-    }];
+    return [
+      {
+        // Only public runtime assets are readable by the opaque Python sandbox iframe.
+        source: "/python-runtime/:path*",
+        headers: [
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+        ],
+      },
+      {
+        // Lesson widgets and the Python sandbox are srcdoc iframes, which this policy does not
+        // affect. It stops a widget from navigating its frame to any URL, where the widget's own
+        // CSP would no longer apply.
+        source: "/:path*",
+        headers: [{ key: "Content-Security-Policy", value: "frame-src 'none'" }],
+      },
+    ];
   },
   async rewrites() {
     const backend = process.env.LEARNING_API_ORIGIN;
@@ -27,16 +36,6 @@ const config: NextConfig = {
       {
         source: "/api/v1/:rest*",
         destination: `${new URL(backend).origin}/api/v1/:rest*`,
-      },
-    ];
-  },
-  async headers() {
-    // Lesson widgets are srcdoc iframes, which this policy does not affect. It stops a widget
-    // from navigating its frame to any URL, where the widget's own CSP would no longer apply.
-    return [
-      {
-        source: "/:path*",
-        headers: [{ key: "Content-Security-Policy", value: "frame-src 'none'" }],
       },
     ];
   },
