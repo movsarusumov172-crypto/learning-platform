@@ -1,4 +1,5 @@
 from typing import Literal
+from pydantic import Field
 
 from app.models import ContractModel
 from app.models.learning import Progress
@@ -25,6 +26,7 @@ class Answer(ContractModel):
 
 class Submission(ContractModel):
     answers: list[Answer]
+    request_id: str | None = Field(default=None, min_length=1, max_length=100, exclude_if=lambda value: value is None)
 
 
 class Score(ContractModel):

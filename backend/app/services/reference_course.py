@@ -88,5 +88,5 @@ class ReferenceCourse:
         return EvaluationResult(
             is_correct=is_correct,
             feedback="Верно." if is_correct else "Пока неверно.",
-            hint=None if is_correct else str(private_assessment.criteria["hint"]),
+            hint=None if is_correct else str(private_assessment.criteria.get("hint", "Перечитайте условие и попробуйте ещё раз.")),
         )
