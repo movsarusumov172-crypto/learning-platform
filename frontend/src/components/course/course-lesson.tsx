@@ -23,7 +23,7 @@ import type {
 type Screen =
   | { kind: "loading" }
   | { kind: "lesson"; lesson: PublicLesson }
-  | { kind: "message" | "error" | "generating"; message: string };
+  | { kind: "message" | "error" | "diagnostic" | "generating"; message: string };
 
 // The AI writes the lesson in the background; ask again until it is ready.
 const LESSON_RETRY_DELAY_MS = 5000;
@@ -80,7 +80,9 @@ export function CourseLessonPage({
             error.code,
           );
         setScreen({
-          kind: unavailable ? "message" : "error",
+          kind: error instanceof LearningApiError && error.code === "diagnostic_required"
+            ? "diagnostic"
+            : unavailable ? "message" : "error",
           message:
             error instanceof Error ? error.message : "Не удалось открыть урок.",
         });
@@ -106,12 +108,13 @@ export function CourseLessonPage({
       </Link>
       {screen.kind === "loading" && <p role="status">Открываем урок…</p>}
       {screen.kind === "generating" && <p role="status">{screen.message}</p>}
-      {(screen.kind === "message" || screen.kind === "error") && (
+      {(screen.kind === "message" || screen.kind === "error" || screen.kind === "diagnostic") && (
         <Notice
           tone={screen.kind === "error" ? "error" : "info"}
           title={screen.message}
         />
       )}
+      {screen.kind === "diagnostic" && <Link className="button button-primary" href={`${courseUrl(pathId)}/diagnostics`}>Пройти диагностику</Link>}
       {screen.kind === "error" && (
         <Button
           className="learning-retry"

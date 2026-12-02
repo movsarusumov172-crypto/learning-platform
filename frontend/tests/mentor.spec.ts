@@ -85,13 +85,19 @@ test("наставника можно скрыть и вернуть", async ({ 
   expect(rect).not.toBeNull();
   const viewport = page.viewportSize()!;
   expect(viewport.width - (rect!.x + rect!.width)).toBeLessThanOrEqual(12);
-  expect(viewport.height - (rect!.y + rect!.height)).toBeLessThanOrEqual(12);
   if (testInfo.project.name === "mobile") {
     expect(rect!.width).toBeLessThanOrEqual(68);
+    const nav = await page.getByRole("navigation", { name: "Основная навигация" }).boundingBox();
+    expect(nav).not.toBeNull();
+    expect(rect!.y + rect!.height).toBeLessThanOrEqual(nav!.y - 7);
     await pet.click();
+    const panel = await page.getByRole("region", { name: "Чат с помощником" }).boundingBox();
+    expect(panel).not.toBeNull();
+    expect(panel!.y + panel!.height).toBeLessThanOrEqual(nav!.y);
     await page.getByRole("button", { name: "Скрыть наставника" }).click();
   } else {
     expect(rect!.width).toBeGreaterThan(68);
+    expect(viewport.height - (rect!.y + rect!.height)).toBeLessThanOrEqual(12);
     await pet.click({ button: "right" });
     await page.getByRole("menuitem", { name: "Скрыть наставника" }).click();
   }

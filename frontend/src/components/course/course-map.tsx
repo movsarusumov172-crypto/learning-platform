@@ -15,8 +15,10 @@ import {
   firstAvailableLesson,
   getCourseProgress,
   getCourseStatistics,
+  getDiagnosticState,
   getLearningPath,
   type CourseStatistics,
+  type DiagnosticState,
   type LearningPath,
   type Progress,
 } from "@/lib/learning-api";
@@ -37,6 +39,7 @@ export function CourseMap({ pathId }: { pathId: string }) {
   const [attempt, setAttempt] = useState(0);
   const [statistics, setStatistics] = useState<CourseStatistics>();
   const [statisticsError, setStatisticsError] = useState("");
+  const [diagnostic, setDiagnostic] = useState<DiagnosticState>();
 
   useEffect(() => {
     const request = new AbortController();
@@ -53,6 +56,16 @@ export function CourseMap({ pathId }: { pathId: string }) {
             cause instanceof Error ? cause.message : "Не удалось открыть курс.",
           );
       });
+    return () => request.abort();
+  }, [pathId, attempt]);
+
+  useEffect(() => {
+    const request = new AbortController();
+    getDiagnosticState(pathId, request.signal).then((value) => {
+      if (!request.signal.aborted) setDiagnostic(value);
+    }).catch(() => {
+      if (!request.signal.aborted) setDiagnostic(undefined);
+    });
     return () => request.abort();
   }, [pathId, attempt]);
 
@@ -128,7 +141,7 @@ export function CourseMap({ pathId }: { pathId: string }) {
             )}
           </header>
           <section className="course-insights" aria-label="Проверка знаний и статистика">
-            <div><h2>Проверка знаний</h2><p>Семь заданий выбранной сложности. Результат поможет решить, что повторить.</p><Link className="button button-secondary" href={`${courseUrl(pathId)}/diagnostics`}>Начать проверку <ArrowRight size={17} /></Link></div>
+            <div><h2>{diagnostic && diagnostic.status !== "not_required" && !diagnostic.lesson_access ? "Обязательная диагностика" : "Проверка знаний"}</h2><p>{diagnostic && diagnostic.status !== "not_required" && !diagnostic.lesson_access ? `Завершено уроков: ${diagnostic.completed_lessons} из 3. Обычные уроки откроются после проверки.` : "Семь заданий выбранной сложности. Результат поможет решить, что повторить."}</p><Link className="button button-secondary" href={`${courseUrl(pathId)}/diagnostics`}>{diagnostic && diagnostic.status !== "not_required" && !diagnostic.lesson_access ? "Продолжить диагностику" : "Начать проверку"} <ArrowRight size={17} /></Link></div>
             <div><h2>Мой прогресс</h2>{statistics ? <><p>Уроков пройдено: {statistics.completed_lessons} из {statistics.total_lessons}</p><p>Верных ответов: {statistics.correct_answers} · Ошибочных: {statistics.incorrect_answers}</p><p>Учитываются все оценённые попытки, включая повторные.</p>{statistics.errors.length > 0 && <details><summary>История ошибок ({statistics.errors.length})</summary><ul>{statistics.errors.slice(0, 10).map((item) => <li key={`${item.attempt_id}-${item.block_id}`}><strong>{item.lesson_title}</strong>: {item.feedback}{item.hint && ` Подсказка: ${item.hint}`}</li>)}</ul></details>}</> : <p role="status">{statisticsError || "Загружаем статистику…"}</p>}</div>
           </section>
           {data.path.stages.map((stage) => (
