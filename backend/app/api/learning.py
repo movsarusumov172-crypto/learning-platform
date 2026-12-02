@@ -32,7 +32,11 @@ from app.services.diagnostic_state import (
     complete_diagnostic,
     get_diagnostic_state,
 )
-from app.services.mentor import mentor_message
+from app.services.interface_preferences import (
+    InterfacePreferences, get_preferences, put_preferences,
+)
+from app.services.lesson_history import HistoryItem, lesson_history
+from app.services.mentor import mentor_history, mentor_message
 
 router = APIRouter(
     prefix="/api/v1", dependencies=[Depends(protect_learning)],
@@ -57,6 +61,31 @@ def establish_guest_session(request: Request, response: Response) -> dict[str, s
 @router.post("/mentor/messages")
 def mentor(payload: MentorRequest, request: Request) -> dict:
     return mentor_message(service(request), credentials(request), payload)
+
+
+@router.get("/mentor/messages")
+def mentor_messages(
+    request: Request, path_id: str | None = Query(default=None, max_length=100),
+) -> dict:
+    """The saved conversation: per course, or the general chat when path_id is omitted."""
+    return mentor_history(service(request), credentials(request), path_id)
+
+
+@router.get("/history", response_model=list[HistoryItem])
+def history(
+    request: Request, limit: int = Query(default=30, ge=1, le=50),
+) -> list[HistoryItem]:
+    return lesson_history(service(request), credentials(request), limit)
+
+
+@router.get("/preferences", response_model=InterfacePreferences)
+def preferences(request: Request) -> InterfacePreferences:
+    return get_preferences(service(request), credentials(request))
+
+
+@router.put("/preferences", response_model=InterfacePreferences)
+def update_preferences(payload: InterfacePreferences, request: Request) -> InterfacePreferences:
+    return put_preferences(service(request), credentials(request), payload)
 
 
 @router.post("/learning-paths/{path_id}/diagnostics")

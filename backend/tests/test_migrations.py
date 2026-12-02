@@ -17,7 +17,7 @@ class MigrationTests(TestCase):
         migrate(self.path)
         migrate(self.path)
         with connect(self.path) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 26)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 28)
             names = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
             self.assertEqual(names, {
                 "guest_sessions", "learning_paths", "stages", "lessons", "lesson_blocks",
@@ -25,6 +25,7 @@ class MigrationTests(TestCase):
                 "accounts", "account_sessions", "pending_registrations", "password_resets", "auth_rate_limits",
                 "diagnostics", "diagnostic_attempts", "diagnostic_choices",
                 "exercise_workspaces", "exercise_attempts",
+                "mentor_messages", "interface_preferences",
                 "external_identities", "mistake_retries", "learning_time_events", "learning_profiles", "favorite_lessons", "review_items", "review_attempts", "answer_events", "ai_rate_events", "study_sessions", "study_segments", "favorite_blocks", "xp_events", "level_history", "learning_goals", "goal_history", "goal_completions", "course_runs", "lesson_lineage", "user_timezones", "learning_activity_events", "submission_request_keys",
             })
 
@@ -71,7 +72,7 @@ class MigrationTests(TestCase):
                     self.assertEqual(connection.execute("SELECT guest_id FROM learning_paths WHERE id='path'").fetchone()[0], 10)
                     self.assertIn('lifecycle', {row[1] for row in connection.execute('PRAGMA table_info(learning_paths)')})
                     self.assertIn('objective', {row[1] for row in connection.execute('PRAGMA table_info(lessons)')})
-                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 26)
+                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 28)
                     self.assertEqual(connection.execute('PRAGMA foreign_key_check').fetchall(), [])
 
     def test_existing_attempts_enter_review_queue_on_upgrade(self):
@@ -159,5 +160,5 @@ class MigrationTests(TestCase):
                     self.assertEqual(connection.execute(
                         "SELECT answer_json FROM exercise_attempts WHERE lesson_id='l'"
                     ).fetchone()[0], '{"text":"saved code"}')
-                self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 26)
+                self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 28)
                 self.assertEqual(connection.execute("PRAGMA foreign_key_check").fetchall(), [])

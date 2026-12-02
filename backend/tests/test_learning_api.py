@@ -216,6 +216,7 @@ class LearningApiTests(TestCase):
             "/api/v1/learning-paths/{path_id}/time", "/api/v1/gamification", "/api/v1/daily-goal",
             "/api/v1/mistakes", "/api/v1/mistakes/summary", "/api/v1/mistakes/training", "/api/v1/lessons/{lesson_id}/mistakes/{block_id}/history", "/api/v1/lessons/{lesson_id}/mistakes/{block_id}/attempts",
             "/api/v1/guest-session",
+            "/api/v1/history", "/api/v1/preferences",
             "/api/v1/mentor/messages", "/api/v1/learning-paths/{path_id}/diagnostics",
             "/api/v1/learning-paths/{path_id}/diagnostics/{lesson_id}/submissions",
             "/api/v1/learning-paths/{path_id}/diagnostics/state",

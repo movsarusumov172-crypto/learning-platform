@@ -26,6 +26,7 @@ MIGRATIONS = (
     # Catalog and course-generation migrations follow the ones production applied first.
     "023_diagnostic_flow.sql", "024_exercise_workspaces.sql", "025_exercise_selection.sql",
     "026_course_generation.sql",
+    "027_mentor_messages.sql", "028_interface_preferences.sql",
 )
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 
@@ -56,6 +57,10 @@ def _already_applied(connection: Connection, filename: str) -> bool:
         return "selected_order" in _columns(connection, "exercise_attempts")
     if filename == "026_course_generation.sql":
         return "generation_status" in _columns(connection, "learning_paths")
+    if filename == "027_mentor_messages.sql":
+        return bool(_columns(connection, "mentor_messages"))
+    if filename == "028_interface_preferences.sql":
+        return bool(_columns(connection, "interface_preferences"))
     return False
 
 

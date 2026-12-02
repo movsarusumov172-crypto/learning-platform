@@ -11,6 +11,10 @@ from app.services.published_engine import PublishedEngineCourse, failure_reason
 
 logger = logging.getLogger(__name__)
 
+# Enough earlier turns for a follow-up question ("а почему?") without inflating the request.
+CONTEXT_MESSAGES = 6
+HISTORY_PAGE_SIZE = 50
+
 MENTOR_PROMPT = (
     "Ты наставник учебной платформы. Отвечай только о навигации платформы и теме обучения. "
     "Ты преподаватель: объясняй доступно, задавай наводящие вопросы и предлагай следующий учебный шаг. "
@@ -55,6 +59,11 @@ def mentor_message(service, credentials: Credentials, payload: MentorRequest) ->
                 if lesson is None or lesson["path_id"] != path["id"]:
                     raise ApiError(404, "lesson_not_found", "Lesson not found.")
                 data["lesson_title"] = lesson["title"]
+        recent = conversation(connection, owner, context.path_id, CONTEXT_MESSAGES)
+        if recent:
+            data["previous_messages"] = [
+                {"role": message["role"], "text": message["text"]} for message in recent
+            ]
 
     engine = service.engine
     if not isinstance(engine, PublishedEngineCourse):
@@ -73,9 +82,34 @@ def mentor_message(service, credentials: Credentials, payload: MentorRequest) ->
                 or not isinstance(result["answer"], str) or not result["answer"].strip()
                 or len(result["answer"]) > 4000 or result["kind"] not in {"learning", "redirect"}):
             raise ValueError("Invalid mentor response")
-        return result
     except (engine.module.ProviderError, ValueError, TypeError) as error:
         logger.warning("Mentor answer failed: %s", failure_reason(error))
         raise ApiError(503, "mentor_unavailable", "Mentor is temporarily unavailable.") from None
     finally:
         engine._slots.release()
+    with connect(service.database_path, write=True) as connection:
+        connection.executemany(
+            "INSERT INTO mentor_messages (owner_id, path_id, role, text) VALUES (?, ?, ?, ?)",
+            [(owner, context.path_id, "learner", payload.question),
+             (owner, context.path_id, "mentor", result["answer"])],
+        )
+    return result
+
+
+def conversation(connection, owner: int, path_id: str | None, limit: int) -> list:
+    """The latest messages of one conversation, oldest first; path_id None is the general chat."""
+    rows = connection.execute(
+        "SELECT role, text, created_at FROM mentor_messages "
+        "WHERE owner_id = ? AND path_id IS ? ORDER BY id DESC LIMIT ?",
+        (owner, path_id, limit),
+    ).fetchall()
+    return list(reversed(rows))
+
+
+def mentor_history(service, credentials: Credentials, path_id: str | None) -> dict:
+    with connect(service.database_path) as connection:
+        owner = require_learning_owner(connection, credentials)
+        if path_id is not None and owned_path(connection, owner, path_id) is None:
+            raise ApiError(404, "path_not_found", "Learning path not found.")
+        messages = conversation(connection, owner, path_id, HISTORY_PAGE_SIZE)
+    return {"messages": [dict(message) for message in messages]}
