@@ -78,10 +78,23 @@ def migrate(path: Path) -> None:
         if legacy_catalog:
             current_version = 5
 
+        # Earlier stable builds used 16-19 for the catalog before dev's Backend migrations.
+        # Replay the shared prefix, retaining the catalog tables through _already_applied.
+        legacy_stable = (
+            16 <= current_version <= 19
+            and "diagnostic_level" in path_columns
+            and not _columns(connection, "ai_rate_events")
+        )
+        if legacy_stable:
+            current_version = 15
+
         if current_version >= 15:
             columns = {row[1] for row in connection.execute("PRAGMA table_info(answer_events)")}
             if "answer_json" not in columns:
-                raise RuntimeError("Incompatible database migration history; preserve the database and reconcile its schema before upgrading")
+                raise RuntimeError(
+                    "Incompatible database migration history; preserve the database "
+                    "and reconcile its schema before upgrading"
+                )
 
         for version in range(current_version + 1, len(MIGRATIONS) + 1):
             filename = MIGRATIONS[version - 1]
