@@ -17,7 +17,7 @@ def knowledge_map(service, credentials, path_id):
         lessons = db.execute("""SELECT l.id,l.title,l.objective,s.id AS stage_id,s.title AS stage_title
             FROM stages s JOIN lessons l ON l.stage_id=s.id WHERE s.path_id=?
             ORDER BY s.position,l.position""", (path_id,)).fetchall()
-        events = db.execute("""SELECT e.id,e.lesson_id,e.block_id,e.source,e.is_correct,e.created_at
+        events = db.execute("""SELECT e.id,e.lesson_id,e.block_id,e.source,e.source_id,e.is_correct,e.created_at
             FROM answer_events e JOIN lessons l ON l.id=e.lesson_id
             JOIN stages s ON s.id=l.stage_id WHERE s.path_id=? ORDER BY e.id""", (path_id,)).fetchall()
         due = {row[0] for row in db.execute("""SELECT DISTINCT r.lesson_id FROM review_items r
@@ -32,8 +32,9 @@ def knowledge_map(service, credentials, path_id):
         latest = {event['block_id']: event for event in records}
         correct = sum(bool(event['is_correct']) for event in records)
         count = len(records)
-        mastery = round(100 * sum(bool(event['is_correct']) for event in latest.values()) / len(latest), 1) if latest else None
-        if mastery is None:
+        observed_accuracy = round(100 * sum(bool(event['is_correct']) for event in latest.values()) / len(latest), 1) if latest else None
+        mastery = observed_accuracy if len(latest) >= 3 else None
+        if not latest:
             status, action = 'not_started', 'Изучите материал и выполните задания.'
         elif len(latest) < 3:
             status, action = 'learning', 'Выполните больше разных заданий для надёжной оценки.'
@@ -50,7 +51,9 @@ def knowledge_map(service, credentials, path_id):
             'id': lesson['id'], 'title': lesson['title'], 'description': lesson['objective'],
             'lesson_ids': [lesson['id']], 'stage_id': lesson['stage_id'], 'stage_title': lesson['stage_title'],
             'difficulty': None, 'mastery_percent': mastery, 'status': status,
-            'correct_answers': correct, 'incorrect_answers': count-correct, 'attempts': count,
+            'correct_answers': correct, 'incorrect_answers': count-correct,
+            'attempts': len({(event['source'], event['source_id']) for event in records}),
+            'observed_accuracy_percent': observed_accuracy,
             'distinct_exercises': len(latest), 'last_assessed_at': datetime.fromtimestamp(last, timezone.utc).isoformat() if last is not None else None,
             'recommended_action': action,
         })

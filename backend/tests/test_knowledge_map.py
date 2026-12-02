@@ -68,3 +68,24 @@ class KnowledgeMapTests(TestCase):
                 self.assertEqual(node['attempts'], 10)
                 self.assertEqual(node['distinct_exercises'], 1)
                 self.assertEqual(node['status'], 'learning')
+                self.assertIsNone(node['mastery_percent'])
+                self.assertEqual(node['observed_accuracy_percent'], 100)
+
+    def test_one_attempt_with_multiple_answers_is_counted_once(self):
+        with TemporaryDirectory() as root:
+            database = Path(root) / 'learning.sqlite3'
+            app = create_app(Settings(database))
+            with TestClient(app) as client:
+                path = client.post('/api/v1/learning-paths', json={
+                    'direction_id': 'programming', 'current_level': 'beginner', 'learning_goal': 'Учиться',
+                }).json()
+                lesson = path['stages'][0]['lessons'][0]['id']
+                opened = client.post(f"/api/v1/learning-paths/{path['id']}/lessons/{lesson}/start").json()
+                blocks = [b['id'] for b in opened['blocks'] if b['type'] in {'multiple_choice', 'text_input', 'practice'}]
+                with connect(database, write=True) as db:
+                    for block in blocks:
+                        db.execute("INSERT INTO answer_events(lesson_id,block_id,source,source_id,is_correct,feedback,created_at) VALUES (?,?,'lesson',1,1,'ok',unixepoch())", (lesson, block))
+                node = client.get(f"/api/v1/learning-paths/{path['id']}/knowledge-map").json()['nodes'][0]
+                self.assertEqual(node['attempts'], 1)
+                self.assertEqual(node['correct_answers'], len(blocks))
+                self.assertEqual(node['mastery_percent'], 100)

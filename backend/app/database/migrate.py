@@ -39,6 +39,16 @@ def migrate(path: Path) -> None:
             if "answer_json" not in columns:
                 raise RuntimeError("Incompatible database migration history; preserve the database and reconcile its schema before upgrading")
 
+        # Version 23 also exists in the frontend-connected line, where it means
+        # diagnostics rather than adaptive preferences. Never treat it as ours.
+        if current_version >= 23:
+            required = {"adaptive_preferences", "adaptive_preference_history"}
+            existing = {row[0] for row in connection.execute(
+                "SELECT name FROM sqlite_master WHERE type = 'table'"
+            )}
+            if not required.issubset(existing):
+                raise RuntimeError("Incompatible database migration history; preserve the database and reconcile its schema before upgrading")
+
         for version in range(current_version + 1, len(MIGRATIONS) + 1):
             migration = MIGRATION_DIR / MIGRATIONS[version - 1]
             if version == 7:
