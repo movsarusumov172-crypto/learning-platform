@@ -1,4 +1,5 @@
 import json
+import os
 from itertools import product
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -48,6 +49,8 @@ def map_lessons(path: dict) -> list[dict]:
 
 class StarterCourseTests(TestCase):
     def setUp(self) -> None:
+        # This test grades 360 fixture answers; the provider limiter has separate unit tests.
+        self.enterContext(patch.dict(os.environ, {"LEARNING_AI_REQUESTS_PER_MINUTE": "10000"}))
         directory = Path(self.enterContext(TemporaryDirectory()))
         self.database = directory / "catalog.sqlite3"
         self.settings = Settings(self.database)

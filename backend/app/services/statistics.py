@@ -19,14 +19,14 @@ def statistics(path: Path, credentials: Credentials, path_id: str | None = None)
         if path_id is not None and owned_path(connection, owner, path_id) is None:
             raise ApiError(404, "path_not_found", "Learning path not found.")
         paths = connection.execute(
-            "SELECT id, title FROM learning_paths WHERE guest_id = ? AND (? IS NULL OR id = ?) ORDER BY rowid",
+            "SELECT id, title FROM learning_paths WHERE guest_id = ? AND lifecycle != 'deleted' AND (? IS NULL OR id = ?) ORDER BY rowid",
             (owner, path_id, path_id),
         ).fetchall()
         lessons = connection.execute(
             """SELECT l.id, l.title, s.path_id, p.status FROM learning_paths lp
                JOIN stages s ON s.path_id = lp.id JOIN lessons l ON l.stage_id = s.id
                JOIN lesson_progress p ON p.lesson_id = l.id
-               WHERE lp.guest_id = ? AND (? IS NULL OR lp.id = ?) ORDER BY s.position, l.position""",
+               WHERE lp.guest_id = ? AND lp.lifecycle != 'deleted' AND (? IS NULL OR lp.id = ?) ORDER BY s.position, l.position""",
             (owner, path_id, path_id),
         ).fetchall()
         attempts = connection.execute(
@@ -34,7 +34,7 @@ def statistics(path: Path, credentials: Credentials, path_id: str | None = None)
                       s.path_id, lp.title AS path_title
                FROM attempts a JOIN lessons l ON l.id = a.lesson_id
                JOIN stages s ON s.id = l.stage_id JOIN learning_paths lp ON lp.id = s.path_id
-               WHERE lp.guest_id = ? AND (? IS NULL OR lp.id = ?)
+               WHERE lp.guest_id = ? AND lp.lifecycle != 'deleted' AND (? IS NULL OR lp.id = ?)
                ORDER BY a.created_at, a.id""",
             (owner, path_id, path_id),
         ).fetchall()
@@ -44,7 +44,7 @@ def statistics(path: Path, credentials: Credentials, path_id: str | None = None)
                 """SELECT b.lesson_id, b.block_id, b.public_json FROM lesson_blocks b
                    JOIN lessons l ON l.id = b.lesson_id JOIN stages s ON s.id = l.stage_id
                    JOIN learning_paths lp ON lp.id = s.path_id
-                   WHERE lp.guest_id = ? AND (? IS NULL OR lp.id = ?)""", (owner, path_id, path_id),
+                   WHERE lp.guest_id = ? AND lp.lifecycle != 'deleted' AND (? IS NULL OR lp.id = ?)""", (owner, path_id, path_id),
             )
         }
 

@@ -17,6 +17,7 @@ from app.services.lesson_engine import (
 from app.services.errors import ApiError
 from app.services.generated_lesson import validate_generated_lesson
 from app.services.reference_course import BLOCK_LIST, ReferenceCourse
+from app.services.provider_limits import RateLimitedProvider
 
 INTRO_KEY = "programming-intro"
 # Backend records for the published first lesson's IDs. These never enter the public block list.
@@ -64,7 +65,7 @@ class PublishedEngineCourse(ReferenceCourse):
 
     def __init__(self, module: ModuleType, provider: object, lesson_file: Path) -> None:
         self.module = module
-        self.provider = provider
+        self.provider = RateLimitedProvider(provider, module.ProviderError)
         self._slots = BoundedSemaphore(2)
         try:
             self._intro_blocks = module.validate_public_blocks_json(lesson_file.read_text(encoding="utf-8"))
@@ -79,10 +80,12 @@ class PublishedEngineCourse(ReferenceCourse):
         try:
             provider = module.TookenProvider.from_environment()
         except ValueError:
-            raise RuntimeError("AI grading requires valid server-side TOOKEN_API_KEY and TOOKEN_MODEL settings") from None
+            raise RuntimeError("AI requires LEARNING_LLM_PROVIDER configuration: tooken uses TOOKEN_API_KEY; vsellm uses VSELLM_API_KEY.") from None
         return cls(module, provider, source / "python_first_lesson.blocks.json")
 
     def generate_course_draft(self, *, topic: str, goal: str, level: str) -> object:
+        if not self._slots.acquire(blocking=False):
+            raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
         try:
             return asyncio.run(self.module.generate_course(
                 self.provider, topic=topic, goal=goal, level=level,
@@ -91,8 +94,12 @@ class PublishedEngineCourse(ReferenceCourse):
             raise ApiError(
                 503, "generation_unavailable", "Course generation is temporarily unavailable.",
             ) from None
+        finally:
+            self._slots.release()
 
     def generate_content(self, **context: str) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
+        if not self._slots.acquire(blocking=False):
+            raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
         try:
             result = asyncio.run(self.module.generate_lesson(self.provider, **context))
             if not isinstance(result, dict) or set(result) != {"blocks", "assessments"}:
@@ -102,6 +109,8 @@ class PublishedEngineCourse(ReferenceCourse):
             raise ApiError(
                 503, "generation_unavailable", "Course generation is temporarily unavailable.",
             ) from None
+        finally:
+            self._slots.release()
 
     def generate_lesson(self, context: LessonContext) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
         if context.lesson_key != INTRO_KEY:
@@ -125,6 +134,41 @@ class PublishedEngineCourse(ReferenceCourse):
                 raise ValueError("An open exercise changed type")
         return blocks, records
 
+    def generate_custom_course(self, topic: str, goal: str, level: str):
+        if not self._slots.acquire(blocking=False):
+            raise AssessmentUnavailable("AI generation is busy")
+        try:
+            async def generate():
+                course = await self.module.generate_course(self.provider, topic=topic, goal=goal, level=level)
+                stage = course["stages"][0]
+                first = stage["lessons"][0]
+                lesson = await self.module.generate_lesson(
+                    self.provider, topic=topic, goal=goal, level=level, course_title=course["title"],
+                    stage_title=stage["title"], lesson_title=first["title"], lesson_objective=first["objective"],
+                )
+                blocks, assessments = validate_generated_lesson(lesson["blocks"], lesson["assessments"])
+                return course, blocks, assessments
+
+            return asyncio.run(generate())
+        except (self.module.ProviderError, ValueError, TypeError, KeyError, IndexError):
+            raise AssessmentUnavailable("AI course generation failed") from None
+        finally:
+            self._slots.release()
+
+    def generate_custom_lesson(self, *, topic, goal, level, course_title, stage_title, lesson_title, lesson_objective):
+        if not self._slots.acquire(blocking=False):
+            raise AssessmentUnavailable("AI generation is busy")
+        try:
+            lesson = asyncio.run(self.module.generate_lesson(
+                self.provider, topic=topic, goal=goal, level=level, course_title=course_title,
+                stage_title=stage_title, lesson_title=lesson_title, lesson_objective=lesson_objective,
+            ))
+            return validate_generated_lesson(lesson["blocks"], lesson["assessments"])
+        except (self.module.ProviderError, ValueError, TypeError, KeyError):
+            raise AssessmentUnavailable("AI lesson generation failed") from None
+        finally:
+            self._slots.release()
+
     def evaluate_answer(
         self, block: PublicBlock, answer: ChoiceValue | TextValue, private_assessment: PrivateAssessment,
     ) -> EvaluationResult:
@@ -141,10 +185,7 @@ class PublishedEngineCourse(ReferenceCourse):
         if block.type not in {"text_input", "practice"} or not isinstance(answer, TextValue):
             raise RuntimeError("Semantic assessment requires an open exercise")
         if not answer.text.strip():
-            return EvaluationResult(
-                is_correct=False, feedback="Ответ пустой.",
-                hint=str(private_assessment.criteria.get("hint", "Попробуйте ещё раз.")),
-            )
+            return EvaluationResult(is_correct=False, feedback="Ответ пустой.", hint=str(private_assessment.criteria.get("hint", "Перечитайте условие и попробуйте ещё раз.")))
 
         if not self._slots.acquire(blocking=False):
             raise AssessmentUnavailable("AI grader is busy")
@@ -161,5 +202,5 @@ class PublishedEngineCourse(ReferenceCourse):
             self._slots.release()
         return EvaluationResult(
             is_correct=correct, feedback="Верно." if correct else "Пока неверно.",
-            hint=None if correct else str(private_assessment.criteria.get("hint", "Попробуйте ещё раз.")),
+            hint=None if correct else str(private_assessment.criteria.get("hint", "Перечитайте условие и попробуйте ещё раз.")),
         )

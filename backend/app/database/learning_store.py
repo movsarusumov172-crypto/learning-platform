@@ -3,7 +3,7 @@ from sqlite3 import Connection, Row
 
 def owned_path(connection: Connection, guest_id: int, path_id: str) -> Row | None:
     return connection.execute(
-        "SELECT * FROM learning_paths WHERE id = ? AND guest_id = ?",
+        "SELECT * FROM learning_paths WHERE id = ? AND guest_id = ? AND lifecycle != 'deleted'",
         (path_id, guest_id),
     ).fetchone()
 
@@ -11,12 +11,13 @@ def owned_path(connection: Connection, guest_id: int, path_id: str) -> Row | Non
 def owned_lesson(connection: Connection, guest_id: int, lesson_id: str) -> Row | None:
     return connection.execute(
         """
-        SELECT l.id, l.title, s.path_id, p.status
+        SELECT l.id, l.title, l.objective, s.path_id, s.title AS stage_title, p.status,
+               lp.topic, lp.learning_goal, lp.current_level, lp.title AS path_title
         FROM lessons l
         JOIN stages s ON s.id = l.stage_id
         JOIN learning_paths lp ON lp.id = s.path_id
         JOIN lesson_progress p ON p.lesson_id = l.id
-        WHERE l.id = ? AND lp.guest_id = ?
+        WHERE l.id = ? AND lp.guest_id = ? AND lp.lifecycle != 'deleted'
         """,
         (lesson_id, guest_id),
     ).fetchone()
