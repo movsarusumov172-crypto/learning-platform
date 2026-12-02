@@ -302,6 +302,7 @@ function App() {
               path={path}
               onAuth={() => go("auth")}
               onSettings={() => go("settings")}
+              onAchievements={() => go("achievements")}
               onOpenMap={() => go("map")}
             />
           )}

@@ -134,9 +134,10 @@ type ProfileProps = {
   onAuth: () => void;
   onSettings: () => void;
   onOpenMap: () => void;
+  onAchievements: () => void;
 };
 
-export function ProfileScreen({ learner, path, onAuth, onSettings, onOpenMap }: ProfileProps) {
+export function ProfileScreen({ learner, path, onAuth, onSettings, onOpenMap, onAchievements }: ProfileProps) {
   const progress = pathProgress(path);
   const account = learner.account;
   return (
@@ -156,6 +157,7 @@ export function ProfileScreen({ learner, path, onAuth, onSettings, onOpenMap }: 
           <button className="outline" onClick={account ? onSettings : onAuth}>
             {account ? "Настройки профиля" : "Войти или зарегистрироваться"}
           </button>
+          <button className="outline profile-achievements" onClick={onAchievements}><Trophy size={17} aria-hidden="true" /> Мои достижения</button>
         </section>
         <ProgressCard
           percent={progress.percent}

@@ -144,19 +144,19 @@ export function PersonalizeScreen({ draft, directions, onCreated }: PersonalizeP
         {level !== "beginner" && (
           <p>Перед курсом нужно пройти три проверки знаний по семь заданий.</p>
         )}
-        <label>
-          Текущий уровень
-          <select value={level} onChange={(event) => {
-            const selected = LEVELS.find((option) => option.value === event.target.value);
-            if (selected) setLevel(selected.value);
-          }}>
-            {LEVELS.map((option) => (
-              <option key={option.value} value={option.value}>
-                {option.label}
-              </option>
+        <fieldset className="level-choice">
+          <legend>Текущий уровень</legend>
+          <div className="level-options">
+            {LEVELS.map((option, index) => (
+              <label key={option.value} className={`level-option ${level === option.value ? "selected" : ""}`}>
+                <input type="radio" name="level" value={option.value} checked={level === option.value} onChange={() => setLevel(option.value)} />
+                <span className="level-symbol" aria-hidden="true">{index === 0 ? "○" : index === 1 ? "◐" : "●"}</span>
+                <span className="level-option-copy"><strong>{option.label}</strong><small>{index === 0 ? "Начну с основ" : index === 1 ? "Есть базовые знания" : "Хочу углубить знания"}</small></span>
+                <span className="level-check" aria-hidden="true">{level === option.value ? "✓" : ""}</span>
+              </label>
             ))}
-          </select>
-        </label>
+          </div>
+        </fieldset>
         <label>
           Твоя цель <span className="muted">необязательно</span>
           <textarea

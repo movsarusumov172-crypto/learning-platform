@@ -94,3 +94,34 @@
 .floating-mentor-panel .chat{padding:10px}
 .floating-mentor-panel .chat-messages{height:min(310px,calc(100dvh - 290px))}
 @media(max-width:700px){.floating-mentor{right:10px;bottom:calc(70px + env(safe-area-inset-bottom))}.floating-mentor-trigger{width:70px;height:62px}.floating-mentor-panel{max-height:calc(100dvh - 160px)}}
+
+.level-choice{border:0;padding:0;margin:0;min-width:0}
+.level-choice legend{font-weight:700;font-size:14px;margin-bottom:10px}
+.level-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.form-panel .level-option{position:relative;display:flex;align-items:flex-start;gap:10px;min-width:0;padding:14px 12px;border:1px solid #3e393b;border-radius:12px;background:#17171b;cursor:pointer;transition:border-color .18s,background .18s}
+.form-panel .level-option:hover{border-color:#a6653c;background:#211b19}
+.form-panel .level-option.selected{border-color:#ff8838;background:linear-gradient(130deg,#392319,#211a19);box-shadow:0 0 0 1px #ff883840}
+.form-panel .level-option:has(input:focus-visible){outline:2px solid #ff9a4f;outline-offset:3px}
+.form-panel .level-option input{position:absolute;width:1px;height:1px;opacity:0;padding:0}
+.level-symbol{display:grid;place-items:center;flex:none;width:30px;height:30px;border-radius:9px;color:#ff974b;background:#38251e;font-size:18px}
+.level-option-copy{min-width:0;display:grid;gap:5px;line-height:1.3}
+.level-option-copy strong{font-size:13px;color:#f5f3f1}.level-option-copy small{color:#aaa3a0;font-weight:400;font-size:11px}
+.level-check{margin-left:auto;flex:none;width:18px;height:18px;border:1px solid #62504a;border-radius:50%;color:#21140d;font-size:12px;line-height:16px;text-align:center}
+.level-option.selected .level-check{background:#ff9344;border-color:#ff9344}
+@media(max-width:850px){.level-options{grid-template-columns:1fr}.form-panel .level-option{align-items:center;padding:11px 13px}.level-option-copy{gap:2px}}
+
+/* Form controls use the same states as the rest of the learning interface. */
+.choices label{cursor:pointer;transition:border-color .18s,background .18s}
+.choices label:hover{border-color:#a6653c;background:#211b19}
+.choices label:has(input:checked){border-color:#ff8838;background:#2c1e19}
+.choices input[type=radio],.diagnostic-unknown input[type=checkbox],.form-panel .toggle input[type=checkbox]{appearance:none;-webkit-appearance:none;display:inline-grid;place-content:center;flex:none;width:20px;height:20px;margin:0;border:1px solid #76665e;background:#17171b;cursor:pointer}
+.choices input[type=radio]{border-radius:50%}
+.choices input[type=radio]:checked{border-color:#ff9344}
+.choices input[type=radio]:checked::before{content:"";width:10px;height:10px;border-radius:50%;background:#ff9344}
+.diagnostic-unknown input[type=checkbox],.form-panel .toggle input[type=checkbox]{border-radius:6px}
+.diagnostic-unknown input[type=checkbox]:checked,.form-panel .toggle input[type=checkbox]:checked{background:#ff9344;border-color:#ff9344}
+.diagnostic-unknown input[type=checkbox]:checked::before,.form-panel .toggle input[type=checkbox]:checked::before{content:"✓";font-size:14px;font-weight:800;color:#21140d}
+.choices input:focus-visible,.diagnostic-unknown input:focus-visible,.form-panel .toggle input:focus-visible{outline:2px solid #ff9a4f;outline-offset:3px}
+.choices input:disabled,.diagnostic-unknown input:disabled,.form-panel .toggle input:disabled{opacity:.5;cursor:not-allowed}
+.profile-achievements{margin:12px 0 0 8px}
+@media(max-width:700px){.profile-achievements{margin:10px 0 0}}
