@@ -1,4 +1,6 @@
 export const maxTopicLength = 200;
+export type DiagnosticLevel = "easy" | "normal" | "hard";
+export type DiagnosticSelection = DiagnosticLevel | "start_from_zero" | "";
 
 export const levels = [
   {
@@ -26,6 +28,7 @@ export type LearningDraft = {
   category: string;
   topic: string;
   level: (typeof levels)[number]["value"] | "";
+  diagnosticLevel: DiagnosticSelection;
   goal: string;
   source?: { directionId: string; specializationId: string | null };
   pathId?: string;
@@ -36,6 +39,7 @@ export const emptyDraft: LearningDraft = {
   category: "",
   topic: "",
   level: "",
+  diagnosticLevel: "",
   goal: "",
 };
 export const draftKey = "learning-platform:onboarding:v1";
@@ -62,6 +66,11 @@ export function readDraft(raw: string | null): LearningDraft | null {
       category: d.category,
       topic: d.topic.slice(0, maxTopicLength),
       level: d.level as LearningDraft["level"],
+      diagnosticLevel: (["easy", "normal", "hard", "start_from_zero", ""] as const).includes(d.diagnosticLevel as DiagnosticSelection)
+        ? d.diagnosticLevel as DiagnosticSelection
+        : d.courseReady === true && typeof d.pathId === "string" && d.pathId
+          ? "start_from_zero"
+          : "",
       goal: d.goal.slice(0, 600),
       source:
         source &&

@@ -111,6 +111,7 @@ test("the trial opens the first available lesson of the generated course", async
     specialization_id: null,
     custom_topic: "История Алматы",
     current_level: "beginner",
+    diagnostic_level: null,
     learning_goal: "Разобраться в истории города",
   };
   const path = {

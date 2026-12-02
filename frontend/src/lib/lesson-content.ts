@@ -10,7 +10,7 @@ export type BlockType = keyof BlockContent;
 export type LessonBlock = {
   [K in BlockType]: { id: string; type: K; content: BlockContent[K] };
 }[BlockType];
-export type AnswerValue = { option_id: string } | { text: string };
+export type AnswerValue = { option_id: string } | { text: string } | { unknown: true };
 export type LessonAnswer = { block_id: string; value: AnswerValue };
 export type PublicLesson = {
   contract_version: "1.0";
