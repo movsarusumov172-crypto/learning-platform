@@ -1,12 +1,15 @@
 import asyncio
 import json
+import logging
 
 from app.database.connection import connect
 from app.database.identity import Credentials, require_learning_owner
 from app.database.learning_store import owned_lesson, owned_path
 from app.models.mentor import MentorRequest
 from app.services.errors import ApiError
-from app.services.published_engine import PublishedEngineCourse
+from app.services.published_engine import PublishedEngineCourse, failure_reason
+
+logger = logging.getLogger(__name__)
 
 MENTOR_PROMPT = (
     "Ты наставник учебной платформы. Отвечай только о навигации платформы и теме обучения. "
@@ -37,6 +40,7 @@ def mentor_message(service, credentials: Credentials, payload: MentorRequest) ->
     if not isinstance(engine, PublishedEngineCourse):
         raise ApiError(503, "mentor_unavailable", "Mentor is temporarily unavailable.")
     if not engine._slots.acquire(blocking=False):
+        logger.warning("Mentor skipped: all AI slots are busy")
         raise ApiError(429, "mentor_busy", "Mentor is busy. Try again later.")
     try:
         raw = asyncio.run(engine.provider.generate(
@@ -50,7 +54,8 @@ def mentor_message(service, credentials: Credentials, payload: MentorRequest) ->
                 or len(result["answer"]) > 4000 or result["kind"] not in {"learning", "redirect"}):
             raise ValueError("Invalid mentor response")
         return result
-    except (engine.module.ProviderError, ValueError, TypeError):
+    except (engine.module.ProviderError, ValueError, TypeError) as error:
+        logger.warning("Mentor answer failed: %s", failure_reason(error))
         raise ApiError(503, "mentor_unavailable", "Mentor is temporarily unavailable.") from None
     finally:
         engine._slots.release()

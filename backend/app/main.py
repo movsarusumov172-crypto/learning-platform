@@ -16,6 +16,7 @@ from app.api.learning import router as learning_router
 from app.config import Settings
 from app.database.migrate import migrate
 from app.services.auth import AuthService
+from app.services.course_builder import BackgroundRunner
 from app.services.errors import ApiError
 from app.services.lesson_engine import AssessmentInputError, AssessmentUnavailable, LessonEngine
 from app.services.learning import LearningService
@@ -33,7 +34,10 @@ def error_response(status: int, code: str, message: str) -> JSONResponse:
     )
 
 
-def create_app(settings: Settings | None = None, *, engine: LessonEngine | None = None) -> FastAPI:
+def create_app(
+    settings: Settings | None = None, *, engine: LessonEngine | None = None,
+    run_in_background: BackgroundRunner | None = None,
+) -> FastAPI:
     settings = settings or Settings.from_env()
 
     @asynccontextmanager
@@ -46,12 +50,15 @@ def create_app(settings: Settings | None = None, *, engine: LessonEngine | None 
             )
         migrate(settings.database_path)
         app.state.settings = settings
-        app.state.learning_service = LearningService(settings.database_path, active_engine)
+        learning_service = LearningService(settings.database_path, active_engine, run_in_background)
+        app.state.learning_service = learning_service
         app.state.auth_service = (
             AuthService(settings.database_path, settings.auth_secret, build_mailer(settings.mail))
             if settings.auth_secret is not None else None
         )
+        learning_service.builder.resume_unfinished()
         yield
+        learning_service.builder.shutdown()
 
     app = FastAPI(title="Learning Platform Backend", lifespan=lifespan)
     if settings.frontend_origins:
@@ -91,7 +98,8 @@ def create_app(settings: Settings | None = None, *, engine: LessonEngine | None 
         return error_response(503, "storage_unavailable", "Storage is temporarily unavailable.")
 
     @app.exception_handler(Exception)
-    async def unexpected_error(_request: Request, _exc: Exception) -> JSONResponse:
+    async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
+        logger.error("Unhandled error in %s %s", request.method, request.url.path, exc_info=exc)
         return error_response(500, "internal_error", "The server could not complete the request.")
 
     @app.exception_handler(HTTPException)

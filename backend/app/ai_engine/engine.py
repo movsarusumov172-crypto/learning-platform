@@ -62,12 +62,14 @@ class TookenProvider:
         self._endpoint = endpoints[provider]
 
     @classmethod
-    def from_environment(cls) -> "TookenProvider":
+    def from_environment(cls, timeout: float = 30) -> "TookenProvider":
+        """Build the configured provider; long generations pass a larger timeout."""
         provider = os.environ.get("LEARNING_LLM_PROVIDER", "tooken")
         if provider == "vsellm":
             return cls(
                 api_key=os.environ.get("VSELLM_API_KEY", ""),
                 model=os.environ.get("VSELLM_MODEL", "google/gemini-3.8-flash"),
+                timeout=timeout,
                 provider=provider,
             )
         if provider != "tooken":
@@ -75,6 +77,7 @@ class TookenProvider:
         return cls(
             api_key=os.environ.get("TOOKEN_API_KEY", ""),
             model=os.environ.get("TOOKEN_MODEL", "deepseek-v4.1-flash-1017"),
+            timeout=timeout,
         )
 
     async def generate(
