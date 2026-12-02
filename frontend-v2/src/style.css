@@ -342,3 +342,18 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* The mentor has a dedicated place in navigation so it does not cover content. */
+@media (min-width:701px){
+  .floating-mentor{left:100px;right:auto;bottom:110px;align-items:flex-start}
+  .floating-mentor-trigger{width:80px;height:70px}
+  .floating-mentor-panel{position:fixed;left:220px;bottom:28px}
+  .sidebar .streak{margin-bottom:0}
+}
+@media (max-width:700px){
+  .mobile-nav{padding-right:70px}
+  .floating-mentor{right:10px;bottom:calc(6px + env(safe-area-inset-bottom))}
+  .floating-mentor-trigger{width:54px;height:48px}
+  .floating-mentor-panel{position:fixed;right:10px;bottom:calc(72px + env(safe-area-inset-bottom))}
+}
+@media (min-width:701px){.floating-mentor{left:64px;bottom:12px}.sidebar .streak{margin-bottom:76px}}
