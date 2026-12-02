@@ -17,7 +17,7 @@ class MigrationTests(TestCase):
         migrate(self.path)
         migrate(self.path)
         with connect(self.path) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 19)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 26)
             names = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
             self.assertEqual(names, {
                 "guest_sessions", "learning_paths", "stages", "lessons", "lesson_blocks",
@@ -25,7 +25,7 @@ class MigrationTests(TestCase):
                 "accounts", "account_sessions", "pending_registrations", "password_resets", "auth_rate_limits",
                 "diagnostics", "diagnostic_attempts", "diagnostic_choices",
                 "exercise_workspaces", "exercise_attempts",
-                "external_identities", "mistake_retries", "learning_time_events", "learning_profiles", "favorite_lessons", "review_items", "review_attempts", "answer_events", "submission_request_keys",
+                "external_identities", "mistake_retries", "learning_time_events", "learning_profiles", "favorite_lessons", "review_items", "review_attempts", "answer_events", "ai_rate_events", "study_sessions", "study_segments", "favorite_blocks", "xp_events", "level_history", "learning_goals", "goal_history", "goal_completions", "course_runs", "lesson_lineage", "user_timezones", "learning_activity_events", "submission_request_keys",
             })
 
     def test_account_migration_preserves_existing_guest_ownership(self) -> None:
@@ -71,7 +71,7 @@ class MigrationTests(TestCase):
                     self.assertEqual(connection.execute("SELECT guest_id FROM learning_paths WHERE id='path'").fetchone()[0], 10)
                     self.assertIn('lifecycle', {row[1] for row in connection.execute('PRAGMA table_info(learning_paths)')})
                     self.assertIn('objective', {row[1] for row in connection.execute('PRAGMA table_info(lessons)')})
-                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 19)
+                    self.assertEqual(connection.execute('PRAGMA user_version').fetchone()[0], 26)
                     self.assertEqual(connection.execute('PRAGMA foreign_key_check').fetchall(), [])
 
     def test_existing_attempts_enter_review_queue_on_upgrade(self):
@@ -86,6 +86,20 @@ class MigrationTests(TestCase):
             db.execute("INSERT INTO assessment_records(lesson_id,block_id,private_json) VALUES ('l','b','{}')")
             db.execute("INSERT INTO attempts(lesson_id,request_hash,answers_json,result_json) VALUES ('l','hash','{}','{}')")
             db.execute("DROP TABLE submission_request_keys")
+            db.execute("DROP TABLE learning_activity_events")
+            db.execute("DROP TABLE user_timezones")
+            db.execute("DROP TABLE lesson_lineage")
+            db.execute("DROP TABLE course_runs")
+            db.execute("DROP TABLE goal_completions")
+            db.execute("DROP TABLE goal_history")
+            db.execute("DROP TABLE learning_goals")
+            db.execute("DROP TABLE level_history")
+            db.execute("DROP TABLE xp_events")
+            db.execute("DROP TABLE favorite_blocks")
+            db.execute("DROP TRIGGER transfer_study_sessions")
+            db.execute("DROP TABLE study_segments")
+            db.execute("DROP TABLE study_sessions")
+            db.execute("DROP TABLE ai_rate_events")
             db.execute("DROP TABLE answer_events")
             db.execute("DROP TABLE review_attempts")
             db.execute("DROP TABLE review_items")
@@ -103,12 +117,12 @@ class MigrationTests(TestCase):
                 names = [
                     "001_learning.sql", "002_accounts.sql", "003_statistics.sql",
                     "004_diagnostics.sql", "005_external_identities.sql",
-                    "006_lesson_objectives.sql", "016_diagnostic_flow.sql",
+                    "006_lesson_objectives.sql", "023_diagnostic_flow.sql",
                 ]
                 if version >= 8:
-                    names.append("017_exercise_workspaces.sql")
+                    names.append("024_exercise_workspaces.sql")
                 if version == 9:
-                    names.append("018_exercise_selection.sql")
+                    names.append("025_exercise_selection.sql")
                 for name in names:
                     connection.executescript((MIGRATION_DIR / name).read_text(encoding="utf-8"))
                 connection.execute(f"PRAGMA user_version = {version}")
@@ -145,5 +159,5 @@ class MigrationTests(TestCase):
                     self.assertEqual(connection.execute(
                         "SELECT answer_json FROM exercise_attempts WHERE lesson_id='l'"
                     ).fetchone()[0], '{"text":"saved code"}')
-                self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 19)
+                self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 26)
                 self.assertEqual(connection.execute("PRAGMA foreign_key_check").fetchall(), [])

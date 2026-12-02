@@ -358,6 +358,18 @@ class LearningService:
                 record_event(connection, lesson_id, block_result.block_id, "lesson", cursor.lastrowid,
                              block_result.is_correct, block_result.feedback, block_result.hint,
                              answers[block_result.block_id].model_dump_json())
+            if completed:
+                from app.services.xp import award, configured_int
+                owner = require_learning_owner(connection, credentials)
+                lineage = connection.execute("SELECT root_lesson_id FROM lesson_lineage WHERE lesson_id=?", (lesson_id,)).fetchone()
+                root_lesson = lineage[0] if lineage else lesson_id
+                award(connection, owner, f"lesson:{root_lesson}", "lesson_completed", configured_int("LEARNING_XP_LESSON", 50))
+                from app.services.daily_goals import check_goal, current_day
+                check_goal(connection, owner, current_day())
+                if all(row["status"] == "completed" for row in lessons):
+                    lineage = connection.execute("SELECT root_path_id FROM course_runs WHERE path_id=?", (lesson['path_id'],)).fetchone()
+                    root_path = lineage[0] if lineage else lesson['path_id']
+                    award(connection, owner, f"course:{root_path}", "course_completed", configured_int("LEARNING_XP_COURSE", 200))
             from app.services.review import initial_interval
             connection.executemany(
                 "INSERT OR IGNORE INTO review_items(lesson_id,block_id,due_at) VALUES (?,?,unixepoch()+?)",

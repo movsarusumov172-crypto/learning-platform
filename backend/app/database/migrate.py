@@ -16,8 +16,16 @@ MIGRATIONS = (
     "013_review.sql",
     "014_answer_events.sql",
     "015_mistake_history.sql",
-    "016_diagnostic_flow.sql", "017_exercise_workspaces.sql", "018_exercise_selection.sql",
-    "019_course_generation.sql",
+    "016_ai_rate_limit.sql",
+    "017_study_sessions.sql",
+    "018_favorite_blocks.sql",
+    "019_xp_events.sql",
+    "020_daily_goals.sql",
+    "021_course_runs.sql",
+    "022_activity_timezones.sql",
+    # Catalog and course-generation migrations follow the ones production applied first.
+    "023_diagnostic_flow.sql", "024_exercise_workspaces.sql", "025_exercise_selection.sql",
+    "026_course_generation.sql",
 )
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 
@@ -31,22 +39,22 @@ def _already_applied(connection: Connection, filename: str) -> bool:
     # Retain saved diagnostics, editor code and attempts when joining these histories.
     if filename == "007_generated_course.sql":
         return "objective" in _columns(connection, "lessons")
-    if filename == "016_diagnostic_flow.sql":
+    if filename == "023_diagnostic_flow.sql":
         has_level = "diagnostic_level" in _columns(connection, "learning_paths")
         if has_level:
             if ("completion_json" not in _columns(connection, "diagnostics") or
                     not _columns(connection, "diagnostic_choices")):
                 raise RuntimeError("The existing diagnostic schema is incomplete")
         return has_level
-    if filename == "017_exercise_workspaces.sql":
+    if filename == "024_exercise_workspaces.sql":
         has_workspace = bool(_columns(connection, "exercise_workspaces"))
         has_attempts = bool(_columns(connection, "exercise_attempts"))
         if has_workspace != has_attempts:
             raise RuntimeError("The existing exercise workspace schema is incomplete")
         return has_workspace
-    if filename == "018_exercise_selection.sql":
+    if filename == "025_exercise_selection.sql":
         return "selected_order" in _columns(connection, "exercise_attempts")
-    if filename == "019_course_generation.sql":
+    if filename == "026_course_generation.sql":
         return "generation_status" in _columns(connection, "learning_paths")
     return False
 
@@ -64,6 +72,11 @@ def migrate(path: Path) -> None:
         )
         if legacy_catalog:
             current_version = 5
+
+        if current_version >= 15:
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(answer_events)")}
+            if "answer_json" not in columns:
+                raise RuntimeError("Incompatible database migration history; preserve the database and reconcile its schema before upgrading")
 
         for version in range(current_version + 1, len(MIGRATIONS) + 1):
             filename = MIGRATIONS[version - 1]

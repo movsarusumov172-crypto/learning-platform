@@ -49,6 +49,8 @@ def create_app(
                 if settings.ai_enabled else ReferenceCourse()
             )
         migrate(settings.database_path)
+        if isinstance(active_engine, PublishedEngineCourse):
+            active_engine.provider.bind_database(settings.database_path)
         app.state.settings = settings
         learning_service = LearningService(settings.database_path, active_engine, run_in_background)
         app.state.learning_service = learning_service

@@ -3,6 +3,7 @@ import os
 import time
 from collections import deque
 from threading import Lock
+from app.database.connection import connect
 
 
 class RateLimitedProvider:
@@ -19,6 +20,10 @@ class RateLimitedProvider:
         self._limit = limit
         self._times = deque()
         self._lock = Lock()
+        self._database_path = None
+
+    def bind_database(self, path):
+        self._database_path = path
 
     def sharing_limit(self, provider) -> "RateLimitedProvider":
         """Wrap another provider, e.g. one with a longer timeout, in this same request budget."""
@@ -31,11 +36,20 @@ class RateLimitedProvider:
         return getattr(self._provider, name)
 
     async def generate(self, **kwargs):
-        now = time.monotonic()
-        with self._lock:
-            while self._times and self._times[0] <= now - 60:
-                self._times.popleft()
-            if len(self._times) >= self._limit:
-                raise self._error_type('AI request rate limit reached')
-            self._times.append(now)
+        if self._database_path is not None:
+            now = time.time()
+            with connect(self._database_path, write=True) as db:
+                db.execute("DELETE FROM ai_rate_events WHERE occurred_at <= ?", (now - 60,))
+                count = db.execute("SELECT count(*) FROM ai_rate_events").fetchone()[0]
+                if count >= self._limit:
+                    raise self._error_type("AI request rate limit reached")
+                db.execute("INSERT INTO ai_rate_events(occurred_at) VALUES (?)", (now,))
+        else:
+            now = time.monotonic()
+            with self._lock:
+                while self._times and self._times[0] <= now - 60:
+                    self._times.popleft()
+                if len(self._times) >= self._limit:
+                    raise self._error_type("AI request rate limit reached")
+                self._times.append(now)
         return await self._provider.generate(**kwargs)
