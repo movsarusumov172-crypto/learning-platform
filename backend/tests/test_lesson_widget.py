@@ -29,6 +29,17 @@ WIDGET_HTML = (
 )
 
 
+HONEST_WIDGET_PARTS = (
+    "<img src = 'data:image/png;base64,AAAA'>",
+    "<svg><defs><linearGradient id='g'/></defs><use href='#dot'/>"
+    "<rect fill='url(#g)' width='4' height='4'/></svg>",
+    "<p>HTTP: запрос и ответ. Цикл fetch-decode-execute.</p>",
+    "<script>let location = 0; const box = {top: {open: 1}}; box.top.open += location;",
+    "const src = 'abc'; if (src == 'abc') location = 1;",
+    "document.createElementNS('http://www.w3.org/1999/xhtml', 'div');</script>",
+)
+
+
 def widget_block(block_id: str = "widget", **content_changes: object) -> dict:
     content = {
         "title": "Counter",
@@ -74,6 +85,11 @@ class WidgetContentTests(TestCase):
             "beacon": {"html": "<script>navigator.sendBeacon('/x')</script>"},
             "cookie": {"html": "<script>alert(document.cookie)</script>"},
             "popup": {"html": "<script>window.open('x')</script>"},
+            "anchor link": {"html": "<a href='#top'>Top</a>"},
+            "link from script": {"html": "<script>link.href = '#top'</script>"},
+            "data script": {"html": "<script src='data:text/javascript,alert(1)'></script>"},
+            "eval": {"html": "<script>new Function('return 1')()</script>"},
+            "document write": {"html": "<script>document.write('<p>x</p>')</script>"},
             "nested frame": {"html": "<iframe></iframe>"},
             "too long": {"html": "x" * (MAX_WIDGET_HTML_LENGTH + 1)},
             "too low": {"height": 20},
@@ -84,10 +100,11 @@ class WidgetContentTests(TestCase):
             with self.subTest(reason=reason), self.assertRaises(ValidationError):
                 WidgetContent.model_validate(widget_block(**changes)["content"])
 
-    def test_allows_inline_data_and_anchors(self) -> None:
-        html = "<img src='data:image/png;base64,AAAA'><a href='#top'>Top</a>"
-        content = WidgetContent.model_validate(widget_block(html=html)["content"])
-        self.assertEqual(content.html, html)
+    def test_allows_inline_images_svg_references_and_honest_words(self) -> None:
+        for html in HONEST_WIDGET_PARTS:
+            with self.subTest(html=html):
+                content = WidgetContent.model_validate(widget_block(html=html)["content"])
+                self.assertEqual(content.html, html)
 
 
 class GeneratedWidgetTests(TestCase):
@@ -103,6 +120,7 @@ class GeneratedWidgetTests(TestCase):
             "answer phrase": widget_block(html="<p>The correct answer is a</p>"),
             "duplicate id": widget_block(block_id="choice"),
             "private field": {**widget_block(), "criteria": RUBRIC},
+            "revealing id": widget_block(block_id=RUBRIC, html=f"<p>{RUBRIC}</p>"),
         }
         for reason, widget in bad_widgets.items():
             blocks = lesson_blocks()
@@ -119,6 +137,13 @@ class GeneratedWidgetTests(TestCase):
             public, _ = validate_generated_lesson(blocks, ASSESSMENTS)
         self.assertEqual([block.type for block in public].count("widget"), 1)
         self.assertEqual(public[1].id, "widget")
+
+    def test_assessment_for_a_widget_is_dropped_with_the_lesson_kept(self) -> None:
+        widget_record = {"block_id": "widget", "evaluation_mode": "semantic",
+                         "criteria": {"rubric": "Uses the widget"}}
+        blocks, records = validate_generated_lesson(lesson_blocks(), ASSESSMENTS + [widget_record])
+        self.assertEqual([block.id for block in blocks], WITH_WIDGET)
+        self.assertNotIn("widget", {record.block_id for record in records})
 
     def test_widget_does_not_hide_invalid_exercises(self) -> None:
         with self.assertRaises(ValueError):

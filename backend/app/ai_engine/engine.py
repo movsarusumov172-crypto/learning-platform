@@ -265,22 +265,33 @@ MIN_REVEALING_TEXT_LENGTH = 8
 # The same rules are enforced by Backend (app/models/lesson.py): this module is loaded from its
 # own directory and cannot import Backend code. The client sandbox and CSP are the security
 # boundary; these patterns reject widgets that would try to load or send something.
-_SVG_NAMESPACE = re.compile(r"https?://www\.w3\.org/(?:2000/svg|1999/xlink)", re.IGNORECASE)
+# createElementNS() needs these namespace URIs; they are identifiers, not requests.
+_XML_NAMESPACE = re.compile(
+    r"https?://www\.w3\.org/(?:2000/svg|1999/xlink|1999/xhtml|1998/Math/MathML)",
+    re.IGNORECASE,
+)
 _FORBIDDEN_WIDGET_PATTERNS = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
-    r"\b(?:https?|wss?|javascript):",
-    # Relative URLs resolve against the lesson page, so only inline data and anchors are allowed.
-    r"\bsrc\s*=\s*(?![\"']?\s*data:)",
-    r"\bhref\s*=\s*(?![\"']?\s*#)",
-    r"\b(?:action|formaction|srcset|poster)\s*=",
-    r"url\(\s*(?![\"']?\s*(?:data:|#))",
+    r"\b(?:https?|wss?):\s*//",
+    r"\bjavascript:",
+    # Relative URLs resolve against the lesson page, so only inline images are allowed.
+    r"(?:\.|<[^>]*\s)src\s*=(?!=)(?!\s*[\"']?\s*data:image/)",
+    r"\bhref\s*=(?!=)(?!\s*[\"']?\s*#)",
+    # Even a "#id" link reloads the lesson page inside the frame, so widgets use buttons.
+    r"<\s*a\b[^>]*\bhref\b",
+    r"\.\s*href\s*=(?!=)",
+    r"(?<![\w-])(?:action|formaction|srcset|poster)\s*=",
+    r"url\((?!\s*[\"']?\s*(?:data:|#))",
     r"@import",
     r"<\s*(?:iframe|frame|object|embed|link|base|form|meta)\b",
-    r"\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b",
+    r"\bfetch\s*\(",
+    r"\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b",
     r"\bimport\s*\(",
+    # The widget CSP has no 'unsafe-eval', so such code would never run.
+    r"\beval\s*\(|\bnew\s+Function\b",
     r"\b(?:localStorage|sessionStorage|indexedDB)\b",
-    r"\bdocument\s*\.\s*cookie\b",
-    r"\b(?:window|self|top|parent|globalThis)\s*\.\s*(?:open|location)\b",
-    r"\blocation\s*(?:\.\s*(?:href|assign|replace)\b|=)",
+    r"\bdocument\s*\.\s*(?:cookie|write)",
+    r"(?<![\w.])(?:window|self|top|parent|globalThis|document)\s*\.\s*(?:open|location)\b",
+    r"(?<![\w.])location\s*\.\s*(?:href|assign|replace)\b",
 ))
 _ANSWER_PHRASE = re.compile(r"правильн\w*\s+ответ|correct\s+answer", re.IGNORECASE)
 
@@ -298,7 +309,7 @@ def _check_widget_content(content: dict) -> None:
     height = content["height"]
     if type(height) is not int or not MIN_WIDGET_HEIGHT <= height <= MAX_WIDGET_HEIGHT:
         raise ValueError("Widget height is out of range")
-    searchable = _SVG_NAMESPACE.sub("", content["html"])
+    searchable = _XML_NAMESPACE.sub("", content["html"])
     if any(pattern.search(searchable) for pattern in _FORBIDDEN_WIDGET_PATTERNS):
         raise ValueError("Widget references the network or browser storage")
 
@@ -426,10 +437,12 @@ WIDGET_INSTRUCTIONS = (
     "пользоваться, до 300 символов, html: фрагмент содержимого body с <style> и "
     f"<script>, не длиннее {MAX_WIDGET_HTML_LENGTH} символов, height: высота в "
     f"пикселях от {MIN_WIDGET_HEIGHT} до {MAX_WIDGET_HEIGHT}}}. Иначе не добавляй "
-    "widget. Виджет работает без сети: без внешних ссылок, src и href, кроме data: "
-    "и #, без fetch, XMLHttpRequest, WebSocket, @import, localStorage, cookie, форм "
-    "и iframe. В атрибутах HTML используй одинарные кавычки. Виджет иллюстрирует "
-    "теорию и не решает задания урока, не подсказывает их ответы."
+    "widget. Виджет работает без сети: без внешних ссылок и тега <a> (для переходов "
+    "используй кнопки), src только data:image, без fetch, XMLHttpRequest, WebSocket, "
+    "eval, new Function, @import, localStorage, cookie, форм и iframe. В атрибутах "
+    "HTML используй одинарные кавычки. Виджет иллюстрирует "
+    "теорию и не решает задания урока, не подсказывает их ответы. Для widget "
+    "не создавай запись в assessments."
 )
 
 
@@ -483,7 +496,21 @@ def _split_widgets(result: dict) -> tuple[dict, list[tuple[int, object]]]:
     ]
     positions = {position for position, _ in widgets}
     rest = [block for position, block in enumerate(blocks) if position not in positions]
-    return {**result, "blocks": rest}, widgets
+    lesson = {**result, "blocks": rest}
+    # A widget is not an exercise; a model "assessment" for it is dropped together with it.
+    widget_ids = {widget["id"] for _, widget in widgets if isinstance(widget.get("id"), str)}
+    exercise_ids = {
+        block["id"] for block in rest
+        if isinstance(block, dict) and isinstance(block.get("id"), str)
+    }
+    assessments = result.get("assessments")
+    if isinstance(assessments, list):
+        lesson["assessments"] = [
+            record for record in assessments
+            if not isinstance(record, dict)
+            or record.get("block_id") not in widget_ids - exercise_ids
+        ]
+    return lesson, widgets
 
 
 def _with_safe_widget(lesson: dict, widgets: list[tuple[int, object]]) -> dict:

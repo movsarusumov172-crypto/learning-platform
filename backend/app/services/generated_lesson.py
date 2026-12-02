@@ -28,7 +28,16 @@ def validate_generated_lesson(blocks: object, assessments: object) -> tuple[list
     public = BLOCKS.validate_python([
         block for index, block in enumerate(blocks) if index not in widget_positions
     ])
-    private = ASSESSMENTS.validate_python(assessments)
+    exercise_ids = {block.id for block in public}
+    widget_ids = {
+        widget_id for index in widget_positions
+        if isinstance(widget_id := blocks[index].get("id"), str) and widget_id not in exercise_ids
+    }
+    # A widget is not an exercise; a model "assessment" for it is dropped together with it.
+    private = [
+        record for record in ASSESSMENTS.validate_python(assessments)
+        if record.block_id not in widget_ids
+    ]
     block_ids = [block.id for block in public]
     if len(set(block_ids)) != len(block_ids):
         raise ValueError("Block IDs must be unique")
@@ -70,7 +79,7 @@ def _insert_safe_widgets(
         if widget is None:
             continue
         if len(accepted) == MAX_WIDGETS_PER_LESSON:
-            logger.warning("Dropped extra generated widget %s", widget.id)
+            logger.warning("Dropped an extra generated widget")
             continue
         accepted[position] = widget
         used_ids.add(widget.id)
@@ -89,7 +98,7 @@ def _insert_safe_widgets(
 def _accept_widget(
     raw_block: object, used_ids: set[str], revealing_texts: list[str]
 ) -> WidgetBlock | None:
-    # Log only the reason: the markup itself may contain the leaked answer.
+    # Log only fixed reasons: the markup and even the model-chosen ID may contain an answer.
     try:
         widget = WIDGET.validate_python(raw_block)
     except ValidationError as error:
@@ -98,10 +107,10 @@ def _accept_widget(
         )
         return None
     if widget.id in used_ids:
-        logger.warning("Dropped generated widget %s: its ID is already used", widget.id)
+        logger.warning("Dropped a generated widget: its ID is already used")
         return None
     if _reveals_answer(widget, revealing_texts):
-        logger.warning("Dropped generated widget %s: it may reveal an answer", widget.id)
+        logger.warning("Dropped a generated widget: it may reveal an answer")
         return None
     return widget
 

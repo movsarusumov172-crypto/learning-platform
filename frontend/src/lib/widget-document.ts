@@ -3,8 +3,9 @@
  *
  * The iframe runs with sandbox="allow-scripts" and without allow-same-origin, so the widget
  * gets an opaque origin: no access to the lesson page, its cookies or storage. The CSP below
- * additionally blocks every network request. Model markup is only ever placed inside <body>,
- * after the policy, so it cannot weaken it.
+ * blocks network requests from this document. A navigation of the frame would leave this CSP
+ * behind, so the lesson page forbids it with `frame-src 'none'` (see next.config.ts).
+ * Model markup is only ever placed inside <body>, after the policy, so it cannot weaken it.
  */
 
 export const WIDGET_MESSAGE_SOURCE = "lesson-widget";

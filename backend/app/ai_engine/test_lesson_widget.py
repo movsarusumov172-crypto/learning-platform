@@ -96,6 +96,9 @@ class LessonWidgetTests(unittest.IsolatedAsyncioTestCase):
             "storage": widget_block(html="<script>localStorage.setItem('a', 1)</script>"),
             "navigation": widget_block(html="<script>window.location = 'x'</script>"),
             "form": widget_block(html="<form><button>Отправить</button></form>"),
+            "anchor link": widget_block(html="<a href='#step'>Дальше</a>"),
+            "eval": widget_block(html="<script>eval('1 + 1')</script>"),
+            "document write": widget_block(html="<script>document.write('x')</script>"),
             "too long": widget_block(html="<p>" + "x" * MAX_WIDGET_HTML_LENGTH + "</p>"),
             "too high": widget_block(height=2000),
             "height as text": widget_block(height="240"),
@@ -128,6 +131,17 @@ class LessonWidgetTests(unittest.IsolatedAsyncioTestCase):
         result, _ = await self.generate(self.lesson)
         self.assertEqual(result, self.lesson)
 
+    async def test_assessment_for_a_widget_is_dropped_with_the_lesson_kept(self) -> None:
+        self.lesson["assessments"].append({
+            "block_id": "widget", "evaluation_mode": "semantic",
+            "criteria": {"rubric": "Пользуется виджетом"},
+        })
+        result, provider = await self.generate(self.lesson)
+        self.assertEqual([block["id"] for block in result["blocks"]],
+                         ["theory", "widget", "choice", "text", "practice"])
+        self.assertNotIn("widget", {record["block_id"] for record in result["assessments"]})
+        self.assertIn("Для widget не создавай запись в assessments", provider.system_prompt)
+
     async def test_bad_widget_does_not_hide_invalid_exercises(self) -> None:
         self.lesson["assessments"].pop()
         with self.assertRaises(ProviderError):
@@ -152,7 +166,11 @@ class LessonWidgetTests(unittest.IsolatedAsyncioTestCase):
             )
 
     def test_public_block_validator_applies_widget_rules(self) -> None:
-        inline = "<img src='data:image/png;base64,AAAA'><a href='#top'>Наверх</a>"
+        inline = (
+            "<img src = 'data:image/png;base64,AAAA'><svg><use href='#dot'/></svg>"
+            "<p>HTTP: запрос. Цикл fetch-decode-execute.</p>"
+            "<script>let location = 0; box.top.open = location;</script>"
+        )
         for widget in (widget_block(), widget_block(html=inline)):
             with self.subTest(html=widget["content"]["html"]):
                 self.assertEqual(validate_public_blocks_json(json.dumps([widget]))[0], widget)

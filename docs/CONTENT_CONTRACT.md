@@ -131,11 +131,12 @@ it is not answerable and has no private assessment record.
 - `description`: non-empty, at most 300 characters; a text alternative shown under the widget.
 - `html`: non-empty, at most 3000 characters. A self-contained `<body>` fragment with inline
   `<style>` and `<script>`. It must not load or send anything: no `http(s)`, `ws(s)` or
-  `javascript:` URLs, no `src` other than `data:`, no `href` other than `#…`, no `url(...)` other
-  than `data:`/`#`, no `@import`, `fetch`, `XMLHttpRequest`, `WebSocket`, `EventSource`,
-  `sendBeacon`, dynamic `import()`, browser storage, cookies, navigation, forms, `iframe`,
-  `object`, `embed`, `link`, `base` or `meta`. SVG namespace URIs (`http://www.w3.org/2000/svg`)
-  are allowed.
+  `javascript:` URLs, no `src` other than `data:image/…`, no `<a href>` links (even `#…` reloads
+  the lesson page inside the frame; widgets use buttons), no other `href` than SVG `#id`
+  references, no `url(...)` other than `data:`/`#`, no `@import`, `fetch`, `XMLHttpRequest`,
+  `WebSocket`, `EventSource`, `sendBeacon`, dynamic `import()`, `eval`/`new Function`, browser
+  storage, cookies, `document.write`, navigation, forms, `iframe`, `object`, `embed`, `link`,
+  `base` or `meta`. XML namespace URIs for SVG, XLink, XHTML and MathML are allowed.
 - `height`: integer pixels from 160 to 560.
 
 Rules:
@@ -147,8 +148,13 @@ Rules:
   `allow-same-origin`, behind its own Content-Security-Policy
   (`default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;
   font-src data:; form-action 'none'; base-uri 'none'`). The client builds the document; model
-  markup goes only into `<body>`. The sandbox and CSP are the security boundary; the content
-  checks above only reject widgets that could not work offline.
+  markup goes only into `<body>`. Because a sandboxed frame may still navigate itself (and its
+  own CSP does not survive a navigation), the application pages send
+  `Content-Security-Policy: frame-src 'none'`, which blocks every navigation of the widget frame.
+  The sandbox and both policies are the security boundary; the content checks above only reject
+  widgets that could not work offline.
+- A widget is not an exercise: a generated assessment record for a widget ID is discarded and
+  never fails the lesson.
 - `widget` is not part of diagnostic lessons.
 
 ## Submission values

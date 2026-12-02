@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { RotateCcw, TriangleAlert } from "lucide-react";
 import { Button } from "@/components/ui";
 import type { BlockContent } from "@/lib/lesson-content";
@@ -15,19 +15,14 @@ const WIDGET_START_TIMEOUT_MS = 5000;
 
 type WidgetState = "starting" | "ready" | "failed" | "broken";
 
-export function WidgetBlock({
-  id,
-  content,
-}: {
-  id: string;
-  content: BlockContent["widget"];
-}) {
+export function WidgetBlock({ content }: { content: BlockContent["widget"] }) {
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [runCount, setRunCount] = useState(0);
   const [state, setState] = useState<WidgetState>("starting");
   const widgetDocument = useMemo(() => buildWidgetDocument(content.html), [content.html]);
   const height = clampWidgetHeight(content.height);
-  const descriptionId = `${id}-description`;
+  // The block ID comes from the model and may contain spaces, which break IDREF lists.
+  const descriptionId = useId();
 
   useEffect(() => {
     function handleMessage(event: MessageEvent) {

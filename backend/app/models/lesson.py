@@ -64,22 +64,33 @@ MAX_WIDGET_HEIGHT = 560
 
 # The sandbox and CSP on the client are the security boundary. These patterns only reject
 # widgets that would try to load or send something and therefore cannot work offline.
-SVG_NAMESPACE_PATTERN = re.compile(r"https?://www\.w3\.org/(?:2000/svg|1999/xlink)", re.IGNORECASE)
+# createElementNS() needs these namespace URIs; they are identifiers, not requests.
+XML_NAMESPACE_PATTERN = re.compile(
+    r"https?://www\.w3\.org/(?:2000/svg|1999/xlink|1999/xhtml|1998/Math/MathML)",
+    re.IGNORECASE,
+)
 FORBIDDEN_WIDGET_PATTERNS = tuple(re.compile(pattern, re.IGNORECASE) for pattern in (
-    r"\b(?:https?|wss?|javascript):",
-    # Relative URLs resolve against the lesson page, so only inline data and anchors are allowed.
-    r"\bsrc\s*=\s*(?![\"']?\s*data:)",
-    r"\bhref\s*=\s*(?![\"']?\s*#)",
-    r"\b(?:action|formaction|srcset|poster)\s*=",
-    r"url\(\s*(?![\"']?\s*(?:data:|#))",
+    r"\b(?:https?|wss?):\s*//",
+    r"\bjavascript:",
+    # Relative URLs resolve against the lesson page, so only inline images are allowed.
+    r"(?:\.|<[^>]*\s)src\s*=(?!=)(?!\s*[\"']?\s*data:image/)",
+    r"\bhref\s*=(?!=)(?!\s*[\"']?\s*#)",
+    # Even a "#id" link reloads the lesson page inside the frame, so widgets use buttons.
+    r"<\s*a\b[^>]*\bhref\b",
+    r"\.\s*href\s*=(?!=)",
+    r"(?<![\w-])(?:action|formaction|srcset|poster)\s*=",
+    r"url\((?!\s*[\"']?\s*(?:data:|#))",
     r"@import",
     r"<\s*(?:iframe|frame|object|embed|link|base|form|meta)\b",
-    r"\b(?:fetch|XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b",
+    r"\bfetch\s*\(",
+    r"\b(?:XMLHttpRequest|WebSocket|EventSource|sendBeacon|importScripts)\b",
     r"\bimport\s*\(",
+    # The widget CSP has no 'unsafe-eval', so such code would never run.
+    r"\beval\s*\(|\bnew\s+Function\b",
     r"\b(?:localStorage|sessionStorage|indexedDB)\b",
-    r"\bdocument\s*\.\s*cookie\b",
-    r"\b(?:window|self|top|parent|globalThis)\s*\.\s*(?:open|location)\b",
-    r"\blocation\s*(?:\.\s*(?:href|assign|replace)\b|=)",
+    r"\bdocument\s*\.\s*(?:cookie|write)",
+    r"(?<![\w.])(?:window|self|top|parent|globalThis|document)\s*\.\s*(?:open|location)\b",
+    r"(?<![\w.])location\s*\.\s*(?:href|assign|replace)\b",
 ))
 
 
@@ -87,7 +98,7 @@ def find_widget_violation(html: str) -> str | None:
     """Return a short reason why widget markup cannot run offline, or None if it can."""
     if len(html) > MAX_WIDGET_HTML_LENGTH:
         return "widget markup is too long"
-    searchable = SVG_NAMESPACE_PATTERN.sub("", html)
+    searchable = XML_NAMESPACE_PATTERN.sub("", html)
     for pattern in FORBIDDEN_WIDGET_PATTERNS:
         if pattern.search(searchable):
             return "widget markup references the network or browser storage"

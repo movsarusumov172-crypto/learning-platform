@@ -118,6 +118,42 @@ test("виджет работает в песочнице без доступа 
   await expect(page.getByLabel("Что хранит переменная?")).toBeVisible();
 });
 
+// String concatenation hides the URL from the backend checks; the browser must still block it.
+const ESCAPE_ATTEMPTS = [
+  { name: "якорная ссылка", html: "<a href='#step'>Уйти</a>", role: "link" },
+  {
+    name: "переход по адресу",
+    html: `<button onclick="location['hr' + 'ef'] = 'htt' + 'p://escape.test/frame'">Уйти</button>`,
+    role: "button",
+  },
+] as const;
+
+for (const attempt of ESCAPE_ATTEMPTS) {
+  test(`виджет не уводит свой фрейм: ${attempt.name}`, async ({ page, baseURL }) => {
+    const escapedRequests: string[] = [];
+    await page.route("http://escape.test/**", (route) => {
+      escapedRequests.push(route.request().url());
+      return route.fulfill({ body: "escaped" });
+    });
+    await openLessonWithWidget(page, attempt.html);
+    const widget = page.frameLocator(`iframe[title="${WIDGET_TITLE}"]`);
+    // The lesson page's frame-src policy is what stops the navigation; Chrome reports it.
+    const blockedByPolicy = page.waitForEvent("console", {
+      predicate: (message) => message.text().includes("frame-src 'none'"),
+    });
+    await widget.getByRole(attempt.role, { name: "Уйти" }).click();
+    await blockedByPolicy;
+
+    expect(escapedRequests).toEqual([]);
+    const childFrameUrls = page
+      .frames()
+      .filter((frame) => frame !== page.mainFrame())
+      .map((frame) => frame.url());
+    expect(childFrameUrls.filter((url) => url.startsWith(baseURL ?? "http"))).toEqual([]);
+    await expect(page).toHaveURL(new RegExp(`${LESSON_URL}$`));
+  });
+}
+
 test("сломанный виджет показывает понятное состояние и перезапускается", async ({ page }) => {
   await openLessonWithWidget(page, "<script>throw new Error('broken widget');</script>");
   const alert = page.getByRole("alert").filter({ hasText: "не запустился" });
