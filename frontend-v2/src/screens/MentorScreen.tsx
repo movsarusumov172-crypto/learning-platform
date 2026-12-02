@@ -1,5 +1,7 @@
 import { Send } from "lucide-react";
 import { useEffect, useState } from "react";
+import ReactMarkdown from "react-markdown";
+import remarkGfm from "remark-gfm";
 import { errorText } from "../api/http";
 import { askMentor, getMentorMessages } from "../api/learning";
 import type { LearningPath, MentorMessage } from "../api/types";
@@ -50,7 +52,14 @@ export function MentorScreen({ path }: { path: LearningPath | null }) {
           <div className="bubble ai">Привет! Я помогу тебе разобраться с {topic}.</div>
           {messages?.map((message, index) => (
             <div key={index} className={`bubble ${message.role === "learner" ? "user" : "ai"}`}>
-              {message.text}
+              {message.role === "mentor" ? (
+                // The model answers in Markdown; raw HTML in it is not rendered.
+                <div className="markdown">
+                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{message.text}</ReactMarkdown>
+                </div>
+              ) : (
+                message.text
+              )}
             </div>
           ))}
           {sending && <div className="bubble ai">Думаю над ответом…</div>}
