@@ -8,6 +8,7 @@ from app.config import Settings
 from app.main import create_app
 from app.database.connection import connect
 from test_learning_api import CREATE_PATH, CORRECT_ANSWERS
+from reference_snapshot import seed_reference_snapshot
 
 class ReviewTests(TestCase):
  def test_schedule_history_and_idempotence(self):
@@ -15,6 +16,7 @@ class ReviewTests(TestCase):
    settings=Settings(Path(root)/'test.db'); app=create_app(settings)
    with TestClient(app) as client:
     path=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); pid=path['id']; lesson=path['stages'][0]['lessons'][0]['id']
+    seed_reference_snapshot(settings.database_path, pid)
     client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start'); client.post(f'/api/v1/lessons/{lesson}/submissions',json={'answers':CORRECT_ANSWERS})
     self.assertEqual(client.get('/api/v1/reviews/due').json(),[])
     with connect(settings.database_path,write=True) as db: db.execute('UPDATE review_items SET due_at=unixepoch()-1')
@@ -35,6 +37,7 @@ class ReviewTests(TestCase):
    settings=Settings(Path(root)/'test.db'); app=create_app(settings)
    with TestClient(app) as client:
     path=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); pid=path['id']; lesson=path['stages'][0]['lessons'][0]['id']
+    seed_reference_snapshot(settings.database_path, pid)
     client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start'); client.post(f'/api/v1/lessons/{lesson}/submissions',json={'answers':CORRECT_ANSWERS})
     url=f'/api/v1/lessons/{lesson}/reviews/valid-name/attempts'
     for i,stage,days in ((0,1,4),(1,2,8),(2,2,8)):

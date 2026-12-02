@@ -1,0 +1,1002 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-01",
+    "path_id": "english-advanced",
+    "title": "Точность временной линии",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nТочность временной линии\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nPast Perfect отмечает событие раньше другой точки прошлого, когда порядок нужно прояснить. Past Perfect Continuous подчёркивает процесс до этой точки. Выбор зависит от того, важнее результат или длительность. Избыточное использование сложных времён может затруднять рассказ вместо уточнения."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "By noon, we had finished the report."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "We had been waiting for an hour when she arrived."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "When I arrived, they were eating."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь By the time I arrived, the meeting already started, сделав предшествование явным.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Точность временной линии» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши 80–100 слов о сорванной встрече: подготовка до неё, процесс ожидания и момент отмены.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-02",
+    "path_id": "english-advanced",
+    "title": "Смешанные условные",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСмешанные условные\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nСмешанное условное связывает разные временные планы. If I had studied ... I would know ... соединяет прошлое условие с настоящим результатом. Оба времени определяются смыслом, а не названием конструкции. Нужно явно понимать, когда причина и когда следствие."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "If I had slept, I wouldn't be tired now."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "If I were more careful, I wouldn't have made that mistake."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "If we had left earlier, we would be there now."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь If I studied harder last year, I would know more now, явно обозначив нереальное прошлое.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Смешанные условные» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши две смешанные условные фразы: прошлый выбор влияет на сейчас и постоянная черта повлияла на прошлый случай.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-03",
+    "path_id": "english-advanced",
+    "title": "Осторожность утверждений",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nОсторожность утверждений\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nMay, might, appears to и suggests выражают разную степень осторожности. Утверждение об исследовании не должно становиться сильнее данных: связь не доказывает причину. Академический тон — это точность границ вывода. Неуверенность нельзя добавлять механически к каждому предложению."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The data suggest a possible link."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "This may reflect a sampling bias."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The result does not establish causation."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь This survey proves the app causes better grades, если опрос выявил только связь.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Осторожность утверждений» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши 80–100 слов: 20 добровольцев сообщили об улучшении после курса, контрольной группы нет.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-04",
+    "path_id": "english-advanced",
+    "title": "Артикли и смысл контекста",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nАртикли и смысл контекста\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nВыбор a, the или нулевого артикля зависит от того, может ли читатель определить предмет и говорим ли мы о классе в целом. A researcher вводит одного исследователя, the researcher возвращает к известному. Обобщение с неисчисляемым information обычно не требует артикля."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "A student called. The student left a message."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Information is useful."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The information in this report is outdated."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь An information in this report is wrong.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Артикли и смысл контекста» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши абзац с первым упоминанием исследования и последующим возвращением к нему; добавь обобщение об информации.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-05",
+    "path_id": "english-advanced",
+    "title": "Причастные конструкции",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПричастные конструкции\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПричастная конструкция сокращает обстоятельственную часть, если её подразумеваемый субъект совпадает с субъектом главной части. Иначе возникает dangling modifier: выходит, что действие совершил не тот объект. Ясность важнее сокращения; полное придаточное часто безопаснее."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Walking home, I called Sam."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Having checked the file, Maria sent it."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Written in haste, the report contained errors."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь Walking into the room, the lights were bright.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Причастные конструкции» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Перепиши два предложения через причастную конструкцию: Maria checked the report. Then Maria sent it.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-06",
+    "path_id": "english-advanced",
+    "title": "Акцент и инверсия",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nАкцент и инверсия\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПосле отрицательного обстоятельства в начале предложения возможна инверсия вспомогательного глагола и подлежащего: Never have I.... Это средство формального акцента, а не обязательный стиль обычного письма. Если вспомогательного нет, в Simple появляется do/does/did."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Never have I seen such a result."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Only then did we understand the problem."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Rarely does she arrive late."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь Never I have seen this before.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Акцент и инверсия» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Перепиши We understood the risk only then с Only then в начале.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-07",
+    "path_id": "english-advanced",
+    "title": "Сжатие без потери смысла",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСжатие без потери смысла\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nРедактирование сокращает повторения, сохраняя условия, отрицания и степень уверенности. Часто полезно заменить цепочку существительных глаголом. Краткость не оправдывает исчезновение важного ограничения. После сокращения сравнивают каждый исходный факт с новым текстом."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: because"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Due to the fact that"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: decide"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Make a decision"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: модальность may должна сохраниться"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "It may reduce costs"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Сократи It is possible that the update may perhaps improve speed, не превращая предположение в факт.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Сжатие без потери смысла» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Сократи до 30 слов: The trial included 20 adults. It lasted two weeks. Participants reported better sleep. There was no control group.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-08",
+    "path_id": "english-advanced",
+    "title": "Аргумент и контраргумент",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nАргумент и контраргумент\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nУбедительный аргумент отделяет тезис от доказательств и рассматривает сильное возражение. However не исправляет логический разрыв. Ответ на возражение может ограничить тезис вместо отрицания неудобного факта. Источник, которого нет, нельзя выдумывать ради убедительности."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Claim: flexible hours can help some learners."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Objection: self-management is difficult."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Response: combine flexibility with weekly check-ins."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь аргумент Everyone learns better online because I like it.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Аргумент и контраргумент» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши 140–170 слов: стоит ли делать домашние задания необязательными; тезис, аргумент, сильное возражение, ответ.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-09",
+    "path_id": "english-advanced",
+    "title": "Деловые переговоры и тон",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nДеловые переговоры и тон\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nВ сложном письме полезно отделить признание позиции собеседника от собственного ограничения и предложения. Вежливый тон не должен скрывать отказ или делать неподтверждённое обещание. Условные формулировки позволяют предложить вариант, не утверждая согласие другой стороны."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I understand the deadline is important."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "We can deliver a draft on Friday, but not the final version."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "If Monday works for you, we can confirm the schedule."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь We guarantee Monday, если команда пока не проверила возможность.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Деловые переговоры и тон» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши 120–150 слов: клиент просит результат за 2 дня, реально нужно 5; предложи промежуточную версию.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-advanced-10",
+    "path_id": "english-advanced",
+    "title": "Итог: критическое редактирование",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИтог: критическое редактирование\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nРедактор отвечает одновременно за язык и точность. Исправление должно сохранить автора, временную линию, число участников и границы доказательства. Сначала выписывают проверяемые утверждения, затем меняют форму. Итоговый текст должен быть понятен без доступа к исходной черновой фразе."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: наблюдение"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Observed improvement"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: требует более сильного доказательства"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Proven effect"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: ещё не состоявшийся выпуск"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Planned release"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Отредактируй Our study with 12 volunteers prove that everyone will improve. Контроля не было, измеряли самоотчёт.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Итог: критическое редактирование» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши 150–180 слов для клиента о пробном курсе: 12 добровольцев, 2 недели, самоотчёт об улучшении, контроля нет.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  }
+]

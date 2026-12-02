@@ -109,7 +109,7 @@ export function CourseLessonPage({
           Повторить
         </Button>
       )}
-      {screen.kind === "lesson" && <LessonExercise lesson={screen.lesson} />}
+      {screen.kind === "lesson" && <LessonExercise key={screen.lesson.id} lesson={screen.lesson} />}
     </main>
   );
 }
@@ -201,7 +201,10 @@ function LessonExercise({ lesson }: { lesson: PublicLesson }) {
         )}
       </header>
       {interactive.length > 1 && <div className="step-mode-bar">
-        <div><strong>Задания по одному</strong><span>Проверим все ответы вместе в конце урока.</span></div>
+        <div>
+          <strong>Задания по одному</strong>
+          <span>Код можно проверить сразу под редактором. В конце заверши весь урок.</span>
+        </div>
         <button type="button" className="button button-secondary" aria-pressed={stepMode} onClick={() => setStepMode((value) => !value)}>{stepMode ? "Показать все" : "По одному"}</button>
       </div>}
       <form
@@ -212,6 +215,14 @@ function LessonExercise({ lesson }: { lesson: PublicLesson }) {
         }}
       >
         <LessonRenderer
+          context={{ pathId: lesson.path_id, lessonId: lesson.id }}
+          onPracticePassed={(id) => {
+            const index = interactive.findIndex((block) => block.id === id);
+            const next = interactive[index + 1];
+            if (!next) return;
+            if (stepMode) setStepIndex(index + 1);
+            else document.getElementById(`lesson-block-${next.id}`)?.focus();
+          }}
           blocks={stepMode ? lesson.blocks.filter((block) => !interactive.some((item) => item.id === block.id) || block.id === interactive[stepIndex]?.id) : lesson.blocks}
           answers={answers}
           feedback={result?.results}

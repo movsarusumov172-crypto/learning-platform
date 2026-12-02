@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from test_learning_api import CREATE_PATH, CORRECT_ANSWERS
+from reference_snapshot import seed_reference_snapshot
 
 class DashboardTests(TestCase):
  def test_dashboard_uses_real_course_progress_and_time(self):
@@ -12,6 +13,7 @@ class DashboardTests(TestCase):
    app=create_app(Settings(Path(root)/'test.db'))
    with TestClient(app) as client:
     p=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); pid=p['id']; lesson=p['stages'][0]['lessons'][0]['id']; second=p['stages'][0]['lessons'][1]['id']
+    seed_reference_snapshot(Path(root)/'test.db', pid)
     client.post(f'/api/v1/learning-paths/{pid}/time',json={'request_id':'1','seconds':42})
     client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start'); client.post(f'/api/v1/lessons/{lesson}/submissions',json={'answers':CORRECT_ANSWERS})
     d=client.get('/api/v1/dashboard').json()

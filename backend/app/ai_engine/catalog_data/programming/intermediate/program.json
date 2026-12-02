@@ -1,0 +1,97 @@
+{
+  "catalog_version": "2026-12-02",
+  "contract_version": "1.0",
+  "direction_id": "programming",
+  "current_level": "intermediate",
+  "title": "Python: Уже кое-что знаю",
+  "prerequisites": "Уверенное владение темами предыдущей программы; диагностика проверяет пробелы.",
+  "phases": [
+    "Цель",
+    "Объяснение",
+    "Три примера",
+    "Практика с поддержкой",
+    "Самостоятельная работа"
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Изменяемость и копирование / Словари и частоты",
+      "lessons": [
+        {
+          "id": "programming-intermediate-01",
+          "title": "Изменяемость и копирование",
+          "objective": "Напиши copy_rows(rows), копирующую список списков целых чисел с независимыми строками."
+        },
+        {
+          "id": "programming-intermediate-02",
+          "title": "Словари и частоты",
+          "objective": "Напиши frequencies(words), возвращающую частоты строк без изменения регистра."
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": "Параметры и чистые функции / Генераторы и ленивость",
+      "lessons": [
+        {
+          "id": "programming-intermediate-03",
+          "title": "Параметры и чистые функции",
+          "objective": "Напиши append_item(items, item), возвращающую новый список с добавленным элементом."
+        },
+        {
+          "id": "programming-intermediate-04",
+          "title": "Генераторы и ленивость",
+          "objective": "Напиши генератор positive(values), выдающий только числа >0."
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": "Исключения и валидация / Файлы и JSON",
+      "lessons": [
+        {
+          "id": "programming-intermediate-05",
+          "title": "Исключения и валидация",
+          "objective": "Напиши parse_count(text), принимающую строку с целым неотрицательным числом и возбуждающую ValueError иначе."
+        },
+        {
+          "id": "programming-intermediate-06",
+          "title": "Файлы и JSON",
+          "objective": "Напиши load_names(path), читающую UTF-8 JSON-массив строк; другие значения отклонять."
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": "Сортировка и группировка / Тесты по поведению",
+      "lessons": [
+        {
+          "id": "programming-intermediate-07",
+          "title": "Сортировка и группировка",
+          "objective": "Напиши rank(users), сортирующую словари по score убыванию и name возрастанию."
+        },
+        {
+          "id": "programming-intermediate-08",
+          "title": "Тесты по поведению",
+          "objective": "Напиши unittest-тесты для clamp(x,low,high): ограничение включительно, low>high даёт ValueError."
+        }
+      ]
+    },
+    {
+      "id": "stage-5",
+      "title": "Классы и инварианты / Мини-проект: отчёт по заказам",
+      "lessons": [
+        {
+          "id": "programming-intermediate-09",
+          "title": "Классы и инварианты",
+          "objective": "Напиши класс Counter с increment и read; у двух экземпляров независимые значения."
+        },
+        {
+          "id": "programming-intermediate-10",
+          "title": "Мини-проект: отчёт по заказам",
+          "objective": "Напиши totals_by_user(orders) и два теста: повтор пользователя и пустой список."
+        }
+      ]
+    }
+  ]
+}

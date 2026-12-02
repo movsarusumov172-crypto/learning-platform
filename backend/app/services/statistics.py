@@ -84,7 +84,7 @@ def statistics(path: Path, credentials: Credentials, path_id: str | None = None)
             else:
                 incorrect += 1
                 errors.append({
-                    "attempt_id": attempt["id"], "occurred_at": datetime.fromtimestamp(
+                    "attempt_id": str(attempt["id"]), "occurred_at": datetime.fromtimestamp(
                         attempt["created_at"], timezone.utc
                     ).isoformat().replace("+00:00", "Z"),
                     "path_id": key[0], "lesson_id": key[1], "lesson_title": attempt["lesson_title"],

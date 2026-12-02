@@ -1,0 +1,97 @@
+{
+  "catalog_version": "2026-12-02",
+  "contract_version": "1.0",
+  "direction_id": "english",
+  "current_level": "intermediate",
+  "title": "Английский язык: Уже кое-что знаю",
+  "prerequisites": "Уверенное владение темами предыдущей программы; диагностика проверяет пробелы.",
+  "phases": [
+    "Цель",
+    "Объяснение",
+    "Три примера",
+    "Практика с поддержкой",
+    "Самостоятельная работа"
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Past Simple и Present Perfect / Длительность и Continuous",
+      "lessons": [
+        {
+          "id": "english-intermediate-01",
+          "title": "Past Simple и Present Perfect",
+          "objective": "Напиши четыре предложения: два о завершённом вчера и два об опыте без точной даты."
+        },
+        {
+          "id": "english-intermediate-02",
+          "title": "Длительность и Continuous",
+          "objective": "Опиши обычный рабочий день и то, что происходит иначе сегодня, четырьмя предложениями."
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": "Количество и сравнение / Условные предложения",
+      "lessons": [
+        {
+          "id": "english-intermediate-03",
+          "title": "Количество и сравнение",
+          "objective": "Напиши четыре предложения с fewer books, less time, a few questions и a little help."
+        },
+        {
+          "id": "english-intermediate-04",
+          "title": "Условные предложения",
+          "objective": "Напиши одно реалистичное условие на завтра и одно воображаемое про свободный год."
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": "Модальные обязанности и советы / Пассивный залог",
+      "lessons": [
+        {
+          "id": "english-intermediate-05",
+          "title": "Модальные обязанности и советы",
+          "objective": "Напиши правило безопасности, совет по учёбе и действие, которое делать необязательно."
+        },
+        {
+          "id": "english-intermediate-06",
+          "title": "Пассивный залог",
+          "objective": "Перепиши в пассиве: They check the files daily. They deleted the file yesterday."
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": "Косвенная речь / Связный абзац",
+      "lessons": [
+        {
+          "id": "english-intermediate-07",
+          "title": "Косвенная речь",
+          "objective": "Передай вчерашние слова Anna: I am tired. I will call you tomorrow. Сообщение передаётся сегодня."
+        },
+        {
+          "id": "english-intermediate-08",
+          "title": "Связный абзац",
+          "objective": "Напиши абзац из 5 предложений о пользе коротких учебных занятий: тезис, причина, пример, ограничение, вывод."
+        }
+      ]
+    },
+    {
+      "id": "stage-5",
+      "title": "Рабочая переписка / Итог: объяснить и договориться",
+      "lessons": [
+        {
+          "id": "english-intermediate-09",
+          "title": "Рабочая переписка",
+          "objective": "Напиши письмо: попроси перенести встречу с понедельника на вторник 15:00 и запроси подтверждение."
+        },
+        {
+          "id": "english-intermediate-10",
+          "title": "Итог: объяснить и договориться",
+          "objective": "Напиши 100–130 слов: заказ пришёл вчера, один предмет повреждён, попроси замену и уточни срок."
+        }
+      ]
+    }
+  ]
+}

@@ -51,7 +51,7 @@ class PublishedEngineTests(TestCase):
         self.assertEqual(created.status_code, 201)
         path = created.json()
         stage = path["stages"][0]
-        self.assertEqual(len(stage["lessons"]), 10)
+        self.assertEqual(sum(len(item["lessons"]) for item in path["stages"]), 10)
         first, next_lesson = stage["lessons"][:2]
         blocks, assessments = self.engine.generate_lesson(
             LessonContext("programming-intro", "Python", "beginner", "Learn Python")

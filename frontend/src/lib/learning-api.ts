@@ -34,10 +34,15 @@ export type SubmissionResult = {
 };
 
 const errorMessages: Record<string, string> = {
+  workspace_unavailable: "Не удалось подготовить редактор. Попробуй загрузить его ещё раз.",
+  workspace_busy: "Сервис готовит другие задания. Через несколько секунд повтори загрузку.",
+  workspace_not_supported: "Для этого задания редактор Python недоступен.",
   generation_unavailable:
     "Курс по этой теме пока недоступен. Выбери готовое направление из каталога или попробуй позже.",
   assessment_unavailable:
     "Проверка ответов временно недоступна. Ответы остались в форме.",
+  diagnostic_unavailable:
+    "AI-проверка знаний временно недоступна. Ответы остались в форме; попробуй позже.",
   guest_session_required:
     "Гостевая сессия закончилась. Создай новый маршрут, чтобы продолжить.",
   path_not_found: "Курс не найден в этой гостевой сессии.",
@@ -48,7 +53,6 @@ const errorMessages: Record<string, string> = {
   diagnostic_required: "Сначала заверши обязательную проверку знаний.",
   diagnostic_choice_required: "Выбери, как продолжить проверку знаний.",
   diagnostic_completed: "Эта проверка уже завершена.",
-  diagnostic_unavailable: "Проверка знаний временно недоступна. Попробуй ещё раз позже.",
   invalid_answers:
     "Сервис не смог принять ответы. Проверь их и попробуй снова.",
   incomplete_submission: "Ответь на все задания перед проверкой.",
@@ -165,7 +169,7 @@ export function isLessonBlock(value: unknown): value is LessonBlock {
   }
 }
 
-async function request(
+export async function request(
   url: string,
   signal: AbortSignal,
   options?: { method: "POST"; body?: object; timeoutMs?: number },

@@ -1,0 +1,656 @@
+{
+  "easy": [
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-easy-1",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: easy, вариант 1",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Представиться: I am». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Представиться: I am». Прочитай пример: I am Anna. => Меня зовут Анна.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Предметы и a/an». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Предметы и a/an». Прочитай пример: a book => одна книга. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Множественное число». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Множественное число». Прочитай пример: one book — two books. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Present Simple: обычные действия». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-easy-2",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: easy, вариант 2",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Present Simple: обычные действия». Прочитай пример: I read every day.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Вопросы и отрицания». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Вопросы и отрицания». Прочитай пример: Do you work here?. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Место и there is/are». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Место и there is/are». Прочитай пример: There is a book on the table.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Способности и can». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Способности и can». Прочитай пример: I can swim.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-easy-3",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: easy, вариант 3",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Past Simple: завершённое прошлое». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Past Simple: завершённое прошлое». Прочитай пример: I visited my friend yesterday.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Планы с going to». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Планы с going to». Прочитай пример: I'm going to study tonight.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "text_input",
+          "content": {
+            "prompt": "Коротко объясни основное правило темы «Итог: письмо о себе». Достаточно одного-двух предложений, длинное решение не требуется.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "text_input",
+          "content": {
+            "prompt": "Тема «Итог: письмо о себе». Прочитай пример: I'm Lena, and I'm a student.. Объясни, какое правило он показывает. Ответь кратко.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "text_input",
+          "content": {
+            "prompt": "Назови по одному правилу из тем «Планы с going to» и «Итог: письмо о себе». Объясни кратко, в какой задаче каждое из них полезно.",
+            "multiline": true,
+            "placeholder": "Короткий ответ своими словами"
+          }
+        }
+      ]
+    }
+  ],
+  "normal": [
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-normal-1",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: normal, вариант 1",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I is Alex. Напиши целое предложение.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Представься по-английски двумя предложениями: имя и статус студента. Имя можно придумать.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I have an book.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши три предложения I have ...: про книгу, яблоко и зонт.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь Two child is here.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши три фразы о двух книгах, трёх коробках и двух детях.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь He work every day.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-normal-2",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: normal, вариант 2",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши три предложения о привычках: одно с I, одно с she, одно с they.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь Does she likes coffee?",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши вопрос о том, любит ли друг чай, и отрицание от первого лица про кофе.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь There is two books on the table.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Опиши комнату тремя предложениями, используя there is, there are и under.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь She can to swim.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши два своих умения и одно действие, которое пока не умеешь делать.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-normal-3",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: normal, вариант 3",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь Did you went home yesterday?",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши три предложения о вчерашнем дне: действие, отрицание и вопрос.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь We going to study tomorrow.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши два плана на выходные и один вопрос другу о его планах.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь письмо: I is Max. Yesterday I go home. Tomorrow I going to study.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши 5–6 предложений новому знакомому: представься, расскажи о привычке, вчерашнем событии и плане.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Итоговая проверка, две независимые части.\n1. Напиши два плана на выходные и один вопрос другу о его планах.\n2. Напиши 5–6 предложений новому знакомому: представься, расскажи о привычке, вчерашнем событии и плане.\nПокажи обе части и проверь результаты.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    }
+  ],
+  "hard": [
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-hard-1",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: hard, вариант 1",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши знакомство из четырёх реплик для двух людей, включая приветствие и ответ.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I is Alex. Напиши целое предложение.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Опиши два предмета, используя a useful tool и an hour как модель разных звуков.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь I have an book.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Составь четыре предложения о классе, где есть один учитель и трое детей; используй is и are.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь Two child is here.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Опиши распорядок друга в четырёх предложениях, используя usually и every day без смены лица.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-hard-2",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: hard, вариант 2",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь He work every day.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши диалог из четырёх реплик с вопросом do/does, коротким ответом и уточнением.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь Does she likes coffee?\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Опиши схему: стол у окна, две книги на столе, сумка под столом; затем задай вопрос о книгах.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь There is two books on the table.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши вежливую просьбу о помощи и ответ, предлагающий конкретное действие; отличи просьбу от способности.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь She can to swim.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    },
+    {
+      "contract_version": "1.0",
+      "id": "english-beginner-hard-3",
+      "path_id": "english-beginner",
+      "title": "Проверка знаний: hard, вариант 3",
+      "status": "not_started",
+      "blocks": [
+        {
+          "id": "question-1",
+          "type": "practice",
+          "content": {
+            "prompt": "Напиши короткий рассказ из пяти предложений с went, visited и didn't; соблюдай последовательность событий.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-2",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь Did you went home yesterday?\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-3",
+          "type": "practice",
+          "content": {
+            "prompt": "Составь четыре предложения, различающие привычку every Sunday и конкретный план на this Sunday.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-4",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь We going to study tomorrow.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-5",
+          "type": "practice",
+          "content": {
+            "prompt": "Ответь на письмо друга: он свободен в субботу, ты только в воскресенье; предложи встречу и объясни причину.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-6",
+          "type": "practice",
+          "content": {
+            "prompt": "Исправь письмо: I is Max. Yesterday I go home. Tomorrow I going to study.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        },
+        {
+          "id": "question-7",
+          "type": "practice",
+          "content": {
+            "prompt": "Итоговая проверка, две независимые части.\n1. Составь четыре предложения, различающие привычку every Sunday и конкретный план на this Sunday.\n2. Ответь на письмо друга: он свободен в субботу, ты только в воскресенье; предложи встречу и объясни причину.\nПокажи обе части и проверь результаты.",
+            "language": "text",
+            "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+          }
+        }
+      ]
+    }
+  ]
+}

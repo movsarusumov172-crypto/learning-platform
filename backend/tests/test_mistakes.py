@@ -7,6 +7,7 @@ from app.config import Settings
 from app.main import create_app
 from app.database.connection import connect
 from test_learning_api import CREATE_PATH, CORRECT_ANSWERS
+from reference_snapshot import seed_reference_snapshot
 
 class MistakesTests(TestCase):
  def test_retry_is_isolated_persistent_and_idempotent(self):
@@ -14,6 +15,7 @@ class MistakesTests(TestCase):
    settings=Settings(Path(root)/'test.db'); app=create_app(settings)
    with TestClient(app) as client:
     path=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); lesson=path['stages'][0]['lessons'][0]['id']; pid=path['id']
+    seed_reference_snapshot(settings.database_path, pid)
     client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start')
     wrong=[{'block_id':'valid-name','value':{'option_id':'a'}},*CORRECT_ANSWERS[1:]]
     self.assertEqual(client.post(f'/api/v1/lessons/{lesson}/submissions',json={'answers':wrong}).status_code,200)
@@ -40,6 +42,7 @@ class MistakesTests(TestCase):
    settings=Settings(Path(root)/'test.db'); app=create_app(settings)
    with TestClient(app) as client:
     path=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); lesson=path['stages'][0]['lessons'][0]['id']; pid=path['id']
+    seed_reference_snapshot(settings.database_path, pid)
     client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start')
     wrong=[{'block_id':'valid-name','value':{'option_id':'a'}},*CORRECT_ANSWERS[1:]]
     client.post(f'/api/v1/lessons/{lesson}/submissions',json={'answers':wrong})
@@ -62,6 +65,7 @@ class MistakesTests(TestCase):
    settings=Settings(Path(root)/'test.db'); app=create_app(settings)
    with TestClient(app) as client:
     path=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); lesson=path['stages'][0]['lessons'][0]['id']; pid=path['id']
+    seed_reference_snapshot(settings.database_path, pid)
     client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start'); submit=f'/api/v1/lessons/{lesson}/submissions'
     wrong=[{'block_id':'valid-name','value':{'option_id':'a'}},{'block_id':'example-name','value':{'text':'wrong'}},CORRECT_ANSWERS[2]]
     corrected=[CORRECT_ANSWERS[0],wrong[1],wrong[2]]
@@ -119,6 +123,7 @@ class MistakesTests(TestCase):
    app=create_app(settings)
    with TestClient(app) as client:
     path=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); lesson=path['stages'][0]['lessons'][0]['id']; pid=path['id']
+    seed_reference_snapshot(settings.database_path, pid)
     client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start')
     wrong=[{'block_id':'valid-name','value':{'option_id':'a'}},*CORRECT_ANSWERS[1:]]
     client.post(f'/api/v1/lessons/{lesson}/submissions',json={'answers':wrong})

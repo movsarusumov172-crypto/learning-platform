@@ -88,6 +88,21 @@ class HintProvider:
 
 
 class LearningOperationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_assessment_reserves_budget_for_provider_reasoning(self) -> None:
+        class ReasoningProvider:
+            async def generate(
+                self, *, system_prompt: str, user_data: str, max_output_tokens: int
+            ) -> str:
+                if max_output_tokens <= 128:
+                    raise ProviderError("Provider response was incomplete")
+                return '{"is_correct": true}'
+
+        result = await evaluate_answer(
+            ReasoningProvider(), question="Объясни ошибку кода", answer="Объяснение",
+            criteria="Верно объяснена причина ошибки.",
+        )
+        self.assertTrue(result)
+
     async def test_course_validates_draft(self) -> None:
         response = {
             "title": "Python",

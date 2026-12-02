@@ -11,16 +11,13 @@ from pydantic import Field, ValidationError
 
 from app.models import ContractModel
 from app.models.learning import CreatePath, LearningPath, MapLesson, MapStage, Progress
-from app.models.lesson import PublicLesson
+from app.models.lesson import PublicBlock, PublicLesson
 from app.models.submission import BlockResult, Score, SubmissionResult, validate_submission
 from app.services.directions import catalog_topic, starter_direction_for_topic
 from app.services.errors import ApiError
 from app.services.lesson_engine import LessonEngine, PrivateAssessment
 from app.services.published_engine import PublishedEngineCourse
-from app.services.starter_courses import starter_lessons
-from app.services.reference_course import (
-    COURSE_TITLE, DIRECTION_ID, STAGE_TITLE,
-)
+from app.services.starter_courses import StarterStage, starter_program
 
 ANSWERABLE = {"multiple_choice", "text_input", "practice"}
 
@@ -57,7 +54,12 @@ def checked_course(value: object) -> CourseDraft:
         ) from None
 
 
-def save_content(connection: Connection, lesson_id: str, blocks: list, assessments: list) -> None:
+def save_content(
+    connection: Connection,
+    lesson_id: str,
+    blocks: list[PublicBlock],
+    assessments: list[PrivateAssessment],
+) -> None:
     connection.executemany(
         "INSERT INTO lesson_blocks (lesson_id, block_id, position, public_json) VALUES (?, ?, ?, ?)",
         [(lesson_id, block.id, index, block.model_dump_json(exclude_none=True))
@@ -67,6 +69,28 @@ def save_content(connection: Connection, lesson_id: str, blocks: list, assessmen
         "INSERT INTO assessment_records (lesson_id, block_id, private_json) VALUES (?, ?, ?)",
         [(lesson_id, record.block_id, record.model_dump_json()) for record in assessments],
     )
+
+
+def save_starter_stage(
+    connection: Connection, path_id: str, position: int, stage: StarterStage
+) -> None:
+    stage_id = uuid4().hex
+    connection.execute(
+        "INSERT INTO stages (id, path_id, position, title) VALUES (?, ?, ?, ?)",
+        (stage_id, path_id, position, stage.title),
+    )
+    for lesson_position, lesson in enumerate(stage.lessons):
+        lesson_id = uuid4().hex
+        connection.execute(
+            "INSERT INTO lessons (id, stage_id, position, title, objective) VALUES (?, ?, ?, ?, ?)",
+            (lesson_id, stage_id, lesson_position, lesson.title, lesson.objective),
+        )
+        first = position == 0 and lesson_position == 0
+        connection.execute(
+            "INSERT INTO lesson_progress (lesson_id, status) VALUES (?, ?)",
+            (lesson_id, "available" if first else "locked"),
+        )
+        save_content(connection, lesson_id, lesson.blocks, lesson.assessments)
 
 
 def require_path(connection: Connection, owner: int, path_id: str) -> Row:
@@ -152,23 +176,8 @@ class LearningService:
         if direction_id is None or topic is None:
             raise ApiError(404, "direction_not_found", "Direction or specialization not found.")
 
-        path_id, stage_id = uuid4().hex, uuid4().hex
-        snapshots = []
-        for starter in starter_lessons(direction_id):
-            lesson = PublicLesson.model_validate({
-                "contract_version": "1.0", "id": uuid4().hex, "path_id": path_id,
-                "title": starter.title, "status": "not_started",
-                "blocks": [block.model_dump(exclude_none=True) for block in starter.blocks],
-            })
-            answerable_ids = {block.id for block in lesson.blocks if block.type in ANSWERABLE}
-            if (
-                not answerable_ids
-                or {record.block_id for record in starter.assessments} != answerable_ids
-                or len(starter.assessments) != len(answerable_ids)
-            ):
-                raise RuntimeError("Private criteria must match every answerable block exactly once")
-            snapshots.append((lesson, starter.assessments))
-
+        program = starter_program(direction_id, request.current_level)
+        path_id = uuid4().hex
         new_token = None
         with connect(self.database_path, write=True) as connection:
             owner = learning_owner(connection, credentials)
@@ -176,33 +185,14 @@ class LearningService:
                 owner, new_token = new_guest(connection)
 
             connection.execute(
-                """INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
-                (path_id, owner, COURSE_TITLE if direction_id == DIRECTION_ID else topic, topic,
-                 request.current_level, request.learning_goal),
+                "INSERT INTO learning_paths "
+                "(id, guest_id, title, topic, current_level, learning_goal, diagnostic_level) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (path_id, owner, program.title, topic, request.current_level, request.learning_goal,
+                 request.diagnostic_level),
             )
-            connection.execute(
-                "INSERT INTO stages (id, path_id, position, title) VALUES (?, ?, 0, ?)",
-                (stage_id, path_id, STAGE_TITLE if direction_id == DIRECTION_ID else "Основы"),
-            )
-            for position, (lesson, assessments) in enumerate(snapshots):
-                connection.execute(
-                    "INSERT INTO lessons (id, stage_id, position, title) VALUES (?, ?, ?, ?)",
-                    (lesson.id, stage_id, position, lesson.title),
-                )
-                connection.execute(
-                    "INSERT INTO lesson_progress (lesson_id, status) VALUES (?, ?)",
-                    (lesson.id, "available" if position == 0 else "locked"),
-                )
-                connection.executemany(
-                    "INSERT INTO lesson_blocks (lesson_id, block_id, position, public_json) VALUES (?, ?, ?, ?)",
-                    [(lesson.id, block.id, index, block.model_dump_json(exclude_none=True))
-                     for index, block in enumerate(lesson.blocks)],
-                )
-                connection.executemany(
-                    "INSERT INTO assessment_records (lesson_id, block_id, private_json) VALUES (?, ?, ?)",
-                    [(lesson.id, record.block_id, record.model_dump_json()) for record in assessments],
-                )
+            for position, stage in enumerate(program.stages):
+                save_starter_stage(connection, path_id, position, stage)
             response = map_path(require_path(connection, owner, path_id), path_lessons(connection, path_id))
         return response, new_token
 
@@ -228,9 +218,11 @@ class LearningService:
             if owner is None:
                 owner, new_token = new_guest(connection)
             connection.execute(
-                "INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (path_id, owner, course.title, topic, request.current_level, request.learning_goal),
+                "INSERT INTO learning_paths "
+                "(id, guest_id, title, topic, current_level, learning_goal, diagnostic_level) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (path_id, owner, course.title, topic, request.current_level, request.learning_goal,
+                 request.diagnostic_level),
             )
             for stage_index, stage in enumerate(course.stages):
                 stage_id = uuid4().hex
@@ -292,10 +284,13 @@ class LearningService:
             return progress_for(path_lessons(connection, path_id))
 
     def start_lesson(self, credentials: Credentials, path_id: str, lesson_id: str) -> PublicLesson:
+        from app.services.diagnostic_state import require_lesson_access
+
         with connect(self.database_path) as connection:
             lesson = owned_lesson(connection, require_learning_owner(connection, credentials), lesson_id)
             if lesson is None or lesson["path_id"] != path_id:
                 raise ApiError(404, "lesson_not_found", "Lesson not found.")
+            require_lesson_access(connection, credentials, path_id)
             if lesson["status"] == "locked":
                 raise ApiError(409, "lesson_locked", "Complete the previous lesson first.")
             if lesson["status"] == "completed":
@@ -334,6 +329,9 @@ class LearningService:
             return public_lesson(connection, lesson, "in_progress")
 
     def submit(self, credentials: Credentials, lesson_id: str, payload: object) -> SubmissionResult:
+        from app.models.workspace import ExerciseAddress
+        from app.services.exercise_workspace import cached_evaluation
+
         with connect(self.database_path) as connection:
             lesson = require_submittable_lesson(connection, credentials, lesson_id)
             public = public_lesson(connection, lesson, lesson["status"])
@@ -371,9 +369,20 @@ class LearningService:
                     "SELECT block_id, private_json FROM assessment_records WHERE lesson_id = ?", (lesson_id,)
                 )
             }
+            checked_blocks = {
+                block.id: cached_evaluation(
+                    connection, ExerciseAddress(lesson["path_id"], lesson_id, block.id),
+                    answers[block.id],
+                )
+                for block in blocks if block.type == "practice"
+            }
         # Published grading can make network calls. Close the read transaction before grading.
         results = []
         for block in blocks:
+            checked = checked_blocks.get(block.id)
+            if checked is not None:
+                results.append(checked)
+                continue
             evaluation = self.engine.evaluate_answer(block, answers[block.id], criteria[block.id])
             results.append(BlockResult(
                 block_id=block.id, is_correct=evaluation.is_correct,

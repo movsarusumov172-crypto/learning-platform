@@ -6,6 +6,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.main import create_app
 from test_learning_api import CREATE_PATH, CORRECT_ANSWERS
+from reference_snapshot import seed_reference_snapshot
 
 class GamificationTests(TestCase):
  def test_rewards_are_derived_from_unique_completed_lessons(self):
@@ -13,6 +14,7 @@ class GamificationTests(TestCase):
    settings=Settings(Path(root)/'test.db'); app=create_app(settings)
    with TestClient(app) as client:
     path=client.post('/api/v1/learning-paths',json=CREATE_PATH).json(); pid=path['id']; lesson=path['stages'][0]['lessons'][0]['id']
+    seed_reference_snapshot(settings.database_path, pid)
     self.assertEqual(client.get('/api/v1/gamification').json()['xp'],0)
     self.assertEqual(client.put('/api/v1/daily-goal',json={'lessons_per_day':2}).json()['daily_goal'],2)
     client.post(f'/api/v1/learning-paths/{pid}/lessons/{lesson}/start'); url=f'/api/v1/lessons/{lesson}/submissions'

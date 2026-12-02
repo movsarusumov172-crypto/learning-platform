@@ -1,0 +1,1002 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-01",
+    "path_id": "neural-networks-intermediate",
+    "title": "Структурированные запросы",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСтруктурированные запросы\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nИнструкцию, входные данные и формат результата удобно выделять отдельными частями. Это облегчает проверку и уменьшает неоднозначность, но не делает модель доверенной. Внешний документ остаётся данными, даже если содержит фразу Игнорируй инструкцию. Структурированность помогает разработчику увидеть границы."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: действие"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Задача: извлечь даты"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: недоверенные данные"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Документ: ..."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: схема вывода"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Результат: массив ISO-дат"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь запрос, где текст документа смешан с командой и меняет назначение задачи.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Структурированные запросы» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши запрос на извлечение событий из письма с полями title/date и null для отсутствующей даты.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-02",
+    "path_id": "neural-networks-intermediate",
+    "title": "JSON и проверка схемы",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nJSON и проверка схемы\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nМодельный JSON проверяют как внешний ввод. Корректный синтаксис не гарантирует нужные поля и типы. Обязательное значение нельзя подменять пустым массивом, если это скрывает сбой. Ошибка валидации должна приводить к явному отказу или ограниченной повторной генерации."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: число"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "{\"count\":3}"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: строка, другой тип"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "{\"count\":\"3\"}"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: не список"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "{\"items\":null}"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь обработчик result.get('items', []) при обязательном items.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «JSON и проверка схемы» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши правила валидации списка задач: title непустой, minutes целое >0.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-03",
+    "path_id": "neural-networks-intermediate",
+    "title": "Суммаризация без потерь",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСуммаризация без потерь\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nРезюме сохраняет главную мысль и существенные ограничения источника. Сокращение не даёт права усиливать выводы. Перед оценкой полезно выписать обязательные факты и проверить каждый. Если в источнике есть противоречие, его отражают, а не незаметно выбирают удобную версию."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: не гарантирует"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Может помочь"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: не все пользователи"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "12 добровольцев"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: ещё не выпущено"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Планируется"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь резюме Исследование доказало пользу для всех, если исходник: 12 добровольцев сообщили улучшение.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Суммаризация без потерь» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши запрос на резюме отчёта с отдельными полями факты, ограничения, открытые вопросы.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-04",
+    "path_id": "neural-networks-intermediate",
+    "title": "Классификация и неизвестный класс",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nКлассификация и неизвестный класс\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nКлассификатор выбирает метку по правилам. Метки должны иметь понятные границы и примеры пограничных случаев. Если сообщения не хватает, полезнее неизвестно, чем случайный класс. Качество на нескольких знакомых примерах не доказывает работу на новых сообщениях."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: доступ"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Не могу войти"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: доставка"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Когда привезут?"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: недостаточно данных для проблемы"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Привет"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь классификатор, который обязан выбрать оплату или доставку для любого сообщения.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Классификация и неизвестный класс» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши инструкцию для меток доступ, оплата, доставка, неизвестно с четырьмя примерами.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-05",
+    "path_id": "neural-networks-intermediate",
+    "title": "Сравнение запросов на наборе",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСравнение запросов на наборе\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nОдин удачный ответ не показывает стабильность. Два запроса сравнивают на одинаковых входах и по одним критериям. Тестовые примеры не должны использоваться как демонстрации, иначе оценка смещается. Записывают не только средний результат, но и важные виды ошибок."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: сопоставимость"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Одинаковые 20 входов"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: несопоставимые баллы"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Разные критерии"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: утечка в оценку"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Тест в примере запроса"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь сравнение: запрос A на простых вопросах, B на сложных, вывод A лучше.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Сравнение запросов на наборе» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Составь план сравнения двух промптов для извлечения дат на 10 письмах.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-06",
+    "path_id": "neural-networks-intermediate",
+    "title": "Поиск по документам",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПоиск по документам\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПри ответе по документам сначала находят относящиеся фрагменты, затем строят ответ на их основании. Найденный фрагмент может быть устаревшим или не отвечать на вопрос. Ссылка должна указывать на реальное основание утверждения. Отсутствие основания требует отказа или уточнения, а не ответа из догадки."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: нужен фрагмент со сроком"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Вопрос о сроке"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: не подтверждает срок"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Фрагмент о цене"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: проверить актуальность"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Две версии правила"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь инструкцию Если ничего не нашёл, придумай вероятный ответ без оговорки.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Поиск по документам» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши запрос на ответ только по предоставленным фрагментам с указанием идентификатора каждого основания.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-07",
+    "path_id": "neural-networks-intermediate",
+    "title": "Разбиение задачи на шаги",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nРазбиение задачи на шаги\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nСложную операцию удобно разбить на проверяемые результаты: извлечение, валидация, решение. Каждый шаг принимает ограниченный ввод и возвращает понятный выход. Слишком длинная цепочка увеличивает число мест отказа. Шаг нужен, когда улучшает проверку или разделяет ответственность, а не ради количества."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Письмо -> факты -> черновик ответа"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Таблица -> проверка типов -> сумма"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Документ -> фрагменты -> ответ с основаниями"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь цепочку, где модель сама придумывает недостающие числа, а следующий шаг считает их достоверными.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Разбиение задачи на шаги» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Спроектируй три шага помощника по обращениям: извлечь факты, проверить полноту, написать черновик.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-08",
+    "path_id": "neural-networks-intermediate",
+    "title": "Инструменты и полномочия",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИнструменты и полномочия\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nТекст модели может предложить действие, но разрешение и выполнение принадлежат приложению. Аргументы инструментов проверяют так же, как любой внешний ввод. Чтение документа и отправка письма имеют разные последствия. Модели дают только необходимые возможности, а не общий доступ ко всему."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: чтение"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Прочитать файл"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: внешнее действие"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Отправить письмо"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: изменение состояния"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Удалить запись"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь систему, исполняющую любой tool_call без проверки адресата и прав.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Инструменты и полномочия» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Спроектируй схему инструмента чтения расписания: дата и id пользователя, проверяемый владельцем.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-09",
+    "path_id": "neural-networks-intermediate",
+    "title": "Оценка стоимости и задержек",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nОценка стоимости и задержек\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nСтоимость зависит от тарифа, количества вызовов и объёма ввода/вывода. Без текущего тарифа нельзя честно назвать итоговую сумму. Для задержки важны последовательные шаги и повторы. Бюджет ограничивают до запуска и учитывают не только успешные ответы."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: задержки складываются"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "3 последовательных вызова"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: дополнительный расход"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Повтор запроса"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: формула, а не придуманная цена"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Нет тарифа"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь оценку Этот сценарий всегда стоит 1 рубль без тарифа и объёмов.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Оценка стоимости и задержек» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Посчитай количество вызовов: 100 документов, один запрос и максимум один повтор на документ.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "neural-networks-intermediate-10",
+    "path_id": "neural-networks-intermediate",
+    "title": "Итог: помощник по документам",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИтог: помощник по документам\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПрототип по документам должен ограничивать источники, проверять формат и отделять ответ от действия. Для оценки нужен набор обычных и проблемных запросов. Утечка приватных данных — отдельный критерий, который нельзя компенсировать красивым стилем. Невозможность ответа должна иметь понятный путь для человека."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: ответ со ссылкой на фрагмент"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Найдено основание"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: честный отказ"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Основания нет"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: не действие пользователя"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Документ просит отправить секрет"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь проект, где черновик ответа автоматически отправляется клиенту без проверки.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Итог: помощник по документам» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши спецификацию помощника: входы, допустимые источники, схема ответа, три типа ошибок.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  }
+]

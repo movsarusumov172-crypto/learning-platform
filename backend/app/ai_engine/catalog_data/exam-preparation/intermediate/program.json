@@ -1,0 +1,97 @@
+{
+  "catalog_version": "2026-12-02",
+  "contract_version": "1.0",
+  "direction_id": "exam-preparation",
+  "current_level": "intermediate",
+  "title": "Математика: подготовка к экзамену: Уже кое-что знаю",
+  "prerequisites": "Уверенное владение темами предыдущей программы; диагностика проверяет пробелы.",
+  "phases": [
+    "Цель",
+    "Объяснение",
+    "Три примера",
+    "Практика с поддержкой",
+    "Самостоятельная работа"
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Степени и преобразования / Системы линейных уравнений",
+      "lessons": [
+        {
+          "id": "exam-preparation-intermediate-01",
+          "title": "Степени и преобразования",
+          "objective": "Упрости (a³*a²)/a⁴ и укажи ограничение."
+        },
+        {
+          "id": "exam-preparation-intermediate-02",
+          "title": "Системы линейных уравнений",
+          "objective": "Реши 2x+y=7 и x-y=2 с двумя проверками."
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": "Квадратные уравнения / Рациональные выражения и ОДЗ",
+      "lessons": [
+        {
+          "id": "exam-preparation-intermediate-03",
+          "title": "Квадратные уравнения",
+          "objective": "Реши 2x²-5x+2=0 с вычислением D."
+        },
+        {
+          "id": "exam-preparation-intermediate-04",
+          "title": "Рациональные выражения и ОДЗ",
+          "objective": "Реши 3/(x-1)=2 и укажи ОДЗ."
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": "Квадратные неравенства / Графики и пересечения",
+      "lessons": [
+        {
+          "id": "exam-preparation-intermediate-05",
+          "title": "Квадратные неравенства",
+          "objective": "Реши x²-5x+6<=0, отметив границы."
+        },
+        {
+          "id": "exam-preparation-intermediate-06",
+          "title": "Графики и пересечения",
+          "objective": "Найди точки пересечения y=x² и y=x+2."
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": "Прогрессии / Вероятность и перебор",
+      "lessons": [
+        {
+          "id": "exam-preparation-intermediate-07",
+          "title": "Прогрессии",
+          "objective": "Найди десятый член и сумму первых10 членов при a1=3,d=4."
+        },
+        {
+          "id": "exam-preparation-intermediate-08",
+          "title": "Вероятность и перебор",
+          "objective": "Найди вероятность суммы7 при двух независимых бросках честного кубика."
+        }
+      ]
+    },
+    {
+      "id": "stage-5",
+      "title": "Геометрия: Пифагор и подобие / Итог: комбинированная задача",
+      "lessons": [
+        {
+          "id": "exam-preparation-intermediate-09",
+          "title": "Геометрия: Пифагор и подобие",
+          "objective": "Найди диагональ прямоугольника6×8 и его площадь."
+        },
+        {
+          "id": "exam-preparation-intermediate-10",
+          "title": "Итог: комбинированная задача",
+          "objective": "Реши x²=5x, не теряя нулевой корень; проверь оба."
+        }
+      ]
+    }
+  ]
+}

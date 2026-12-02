@@ -1,0 +1,1002 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-01",
+    "path_id": "english-beginner",
+    "title": "Представиться: I am",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПредставиться: I am\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nВ простом представлении подлежащее I сочетается с am, you с are, he и she с is. Английское предложение обычно требует глагола там, где в русском его нет: Я студент — I am a student. Сокращения I'm и you're подходят для обычного общения."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: Меня зовут Анна."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I am Anna."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: Ты студент."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "You are a student."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: Она моя подруга."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "She is my friend."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь I is Alex. Напиши целое предложение.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Представиться: I am» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Представься по-английски двумя предложениями: имя и статус студента. Имя можно придумать.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-02",
+    "path_id": "english-beginner",
+    "title": "Предметы и a/an",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПредметы и a/an\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nДля одного исчисляемого предмета, который упоминают впервые, обычно используют a или an. Выбор зависит от начального звука следующего слова, а не только от буквы. При множественном числе a/an не ставят. В этом уроке ограничимся обычными предметами без особых контекстов определённости."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: одна книга"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "a book"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: одно яблоко"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "an apple"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: одна старая книга: an перед гласным звуком old"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "an old book"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь I have an book.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Предметы и a/an» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши три предложения I have ...: про книгу, яблоко и зонт.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-03",
+    "path_id": "english-beginner",
+    "title": "Множественное число",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nМножественное число\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nОбычно множественное число образуется добавлением -s, но существуют другие окончания и неправильные формы. После two нужен предмет во множественном числе. Согласование касается и глагола: the book is, the books are. Новые исключения лучше учить в короткой фразе."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "one book — two books"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "one child — two children"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "one box — two boxes"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь Two child is here.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Множественное число» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши три фразы о двух книгах, трёх коробках и двух детях.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-04",
+    "path_id": "english-beginner",
+    "title": "Present Simple: обычные действия",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nPresent Simple: обычные действия\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nPresent Simple описывает привычки и регулярные действия. С I/you/we/they используют базовую форму глагола, а с he/she/it в утвердительной форме обычно добавляют -s. Слова every day и usually помогают увидеть регулярность, но сами по себе не заменяют понимание смысла."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I read every day."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "She works at home."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "They study English."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь He work every day.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Present Simple: обычные действия» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши три предложения о привычках: одно с I, одно с she, одно с they.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-05",
+    "path_id": "english-beginner",
+    "title": "Вопросы и отрицания",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nВопросы и отрицания\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nВ Present Simple для большинства смысловых глаголов используют do/does в вопросе и don't/doesn't в отрицании. После does сам смысловой глагол стоит в базовой форме. Для be правило другое: Are you ready? В этом уроке тренируем обычные действия с work и like."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Do you work here?"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "She doesn't like tea."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Does he study English?"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь Does she likes coffee?",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Вопросы и отрицания» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши вопрос о том, любит ли друг чай, и отрицание от первого лица про кофе.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-06",
+    "path_id": "english-beginner",
+    "title": "Место и there is/are",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nМесто и there is/are\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nThere is вводит один объект, there are — несколько. Предлоги места задают отношение: in внутри, on на поверхности, under под предметом. Не нужно механически переводить русский порядок слов. Сначала назовите наличие предмета, затем его расположение."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "There is a book on the table."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "There are two chairs in the room."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "The bag is under the desk."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь There is two books on the table.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Место и there is/are» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Опиши комнату тремя предложениями, используя there is, there are и under.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-07",
+    "path_id": "english-beginner",
+    "title": "Способности и can",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСпособности и can\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nМодальный can сочетается с базовой формой глагола без to. Он не получает окончание -s после he или she. Вопрос начинается с can, отрицание — cannot или can't. Способность и разрешение могут выражаться тем же словом, поэтому важен контекст."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I can swim."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "She can't drive."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Can you help me?"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь She can to swim.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Способности и can» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши два своих умения и одно действие, которое пока не умеешь делать.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-08",
+    "path_id": "english-beginner",
+    "title": "Past Simple: завершённое прошлое",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nPast Simple: завершённое прошлое\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nPast Simple описывает завершённые прошлые события. У правильных глаголов обычно окончание -ed; у go форма went. Вопросы и отрицания с did возвращают смысловой глагол к базовой форме. Yesterday указывает время, но выбор формы всё равно требует согласовать предложение."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I visited my friend yesterday."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "She went home."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Did you watch the film?"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь Did you went home yesterday?",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Past Simple: завершённое прошлое» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши три предложения о вчерашнем дне: действие, отрицание и вопрос.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-09",
+    "path_id": "english-beginner",
+    "title": "Планы с going to",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПланы с going to\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nBe going to выражает намерение или план. Форма be согласуется с человеком: I am, she is, we are. После to стоит базовая форма смыслового глагола. Для вопроса форму be ставят перед подлежащим. Сейчас различаем план и привычку, не все способы будущего времени."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I'm going to study tonight."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "She is going to travel."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Are you going to cook?"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь We going to study tomorrow.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Планы с going to» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши два плана на выходные и один вопрос другу о его планах.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "english-beginner-10",
+    "path_id": "english-beginner",
+    "title": "Итог: письмо о себе",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИтог: письмо о себе\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nКороткое сообщение удобно строить по смысловым частям: представление, привычки, прошлое и план. Проверяйте не отдельное слово, а связку подлежащего с глаголом и время события. В письменном задании допускаются вымышленные личные данные. Никаких настоящих адресов и телефонов не требуется."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I'm Lena, and I'm a student."
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "I read every evening."
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nПрочитай пример и свяжи его с правилом выше."
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Yesterday I visited a friend. Tomorrow I'm going to study."
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь письмо: I is Max. Yesterday I go home. Tomorrow I going to study.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Итог: письмо о себе» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши 5–6 предложений новому знакомому: представься, расскажи о привычке, вчерашнем событии и плане.",
+          "language": "text",
+          "instructions": "Запиши развёрнутое решение. Сохрани данные условия и объясни выбор."
+        }
+      }
+    ]
+  }
+]

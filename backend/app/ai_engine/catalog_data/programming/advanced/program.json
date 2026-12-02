@@ -1,0 +1,97 @@
+{
+  "catalog_version": "2026-12-02",
+  "contract_version": "1.0",
+  "direction_id": "programming",
+  "current_level": "advanced",
+  "title": "Python: Хочу углубиться",
+  "prerequisites": "Уверенное владение темами предыдущей программы; диагностика проверяет пробелы.",
+  "phases": [
+    "Цель",
+    "Объяснение",
+    "Три примера",
+    "Практика с поддержкой",
+    "Самостоятельная работа"
+  ],
+  "stages": [
+    {
+      "id": "stage-1",
+      "title": "Типы и границы данных / Итераторы и один проход",
+      "lessons": [
+        {
+          "id": "programming-advanced-01",
+          "title": "Типы и границы данных",
+          "objective": "Напиши parse_ids(value:object)->list[int], принимающую только список положительных int."
+        },
+        {
+          "id": "programming-advanced-02",
+          "title": "Итераторы и один проход",
+          "objective": "Напиши mean(values), вычисляющую среднее за один проход; пустой поток вызывает ValueError."
+        }
+      ]
+    },
+    {
+      "id": "stage-2",
+      "title": "Контекстные менеджеры / Асинхронность и отмена",
+      "lessons": [
+        {
+          "id": "programming-advanced-03",
+          "title": "Контекстные менеджеры",
+          "objective": "Напиши contextmanager managed(resource), вызывающий resource.close ровно один раз после блока."
+        },
+        {
+          "id": "programming-advanced-04",
+          "title": "Асинхронность и отмена",
+          "objective": "Напиши async limited_call(semaphore,operation), выполняющую await operation() под семафором."
+        }
+      ]
+    },
+    {
+      "id": "stage-3",
+      "title": "Таймауты и повторные попытки / Кэш и инвалидация",
+      "lessons": [
+        {
+          "id": "programming-advanced-05",
+          "title": "Таймауты и повторные попытки",
+          "objective": "Напиши async retry(operation,attempts) для TimeoutError: максимум attempts вызовов, attempts>0."
+        },
+        {
+          "id": "programming-advanced-06",
+          "title": "Кэш и инвалидация",
+          "objective": "Напиши маленький TTL-кэш с внедряемыми часами и операциями get/put."
+        }
+      ]
+    },
+    {
+      "id": "stage-4",
+      "title": "Числа и точность / Транзакции и целостность",
+      "lessons": [
+        {
+          "id": "programming-advanced-07",
+          "title": "Числа и точность",
+          "objective": "Напиши parse_money(text), возвращающую целые копейки; больше двух десятичных знаков запрещены."
+        },
+        {
+          "id": "programming-advanced-08",
+          "title": "Транзакции и целостность",
+          "objective": "Напиши Python-функцию insert_event(connection,event_id,text) с параметризованным SQLite-запросом."
+        }
+      ]
+    },
+    {
+      "id": "stage-5",
+      "title": "Производительность по измерениям / Итог: надёжная обработка событий",
+      "lessons": [
+        {
+          "id": "programming-advanced-09",
+          "title": "Производительность по измерениям",
+          "objective": "Напиши intersection_preserving(left,right) для хешируемых элементов."
+        },
+        {
+          "id": "programming-advanced-10",
+          "title": "Итог: надёжная обработка событий",
+          "objective": "Напиши validate_event(value), принимающую id:str непустой и amount:int>=0, bool запрещён."
+        }
+      ]
+    }
+  ]
+}

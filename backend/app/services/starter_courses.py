@@ -1,102 +1,70 @@
-"""Locally authored starter courses with deterministic choice assessment."""
+"""Select authored programs by learner level and diagnostics by difficulty."""
 
 from dataclasses import dataclass
 
+from app.ai_engine.catalog import (
+    load_diagnostic,
+    load_diagnostic_assessments,
+    load_lesson_assessments,
+    load_lessons,
+    load_program,
+)
 from app.models.lesson import PublicBlock
-from app.services.course_content.languages import ENGLISH, PYTHON
-from app.services.course_content.study import EXAM_PREPARATION, NEURAL_NETWORKS
-from app.services.lesson_engine import LessonContext, PrivateAssessment
-from app.services.reference_course import BLOCK_LIST, ReferenceCourse
+from app.services.directions import starter_direction_for_topic
+from app.services.generated_lesson import validate_generated_lesson
+from app.services.lesson_engine import PrivateAssessment
 
 
 @dataclass(frozen=True)
 class StarterLesson:
     title: str
+    objective: str
     blocks: list[PublicBlock]
     assessments: list[PrivateAssessment]
 
 
-def starter_lessons(direction_id: str) -> list[StarterLesson]:
-    courses = {
-        "programming": PYTHON,
-        "english": ENGLISH,
-        "neural-networks": NEURAL_NETWORKS,
-        "exam-preparation": EXAM_PREPARATION,
-    }
-    lessons = []
-    if direction_id == "programming":
-        reference = ReferenceCourse()
-        for lesson_key, title in reference.lessons:
-            blocks, assessments = reference.generate_lesson(
-                LessonContext(lesson_key, "Python", "beginner", "Основы Python")
+@dataclass(frozen=True)
+class StarterStage:
+    title: str
+    lessons: list[StarterLesson]
+
+
+@dataclass(frozen=True)
+class StarterProgram:
+    title: str
+    stages: list[StarterStage]
+
+
+def starter_program(direction_id: str, current_level: str) -> StarterProgram:
+    program = load_program(direction_id, current_level)
+    lessons = {lesson.id: lesson for lesson in load_lessons(direction_id, current_level)}
+    records = load_lesson_assessments(direction_id, current_level)
+    stages = []
+    for stage in program.stages:
+        prepared = []
+        for lesson in stage.lessons:
+            blocks, assessments = validate_generated_lesson(
+                [block.model_dump(exclude_none=True) for block in lessons[lesson.id].blocks],
+                [record.model_dump() for record in records[lesson.id]],
             )
-            lessons.append(StarterLesson(title, blocks, assessments))
-        content = courses[direction_id][2:]
-    else:
-        content = courses[direction_id]
-
-    for lesson_number, (title, theory, questions) in enumerate(content):
-        blocks = [{
-            "id": "theory", "type": "theory",
-            "content": {"format": "markdown", "body": theory},
-        }]
-        assessments = []
-        for question_number, (prompt, correct, wrong_one, wrong_two) in enumerate(questions):
-            options = [correct, wrong_one, wrong_two]
-            offset = (lesson_number + question_number) % len(options)
-            options = options[offset:] + options[:offset]
-            block_id = f"question-{question_number + 1}"
-            blocks.append({
-                "id": block_id, "type": "multiple_choice",
-                "content": {
-                    "prompt": prompt,
-                    "options": [
-                        {"id": f"option-{index + 1}", "text": option}
-                        for index, option in enumerate(options)
-                    ],
-                },
-            })
-            assessments.append(PrivateAssessment(
-                block_id=block_id, evaluation_mode="choice",
-                criteria={
-                    "expected": f"option-{options.index(correct) + 1}",
-                    "hint": "Перечитайте объяснение и попробуйте ещё раз.",
-                },
-            ))
-        lessons.append(StarterLesson(title, BLOCK_LIST.validate_python(blocks), assessments))
-    return lessons
+            prepared.append(StarterLesson(lesson.title, lesson.objective, blocks, assessments))
+        stages.append(StarterStage(stage.title, prepared))
+    return StarterProgram(program.title, stages)
 
 
-def starter_diagnostic(topic: str, lesson_number: int) -> dict | None:
-    directions = {
-        "Python": "programming",
-        "Английский язык": "english",
-        "Работа с нейросетями": "neural-networks",
-        "Подготовка к экзамену": "exam-preparation",
-    }
-    direction_id = directions.get(topic)
+def starter_diagnostic(
+    topic: str, *, current_level: str, difficulty: str, lesson_number: int
+) -> dict[str, object] | None:
+    direction_id = starter_direction_for_topic(topic)
     if direction_id is None:
         return None
-    questions = []
-    for lesson in starter_lessons(direction_id):
-        assessments = {record.block_id: record for record in lesson.assessments}
-        for block in lesson.blocks:
-            if block.type == "multiple_choice":
-                questions.append((block, assessments[block.id]))
-    first = (lesson_number - 1) * 7
-    selected = questions[first:first + 7]
-    if len(selected) != 7:
-        raise ValueError("Not enough questions for a starter diagnostic")
-    blocks = []
-    records = []
-    for index, (block, assessment) in enumerate(selected):
-        block_id = f"question-{index + 1}"
-        public = block.model_dump(exclude_none=True)
-        public["id"] = block_id
-        blocks.append(public)
-        records.append({
-            "block_id": block_id,
-            "criteria": "",
-            "correct_option_id": assessment.criteria["expected"],
-        })
-    return {"blocks": blocks, "assessments": records}
+    lesson = load_diagnostic(
+        direction_id, current_level, difficulty=difficulty, variant=lesson_number
+    )
+    records = load_diagnostic_assessments(
+        direction_id, current_level, difficulty=difficulty, variant=lesson_number
+    )
+    return {
+        "blocks": [block.model_dump(exclude_none=True) for block in lesson.blocks],
+        "assessments": [record.model_dump() for record in records],
+    }

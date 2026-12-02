@@ -1,0 +1,1002 @@
+[
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-01",
+    "path_id": "programming-intermediate",
+    "title": "Изменяемость и копирование",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИзменяемость и копирование\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПрисваивание списка новому имени не копирует его элементы: оба имени ссылаются на один объект. list.copy создаёт новый внешний список, но вложенные списки остаются общими. Выбор глубины копирования зависит от того, какие уровни будут меняться. Равенство значений не означает тождество объектов."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: [1, 2]"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "a = [1]\nb = a\nb.append(2)\nprint(a)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: [1]"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "a = [1]\nb = a.copy()\nb.append(2)\nprint(a)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: [[1, 2]]"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "a = [[1]]\nb = a.copy()\nb[0].append(2)\nprint(a)"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь history = [[]] * 3, чтобы добавление в первый список не меняло остальные.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Изменяемость и копирование» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши copy_rows(rows), копирующую список списков целых чисел с независимыми строками.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-02",
+    "path_id": "programming-intermediate",
+    "title": "Словари и частоты",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСловари и частоты\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nСловарь связывает уникальные хешируемые ключи со значениями. Обращение по отсутствующему ключу вызывает KeyError, get позволяет задать осмысленное начальное значение для счётчика. Ключ в словаре встречается один раз, поэтому накопление частот обновляет значение, а не добавляет новый одинаковый ключ."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: {'a':1}"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "counts = {}\ncounts['a'] = counts.get('a', 0) + 1"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: 0"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print({'a': 2}.get('b', 0))"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: множество a и b, порядок не задан"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "print(set(['a', 'a', 'b']))"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь counts[word] += 1 для нового пустого словаря при первом появлении слова.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Словари и частоты» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши frequencies(words), возвращающую частоты строк без изменения регистра.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-03",
+    "path_id": "programming-intermediate",
+    "title": "Параметры и чистые функции",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nПараметры и чистые функции\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nЗначение аргумента по умолчанию вычисляется при определении функции. Изменяемый список в этой позиции может сохранять данные между вызовами. Для независимого результата используют None и создают список внутри. Функция, не меняющая аргументы, проще проверяется на повторяемость."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: новый список"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "def add(x, items=None):\n    return [x] if items is None else [*items, x]"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: [1,3], входной список сохранён"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "sorted([3, 1])"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: [2,1]"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "list(reversed([1, 2]))"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь def collect(x, items=[]): items.append(x); return items, убрав общее состояние между вызовами.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Параметры и чистые функции» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши append_item(items, item), возвращающую новый список с добавленным элементом.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-04",
+    "path_id": "programming-intermediate",
+    "title": "Генераторы и ленивость",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nГенераторы и ленивость\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nГенератор вычисляет элементы по запросу и после исчерпания не начинает заново. yield приостанавливает функцию, сохраняя её состояние. Ленивость помогает не хранить все промежуточные значения, но не делает любой алгоритм быстрее. Если нужны два обхода, нужен новый генератор или материализация."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: [0,1,4]"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "list((x * x for x in range(3)))"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: [2]"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "g = iter([1, 2])\nnext(g)\nlist(g)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: []"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "list(range(0))"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь два sum(g) подряд, если второй должен суммировать те же элементы.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Генераторы и ленивость» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши генератор positive(values), выдающий только числа >0.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-05",
+    "path_id": "programming-intermediate",
+    "title": "Исключения и валидация",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nИсключения и валидация\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nИсключение сообщает о неуспешной операции; его нельзя превращать в правдоподобный результат. Ловят конкретные ожидаемые типы вокруг минимального участка кода. ValueError подходит для корректного типа с неподходящим значением. Неожиданная ошибка должна остаться видимой, а сообщение — объяснять причину."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: 12"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "int('12')"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: ValueError"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "int('abc')"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: ValueError"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "int('')"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь except Exception: return 0 в преобразовании цены, чтобы неверный ввод не выглядел бесплатным товаром.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Исключения и валидация» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши parse_count(text), принимающую строку с целым неотрицательным числом и возбуждающую ValueError иначе.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-06",
+    "path_id": "programming-intermediate",
+    "title": "Файлы и JSON",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nФайлы и JSON\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nКонтекстный менеджер with закрывает файл даже при исключении. JSON хранит только свой набор типов, поэтому после разбора проверяют структуру, а не только синтаксис. encoding='utf-8' делает работу с русским текстом явной. Неудачное чтение и пустые данные — разные состояния."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: список [1,2]"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "import json\n\njson.loads('[1,2]')"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: словарь"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "import json\n\njson.loads('{\"name\":\"Ада\"}')"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: None"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "import json\n\njson.loads('null')"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь загрузчик, который после любой ошибки JSON возвращает {}, скрывая повреждение файла.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Файлы и JSON» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши load_names(path), читающую UTF-8 JSON-массив строк; другие значения отклонять.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-07",
+    "path_id": "programming-intermediate",
+    "title": "Сортировка и группировка",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nСортировка и группировка\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nsorted создаёт отсортированный список, а ключ определяет сравниваемое значение. Кортеж в ключе задаёт приоритеты слева направо. Сортировка стабильна: равные ключи сохраняют относительный порядок. Если предметная область требует разрешить ничью, это правило записывают явно."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: ['a','bbb']"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "sorted(['bbb', 'a'], key=len)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: [('a',2),('b',2)]"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "sorted([('b', 2), ('a', 2)], key=lambda x: (-x[1], x[0]))"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: [1,2,3]"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "sorted([3, 1, 2])"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь сортировку рейтинга по (score,name), если баллы должны убывать, а имена возрастать.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Сортировка и группировка» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши rank(users), сортирующую словари по score убыванию и name возрастанию.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-08",
+    "path_id": "programming-intermediate",
+    "title": "Тесты по поведению",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nТесты по поведению\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nТест задаёт вход и проверяет наблюдаемый результат. Случай на границе часто обнаруживает больше ошибок, чем ещё один обычный пример. Для функции полезно проверить пустой вход, минимальный допустимый и недопустимый случай. Ожидаемые значения рассчитывают независимо от проверяемой реализации."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: True"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "is_even(0)"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: False"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "is_even(-3)"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: 0"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "total_expenses([])"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь тест assert total([1,2]) == total([1,2]), который не проверяет ожидаемую сумму.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Тесты по поведению» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши unittest-тесты для clamp(x,low,high): ограничение включительно, low>high даёт ValueError.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-09",
+    "path_id": "programming-intermediate",
+    "title": "Классы и инварианты",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nКлассы и инварианты\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nКласс объединяет состояние и операции, которые поддерживают его правила. Инвариант должен выполняться после каждого публичного изменения объекта. Остаток счёта не должен становиться отрицательным, а невалидная операция не должна частично менять баланс. Сначала проверяют аргументы, затем меняют состояние."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: 15"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Баланс 10, пополнение 5"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: 0"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Баланс 10, списание 10"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: отказ и баланс 10"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "text",
+          "code": "Баланс 10, списание 11"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь withdraw, сначала уменьшающий balance, а затем проверяющий отрицательный остаток.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Классы и инварианты» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши класс Counter с increment и read; у двух экземпляров независимые значения.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  },
+  {
+    "contract_version": "1.0",
+    "id": "programming-intermediate-10",
+    "path_id": "programming-intermediate",
+    "title": "Мини-проект: отчёт по заказам",
+    "status": "not_started",
+    "blocks": [
+      {
+        "id": "goal",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 1. Цель\n\nМини-проект: отчёт по заказам\n\nСначала разберём правило, затем проверим его на трёх примерах, исправим ошибку и решим новую задачу самостоятельно."
+        }
+      },
+      {
+        "id": "explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 2. Объяснение\n\nПрактический отчёт состоит из проверки данных, расчёта и представления. Эти этапы полезно разделить, чтобы тестировать расчёт без файлов. В этом проекте запись заказа имеет user_id и amount в целых копейках. Повторяющиеся пользователи суммируются; порядок входа не должен менять итог."
+        }
+      },
+      {
+        "id": "example-1-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "## 3. Три примера\n\n### Пример 1\n\nРазбор: {1:150}"
+        }
+      },
+      {
+        "id": "example-1",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "[(1, 100), (1, 50)]"
+        }
+      },
+      {
+        "id": "example-2-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 2\n\nРазбор: {}"
+        }
+      },
+      {
+        "id": "example-2",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "[]"
+        }
+      },
+      {
+        "id": "example-3-explanation",
+        "type": "theory",
+        "content": {
+          "format": "markdown",
+          "body": "### Пример 3\n\nРазбор: {2:0,1:30}"
+        }
+      },
+      {
+        "id": "example-3",
+        "type": "code",
+        "content": {
+          "language": "python",
+          "code": "[(2, 0), (1, 30)]"
+        }
+      },
+      {
+        "id": "repair",
+        "type": "practice",
+        "content": {
+          "prompt": "4. Практика с поддержкой. Исправь totals[user_id] = amount при накоплении заказов одного пользователя.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      },
+      {
+        "id": "explain",
+        "type": "text_input",
+        "content": {
+          "prompt": "5. Самостоятельная работа. В теме «Мини-проект: отчёт по заказам» объясни своими словами правило, из-за которого исходное решение задания на исправление было неверным.",
+          "multiline": true,
+          "placeholder": "Короткий ответ своими словами"
+        }
+      },
+      {
+        "id": "independent",
+        "type": "practice",
+        "content": {
+          "prompt": "Напиши totals_by_user(orders) и два теста: повтор пользователя и пустой список.",
+          "language": "python",
+          "instructions": "Запусти код в редакторе и проверь вывод. Затем нажми «Проверить задание». Объяснения можно написать в комментариях Python."
+        }
+      }
+    ]
+  }
+]

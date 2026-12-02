@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from app.config import MailSettings, Settings
 from app.database.connection import connect
 from app.main import create_app
+from reference_snapshot import seed_reference_snapshot
 from app.services.mail import MailDeliveryError, TestMailbox
 
 AUTH = "/api/v1/auth"
@@ -65,6 +66,7 @@ class AuthApiTests(TestCase):
         response = client.post(PATHS, json=CREATE_PATH)
         self.assertEqual(response.status_code, 201, response.text)
         data = response.json()
+        seed_reference_snapshot(self.settings.database_path, data["id"])
         return data["id"], data["stages"][0]["lessons"][0]["id"]
 
     def test_guest_registration_preserves_existing_attempts_and_progress_on_another_device(self) -> None:
