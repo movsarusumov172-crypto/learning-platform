@@ -11,7 +11,7 @@ from app.database.connection import connect
 from app.main import create_app
 from app.services.published_engine import PublishedEngineCourse, find_engine_dir, load_published_module
 from app.services.lesson_engine import LessonContext
-from app.services.learning import save_content
+from app.database.learning_store import save_content
 
 CREATE_PATH = {"direction_id": "programming", "current_level": "beginner", "learning_goal": "Learn Python"}
 ANSWERS = {"answers": [

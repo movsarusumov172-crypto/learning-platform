@@ -36,6 +36,7 @@ export type SubmissionResult = {
 const errorMessages: Record<string, string> = {
   generation_unavailable:
     "Курс по этой теме пока недоступен. Выбери готовое направление из каталога или попробуй позже.",
+  lesson_generating: "Урок ещё готовится. Откроем его автоматически через несколько секунд.",
   assessment_unavailable:
     "Проверка ответов временно недоступна. Ответы остались в форме.",
   guest_session_required:
