@@ -47,11 +47,11 @@ def due_reviews(service,credentials):
    WHERE p.guest_id=? AND p.lifecycle='active' AND r.due_at < unixepoch(date('now','+1 day')) ORDER BY r.due_at,r.lesson_id,r.block_id''',(owner,)).fetchall()
   return [ReviewItem(lesson_id=r['lesson_id'],block_id=r['block_id'],path_id=r['path_id'],due_at=r['due_at'],stage=r['stage'],block=json.loads(r['public_json'])) for r in rows]
 
-def review_history(service,credentials):
+def review_history(service,credentials,limit=None,offset=0):
  with connect(service.database_path) as db:
   owner=require_learning_owner(db,credentials)
   rows=db.execute('''SELECT r.result_json FROM review_attempts r JOIN lessons l ON l.id=r.lesson_id JOIN stages s ON s.id=l.stage_id
-   JOIN learning_paths p ON p.id=s.path_id WHERE p.guest_id=? AND p.lifecycle!='deleted' ORDER BY r.id DESC''',(owner,)).fetchall()
+   JOIN learning_paths p ON p.id=s.path_id WHERE p.guest_id=? AND p.lifecycle!='deleted' ORDER BY r.id DESC LIMIT ? OFFSET ?''',(owner,limit if limit is not None else -1,offset)).fetchall()
   return [ReviewResult.model_validate_json(row['result_json']) for row in rows]
 
 def submit_review(service,credentials,lesson_id,block_id,request):

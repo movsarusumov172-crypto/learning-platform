@@ -15,6 +15,13 @@ MIGRATIONS = (
     "013_review.sql",
     "014_answer_events.sql",
     "015_mistake_history.sql",
+    "016_ai_rate_limit.sql",
+    "017_study_sessions.sql",
+    "018_favorite_blocks.sql",
+    "019_xp_events.sql",
+    "020_daily_goals.sql",
+    "021_course_runs.sql",
+    "022_activity_timezones.sql",
 )
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 
@@ -25,6 +32,11 @@ def migrate(path: Path) -> None:
         current_version = connection.execute("PRAGMA user_version").fetchone()[0]
         if current_version > len(MIGRATIONS):
             raise RuntimeError("The database schema is newer than this Backend")
+
+        if current_version >= 15:
+            columns = {row[1] for row in connection.execute("PRAGMA table_info(answer_events)")}
+            if "answer_json" not in columns:
+                raise RuntimeError("Incompatible database migration history; preserve the database and reconcile its schema before upgrading")
 
         for version in range(current_version + 1, len(MIGRATIONS) + 1):
             migration = MIGRATION_DIR / MIGRATIONS[version - 1]
