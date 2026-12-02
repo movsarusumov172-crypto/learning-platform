@@ -4,6 +4,19 @@
 @media(max-width:360px){.course-grid{grid-template-columns:1fr}.hero h1{font-size:31px}.mini-courses{grid-template-columns:1fr}.progress-meta{gap:3px}}
 
 /* Elements added with the backend connection. */
+.brand-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+.brand-image { flex: none; display: block; border-radius: 7px; }
+.mobile-brand { display: none; }
+@media (max-width: 700px) {
+  .mobile-brand { display: flex; margin-inline: 8px; font-size: 15px; font-weight: 800; }
+  .mobile-brand .brand-image { width: 32px; height: 32px; }
+}
+
 .map-label {
   display: inline-flex;
   align-items: center;
@@ -66,16 +79,42 @@
   margin-block: 16px;
 }
 
-.python-exercise label,
 .python-runner label {
   display: grid;
   gap: 8px;
 }
 
-.python-source {
-  min-height: 180px;
-  font-family: Consolas, monospace;
-  tab-size: 4;
+.python-editor-shell {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #3b3d48;
+  border-radius: 9px;
+  background: #282c34;
+}
+.python-editor-shell:focus-within { border-color: #ff914c; }
+.python-editor-bar {
+  display: flex;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-bottom: 1px solid #3b3d48;
+  background: #1c1e24;
+  color: #cbc9ce;
+  font: 12px/1.5 Consolas, monospace;
+}
+.python-editor-bar span:first-child { color: #f5f3f1; }
+.python-editor-mount { min-height: 152px; }
+.python-editor-mount .cm-editor {
+  min-height: 152px;
+  max-height: 390px;
+  font-size: 14px;
+}
+.python-editor-mount .cm-editor.cm-focused { outline: none; }
+.python-editor-mount .cm-scroller { font-family: Consolas, ui-monospace, monospace; }
+.python-editor-mount .cm-content,
+.python-editor-mount .cm-gutter { padding-block: 8px; }
+.python-editor-mount .cm-gutters { color: #a7afbd; }
+@media (max-width: 700px) {
+  .python-editor-mount .cm-editor { font-size: 16px; }
 }
 
 .python-output {
@@ -93,6 +132,7 @@
 .floating-mentor-panel>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .floating-mentor-panel .chat{padding:10px}
 .floating-mentor-panel .chat-messages{height:min(310px,calc(100dvh - 290px))}
+.mentor-context{margin-bottom:10px;color:#c2b9b5;font-size:12px;overflow-wrap:anywhere}
 @media(max-width:700px){.floating-mentor{right:10px;bottom:calc(70px + env(safe-area-inset-bottom))}.floating-mentor-trigger{width:70px;height:62px}.floating-mentor-panel{max-height:calc(100dvh - 160px)}}
 
 .level-choice{border:0;padding:0;margin:0;min-width:0}

@@ -1,8 +1,10 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { errorText } from "../api/http";
 import type { AnswerValue, BlockResult } from "../api/types";
 import { checkExercise, getWorkspace, type ExerciseAddress } from "../api/workspaces";
 import { PythonRunner } from "./PythonRunner";
+
+const PythonEditor = lazy(() => import("./PythonEditor"));
 
 type ExerciseProps = {
   address: ExerciseAddress;
@@ -56,21 +58,21 @@ export function PythonExercise({ address, prompt, value, disabled, onAnswer }: E
 
   return (
     <div className="python-exercise">
-      <label>
-        {prompt}
-        <textarea
-          className="python-source"
-          aria-label={prompt}
-          spellCheck={false}
-          maxLength={20000}
-          value={code}
-          disabled={disabled || loading || checking}
-          onChange={(event) => {
-            setResult(null);
-            onAnswer({ text: event.target.value });
-          }}
-        />
-      </label>
+      <p className="python-prompt">{prompt}</p>
+      <div className="python-editor-shell">
+        <div className="python-editor-bar"><span>main.py</span><span>Python</span></div>
+        <Suspense fallback={<p className="python-editor-mount" role="status">Загружаем редактор…</p>}>
+          <PythonEditor
+            label={prompt}
+            value={code}
+            disabled={disabled || loading || checking}
+            onChange={(source) => {
+              setResult(null);
+              onAnswer({ text: source });
+            }}
+          />
+        </Suspense>
+      </div>
       {loading && <p role="status">Загружаем исходный код…</p>}
       {error && <p role="alert">{error}</p>}
       {error && !workspaceLoaded && <button className="outline" onClick={() => {

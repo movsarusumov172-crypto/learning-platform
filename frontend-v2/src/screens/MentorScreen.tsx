@@ -7,6 +7,12 @@ import { askMentor, getMentorMessages, type MentorContext } from "../api/learnin
 import type { LearningPath, MentorMessage } from "../api/types";
 import { ErrorBanner, PageHeader } from "../components/common";
 
+const PAGE_LABELS: Record<string, string> = {
+  home: "Главная", courses: "Курсы", map: "Карта знаний", lesson: "Урок",
+  diagnostic: "Проверка знаний", personalize: "Настройка курса", history: "Занятия",
+  achievements: "Достижения", profile: "Профиль", settings: "Настройки", auth: "Аккаунт",
+};
+
 /** Chat with the AI mentor; the conversation of each course is stored on the server. */
 export function MentorScreen({ path, context, compact = false }: { path: LearningPath | null; context: MentorContext; compact?: boolean }) {
   const [messages, setMessages] = useState<MentorMessage[] | null>(null);
@@ -48,14 +54,15 @@ export function MentorScreen({ path, context, compact = false }: { path: Learnin
     }
   }
 
-  const topic = path ? `«${path.topic}»` : "учёбой и платформой";
+  const pageLabel = PAGE_LABELS[context.page];
   return (
     <>
       {!compact && <PageHeader title="ИИ-наставник" text="Задай вопрос о своей теме и получи подсказку." />}
       {error && <ErrorBanner text={error} onClose={() => setError("")} />}
       <section className="panel chat">
+        {pageLabel && <p className="mentor-context">{pageLabel}{path ? ` · ${path.topic}` : ""}</p>}
         <div className="chat-messages" aria-live="polite">
-          <div className="bubble ai">Привет! Я помогу тебе разобраться с {topic}.</div>
+          <div className="bubble ai">Спроси, что делать дальше, или попроси подсказку к заданию.</div>
           {messages === null && !error && <p role="status">Загружаем переписку…</p>}
           {messages?.map((message, index) => (
             <div key={index} className={`bubble ${message.role === "learner" ? "user" : "ai"}`}>

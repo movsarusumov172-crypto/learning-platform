@@ -10,6 +10,7 @@ import type {
   SubmissionResult,
 } from "../api/types";
 import { ErrorBanner, PageHeader } from "../components/common";
+import { GenerationState } from "../components/GenerationState";
 import { ANSWERABLE, LessonBlockView } from "../components/LessonBlocks";
 
 // The AI may still be writing the lesson; the server answers lesson_generating meanwhile.
@@ -112,11 +113,11 @@ export function LessonScreen({ path, lesson, position, onBack, onCompleted }: Le
       )}
       {done && !content && <p role="status">Урок пройден. Результат сохранён на сервере.</p>}
       {loading !== "done" && (
-        <p role="status" className="muted">
-          {loading === "opening"
-            ? "Открываем урок…"
-            : "Урок ещё готовится. Откроем его автоматически через несколько секунд."}
-        </p>
+        <GenerationState
+          variant="lesson"
+          title={loading === "opening" ? "Открываем урок…" : "Готовим урок"}
+          description="Урок откроется автоматически, когда будет готов."
+        />
       )}
       {content && (
         <>

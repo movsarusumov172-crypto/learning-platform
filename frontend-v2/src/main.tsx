@@ -44,6 +44,16 @@ import {
 import { SettingsScreen } from "./screens/SettingsScreen";
 
 const MOBILE_MAX_WIDTH = 700;
+type MentorOrigin = { page: Page | "diagnostic"; pathId: string | null; lessonId: string | null };
+
+function BrandName() {
+  return (
+    <span className="brand-name">
+      <img className="brand-image" src="/tochka-rosta-mark.png" alt="" width="34" height="34" />
+      <span>Точка роста</span>
+    </span>
+  );
+}
 
 const NAV: { id: Page; label: string; icon: typeof Home }[] = [
   { id: "home", label: "Главная", icon: Home },
@@ -80,12 +90,13 @@ function App() {
   const { page, pathId: currentPathId } = route;
   const [menu, setMenu] = useState(false);
   const [mentorOpen, setMentorOpen] = useState(false);
+  const [diagnosticPath, setDiagnosticPath] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<Draft>({ directionId: null, topic: "" });
-  const [mentorOrigin, setMentorOrigin] = useState<{ page: Page; pathId: string | null; lessonId: string | null } | null>(() => {
+  const [mentorOrigin, setMentorOrigin] = useState<MentorOrigin | null>(() => {
     try {
       const stored: unknown = JSON.parse(sessionStorage.getItem("mentor-origin") ?? "null");
-      if (stored && typeof stored === "object" && "page" in stored && typeof stored.page === "string" && "pathId" in stored && (stored.pathId === null || typeof stored.pathId === "string") && "lessonId" in stored && (stored.lessonId === null || typeof stored.lessonId === "string")) return stored as { page: Page; pathId: string | null; lessonId: string | null };
+      if (stored && typeof stored === "object" && "page" in stored && typeof stored.page === "string" && "pathId" in stored && (stored.pathId === null || typeof stored.pathId === "string") && "lessonId" in stored && (stored.lessonId === null || typeof stored.lessonId === "string")) return stored as MentorOrigin;
     } catch { /* The chat remains available without saved navigation context. */ }
     return null;
   });
@@ -102,16 +113,22 @@ function App() {
     : defaultPath(paths);
   const lessons = path ? pathLessons(path) : [];
   const lesson = lessons.find((item) => item.id === route.lessonId) ?? null;
+  const visiblePage = path && diagnosticPath === path.id && (page === "map" || page === "lesson")
+    ? "diagnostic" : page;
 
   const go = useCallback((next: Page, authMode?: AuthMode) => {
     if (next === "mentor" && route.page !== "mentor") {
-      const origin = { page: route.page, pathId: path?.id ?? null, lessonId: route.page === "lesson" ? route.lessonId : null };
+      const origin: MentorOrigin = {
+        page: visiblePage,
+        pathId: path?.id ?? null,
+        lessonId: visiblePage === "lesson" ? route.lessonId : null,
+      };
       setMentorOrigin(origin);
       try { sessionStorage.setItem("mentor-origin", JSON.stringify(origin)); } catch { /* Navigation still works without storage. */ }
     }
     navigate({ ...route, page: next, pathId: path?.id ?? null, authMode });
     setMenu(false);
-  }, [navigate, route, path?.id]);
+  }, [navigate, route, path?.id, visiblePage]);
   const choose = (next: Draft) => {
     setDraft(next);
     go("personalize");
@@ -159,10 +176,10 @@ function App() {
     ...(mentorOrigin?.page === "lesson" && originPath && originPath.id === contextPath?.id && pathLessons(originPath).some((item) => item.id === mentorOrigin.lessonId) && mentorOrigin.lessonId ? { lesson_id: mentorOrigin.lessonId } : {}),
   };
   const floatingContext: MentorContext = {
-    page: route.page,
+    page: visiblePage,
     topic: path?.topic ?? "",
     ...(path ? { path_id: path.id } : {}),
-    ...(route.page === "lesson" && path && lesson ? { lesson_id: lesson.id } : {}),
+    ...(visiblePage === "lesson" && path && lesson ? { lesson_id: lesson.id } : {}),
   };
   const lessonIndex = lesson ? lessons.findIndex((item) => item.id === lesson.id) : -1;
 
@@ -170,7 +187,7 @@ function App() {
     <div className={`app ${learner.preferences.reduce_motion ? "less-motion" : ""}`}>
       <aside className={`sidebar ${menu ? "shown" : ""}`}>
         <div className="brand">
-          <Flame className="mark" size={22} aria-hidden="true" /> Точка роста{" "}
+          <BrandName />
           <button
             className="icon close-menu"
             onClick={() => setMenu(false)}
@@ -206,6 +223,7 @@ function App() {
           >
             <Menu />
           </button>
+          <div className="mobile-brand"><BrandName /></div>
           <button className="icon desktop-back" onClick={() => go("home")} aria-label="На главную">
             <ChevronLeft />
           </button>
@@ -269,7 +287,7 @@ function App() {
             />
           )}
           {page === "map" && path && ["active", "completed"].includes(path.status) && (
-            <CourseAccess key={path.id} path={path} onPathChange={created}>
+            <CourseAccess key={path.id} path={path} onPathChange={created} onDiagnosticView={setDiagnosticPath}>
               <MapScreen
                 path={path}
                 mobile={mobile}
@@ -279,7 +297,7 @@ function App() {
             </CourseAccess>
           )}
           {page === "lesson" && path && lesson && (
-            <CourseAccess key={path.id} path={path} onPathChange={created}>
+            <CourseAccess key={path.id} path={path} onPathChange={created} onDiagnosticView={setDiagnosticPath}>
               <LessonScreen
                 key={lesson.id}
                 path={path}
@@ -295,7 +313,7 @@ function App() {
           )}
           {page === "history" && <HistoryScreen onOpenMap={() => go("map")} />}
           {page === "achievements" && <AchievementsScreen learner={learner} />}
-          {page === "mentor" && <MentorScreen path={path} context={mentorContext} />}
+          {page === "mentor" && <MentorScreen path={contextPath} context={mentorContext} />}
           {page === "profile" && (
             <ProfileScreen
               learner={learner}

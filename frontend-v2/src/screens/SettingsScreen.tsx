@@ -118,7 +118,7 @@ export function SettingsScreen({ learner, onChanged, onAuth, onSignedOut }: Sett
       <section className="settings-section settings-preferences" aria-labelledby="interface-settings">
         <h2 id="interface-settings">Интерфейс</h2>
         <label className="settings-toggle">
-          <span>ИИ-наставник<small>Показывать на главной странице</small></span>
+          <span>ИИ-наставник<small>Показывать быстрый доступ к чату</small></span>
           <input type="checkbox" role="switch" disabled={busy} checked={learner.preferences.show_mentor}
             onChange={(event) => void update({ show_mentor: event.target.checked })} />
         </label>

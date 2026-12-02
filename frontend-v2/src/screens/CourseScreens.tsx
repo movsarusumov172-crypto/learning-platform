@@ -4,6 +4,7 @@ import { errorText } from "../api/http";
 import { createPath, getPath } from "../api/learning";
 import type { Direction, LearningPath, Level } from "../api/types";
 import { ErrorBanner, PageHeader } from "../components/common";
+import { GenerationState } from "../components/GenerationState";
 
 // How often the generating screen asks whether the AI finished the course.
 const GENERATION_POLL_MS = 3000;
@@ -272,11 +273,11 @@ export function GeneratingScreen({ path, onReady, onBack }: GeneratingProps) {
     );
   }
   return (
-    <div className="loading">
-      <div className="spinner" />
-      <h1>Собираем твой маршрут</h1>
-      <p>ИИ подбирает последовательность тем для «{path.topic}»</p>
-      <small>Можно вернуться позже: маршрут останется в списке курсов.</small>
-    </div>
+    <GenerationState
+      variant="course"
+      title="Собираем твой маршрут"
+      description={`Подбираем темы для «${path.topic}» и готовим первый урок.`}
+      note="Маршрут останется в списке курсов, если вернёшься позже."
+    />
   );
 }

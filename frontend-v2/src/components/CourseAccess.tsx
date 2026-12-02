@@ -8,10 +8,11 @@ import { ErrorBanner } from "./common";
 type AccessProps = {
   path: LearningPath;
   onPathChange: (path: LearningPath) => void;
+  onDiagnosticView: (pathId: string | null) => void;
   children: ReactNode;
 };
 
-export function CourseAccess({ path, onPathChange, children }: AccessProps) {
+export function CourseAccess({ path, onPathChange, onDiagnosticView, children }: AccessProps) {
   const [state, setState] = useState<DiagnosticState | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -27,6 +28,13 @@ export function CourseAccess({ path, onPathChange, children }: AccessProps) {
       });
     return () => { cancelled = true; };
   }, [path.id, attempt]);
+
+  const showingDiagnostic = state?.lesson_access === false && !error;
+  useEffect(() => {
+    if (!showingDiagnostic) return;
+    onDiagnosticView(path.id);
+    return () => onDiagnosticView(null);
+  }, [showingDiagnostic, onDiagnosticView, path.id]);
 
   if (error) {
     return (

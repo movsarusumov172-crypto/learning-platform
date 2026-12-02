@@ -32,6 +32,13 @@ function serveRuntime(request: IncomingMessage, response: ServerResponse, next: 
 }
 
 export default defineConfig({
+  // Discover the lazy editor dependencies at startup so the first editor open does not reload the lesson.
+  optimizeDeps: {
+    include: [
+      "codemirror", "@codemirror/commands", "@codemirror/lang-python", "@codemirror/language",
+      "@codemirror/state", "@codemirror/theme-one-dark", "@codemirror/view",
+    ],
+  },
   plugins: [react(), {
     name: "local-python-runtime",
     configureServer(server) {
