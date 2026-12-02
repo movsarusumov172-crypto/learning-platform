@@ -304,3 +304,41 @@
   .settings-name { grid-template-columns: 1fr; }
   .settings-name button { justify-self: start; }
 }
+
+/* Small, responsive feedback for controls and cards. */
+@media (prefers-reduced-motion: no-preference) {
+  .app:not(.less-motion) button:not(:disabled):not(.react-flow__controls button) {
+    transition: transform 180ms ease, box-shadow 180ms ease, border-color 180ms ease,
+      background-color 180ms ease, color 180ms ease, filter 180ms ease;
+  }
+
+  .app:not(.less-motion) :is(.progress-card, .mentor-card, .achievement, .profile-card, .catalog-group) {
+    transition: transform 220ms ease, border-color 220ms ease, box-shadow 220ms ease;
+  }
+
+  @media (hover: hover) {
+    .app:not(.less-motion) button:not(:disabled):not(.react-flow__controls button):hover {
+      filter: brightness(1.12);
+    }
+
+    .app:not(.less-motion) :is(.mini-courses button, .continue, .course-card):not(:disabled):hover,
+    .app:not(.less-motion) :is(.progress-card, .mentor-card, .achievement, .profile-card, .catalog-group):hover {
+      transform: translateY(-3px);
+      border-color: #9a5c39;
+      box-shadow: 0 10px 24px #0005;
+    }
+  }
+
+  .app:not(.less-motion) button:not(:disabled):not(.react-flow__controls button):active {
+    transform: scale(.97);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app *, .app *::before, .app *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
