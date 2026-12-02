@@ -4,7 +4,7 @@ import type { Direction, LearningPath, MapLesson } from "../api/types";
 import { Empty, ProgressCard } from "../components/common";
 import { KnowledgeMap } from "../components/KnowledgeMap";
 import { pathLessons, pathProgress, type Learner } from "../learner";
-import { DirectionIcon, type Draft } from "./CourseScreens";
+import { courseGroups, DirectionIcon, type Draft } from "./CourseScreens";
 
 type HomeProps = {
   learner: Learner;
@@ -139,15 +139,20 @@ export function HomeScreen({
             </button>
           </div>
           <div className="mini-courses">
-            {directions.map((direction) => (
-              <button
-                key={direction.id}
-                onClick={() => onChoose({ directionId: direction.id, topic: direction.title })}
-              >
-                <DirectionIcon id={direction.id} />
-                <strong>{direction.title}</strong>
-              </button>
-            ))}
+            {directions.map((direction) => {
+              const group = courseGroups[direction.id];
+              return (
+                <button
+                  key={direction.id}
+                  onClick={() => group
+                    ? onGo("courses")
+                    : onChoose({ directionId: direction.id, topic: direction.title })}
+                >
+                  <DirectionIcon id={direction.id} />
+                  <strong>{group?.title ?? direction.title}</strong>
+                </button>
+              );
+            })}
           </div>
         </section>
       </div>

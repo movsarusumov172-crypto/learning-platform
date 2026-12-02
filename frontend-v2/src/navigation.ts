@@ -5,12 +5,14 @@ const PAGES = [
   "settings", "auth", "personalize",
 ] as const;
 export type Page = typeof PAGES[number];
-type Route = { page: Page; pathId: string | null; lessonId: string | null };
+export type AuthMode = "login" | "register";
+type Route = { page: Page; pathId: string | null; lessonId: string | null; authMode?: AuthMode };
 
 function readRoute(): Route {
   const query = new URLSearchParams(window.location.search);
   const page = PAGES.find((item) => item === query.get("page")) ?? "home";
-  return { page, pathId: query.get("path"), lessonId: query.get("lesson") };
+  const authMode = page === "auth" && query.get("mode") === "register" ? "register" : undefined;
+  return { page, pathId: query.get("path"), lessonId: query.get("lesson"), authMode };
 }
 
 /** Course and lesson addresses survive reloads and participate in browser Back/Forward. */
@@ -27,6 +29,7 @@ export function useAppRoute() {
     if (next.page !== "home") query.set("page", next.page);
     if (next.pathId) query.set("path", next.pathId);
     if (next.page === "lesson" && next.lessonId) query.set("lesson", next.lessonId);
+    if (next.page === "auth" && next.authMode === "register") query.set("mode", next.authMode);
     const search = query.size ? `?${query}` : window.location.pathname;
     window.history.pushState(null, "", search);
     setRoute(next);

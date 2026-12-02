@@ -1,10 +1,10 @@
 import { BarChart3, BookOpen, Flame, Trophy } from "lucide-react";
 
-export function PageHeader({ title, text }: { title: string; text: string }) {
+export function PageHeader({ title, text }: { title: string; text?: string }) {
   return (
     <header className="page-header">
       <h1>{title}</h1>
-      <p>{text}</p>
+      {text && <p>{text}</p>}
     </header>
   );
 }

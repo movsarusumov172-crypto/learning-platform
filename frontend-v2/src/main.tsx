@@ -24,7 +24,7 @@ import type { Direction, LearningPath, MapLesson } from "./api/types";
 import { ErrorBanner } from "./components/common";
 import { CourseAccess } from "./components/CourseAccess";
 import { defaultPath, displayName, pathLessons, useLearner } from "./learner";
-import { useAppRoute, type Page } from "./navigation";
+import { useAppRoute, type AuthMode, type Page } from "./navigation";
 import {
   CoursesScreen,
   GeneratingScreen,
@@ -103,13 +103,13 @@ function App() {
   const lessons = path ? pathLessons(path) : [];
   const lesson = lessons.find((item) => item.id === route.lessonId) ?? null;
 
-  const go = useCallback((next: Page) => {
+  const go = useCallback((next: Page, authMode?: AuthMode) => {
     if (next === "mentor" && route.page !== "mentor") {
       const origin = { page: route.page, pathId: path?.id ?? null, lessonId: route.page === "lesson" ? route.lessonId : null };
       setMentorOrigin(origin);
       try { sessionStorage.setItem("mentor-origin", JSON.stringify(origin)); } catch { /* Navigation still works without storage. */ }
     }
-    navigate({ ...route, page: next, pathId: path?.id ?? null });
+    navigate({ ...route, page: next, pathId: path?.id ?? null, authMode });
     setMenu(false);
   }, [navigate, route, path?.id]);
   const choose = (next: Draft) => {
@@ -310,11 +310,17 @@ function App() {
             <SettingsScreen
               learner={learner}
               onChanged={setLearner}
+              onAuth={(mode) => go("auth", mode)}
               onSignedOut={() => void restart()}
             />
           )}
           {page === "auth" && (
-            <AuthScreen onSignedIn={() => void reload().then(() => go("profile"))} />
+            <AuthScreen
+              key={route.authMode ?? "login"}
+              authMode={route.authMode ?? "login"}
+              onModeChange={(mode) => go("auth", mode)}
+              onSignedIn={() => void reload().then(() => go("profile"))}
+            />
           )}
         </main>
         {learner.preferences.show_mentor && page !== "mentor" && (

@@ -24,6 +24,28 @@ export function DirectionIcon({ id }: { id: string }) {
 
 export type Draft = { directionId: string | null; topic: string };
 
+export const courseGroups: Partial<Record<string, { title: string; courses: Draft[] }>> = {
+  programming: {
+    title: "Программирование",
+    courses: [
+      { directionId: "programming", topic: "Python" },
+      { directionId: null, topic: "JavaScript" },
+      { directionId: null, topic: "Rust" },
+      { directionId: null, topic: "C#" },
+    ],
+  },
+  english: {
+    title: "Языки",
+    courses: [
+      { directionId: "english", topic: "Английский язык" },
+      { directionId: null, topic: "Русский язык" },
+      { directionId: null, topic: "Арабский язык" },
+      { directionId: null, topic: "Испанский язык" },
+      { directionId: null, topic: "Французский язык" },
+    ],
+  },
+};
+
 type CoursesProps = {
   directions: Direction[];
   paths: LearningPath[];
@@ -41,28 +63,43 @@ export function CoursesScreen({
 }: CoursesProps) {
   return (
     <>
-      <PageHeader
-        title="Курсы и направления"
-        text="Выбери то, что интересно, или создай свой маршрут."
-      />
-      <div className="course-grid">
-        {directions.map((direction) => (
+      <PageHeader title="Курсы и направления" />
+      <div className="catalog-grid">
+        {directions.map((direction) => {
+          const group = courseGroups[direction.id];
+          if (!group) return null;
+          return (
+            <section className="catalog-group" key={direction.id} aria-labelledby={`course-group-${direction.id}`}>
+              <h2 id={`course-group-${direction.id}`}>
+                <DirectionIcon id={direction.id} /> {group.title}
+              </h2>
+              <ul>
+                {group.courses.map((course) => (
+                  <li key={course.topic}>
+                    <button className="catalog-item" onClick={() => onChoose(course)}>
+                      {course.topic} <ArrowRight size={16} aria-hidden="true" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      <section className="catalog-other" aria-label="Другие направления">
+        {directions.filter(({ id }) => !courseGroups[id]).map((direction) => (
           <button
-            className="course-card panel"
+            className="outline"
             key={direction.id}
             onClick={() => onChoose({ directionId: direction.id, topic: direction.title })}
           >
-            <span className="course-icon">
-              <DirectionIcon id={direction.id} />
-            </span>
-            <h2>{direction.title}</h2>
-            <span className="orange">Выбрать направление</span>
+            <DirectionIcon id={direction.id} /> {direction.title}
           </button>
         ))}
-      </div>
-      <button className="outline" onClick={() => onChoose({ directionId: null, topic: "" })}>
-        <Plus size={17} aria-hidden="true" /> Своя тема
-      </button>
+        <button className="outline" onClick={() => onChoose({ directionId: null, topic: "" })}>
+          <Plus size={17} aria-hidden="true" /> Своя тема
+        </button>
+      </section>
       {paths.length > 0 && (
         <>
           <PageHeader

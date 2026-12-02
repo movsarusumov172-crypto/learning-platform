@@ -2,11 +2,13 @@ import { useState, type FormEvent } from "react";
 import { login, register, verifyEmail } from "../api/auth";
 import { errorText } from "../api/http";
 import { ErrorBanner, PageHeader } from "../components/common";
+import { GoogleAuthOption } from "../components/GoogleAuthOption";
+import type { AuthMode } from "../navigation";
 
 // The backend requires at least 12 characters for a new password.
 const MIN_PASSWORD_LENGTH = 12;
 
-type Mode = "login" | "register" | "verify";
+type Mode = AuthMode | "verify";
 const CODE_LENGTH = 6;
 
 const TITLES: Record<Mode, string> = {
@@ -21,11 +23,17 @@ const SUBMIT_LABELS: Record<Mode, string> = {
 };
 
 /** Login, registration and the e-mail code; guest progress joins the new account. */
-export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
-  const [mode, setMode] = useState<Mode>("login");
-  const [email, setEmail] = useState("");
+type AuthProps = {
+  authMode: AuthMode;
+  onModeChange: (mode: AuthMode) => void;
+  onSignedIn: () => void;
+};
+
+export function AuthScreen({ authMode, onModeChange, onSignedIn }: AuthProps) {
+  const [email, setEmail] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const mode: Mode = email === null ? authMode : "verify";
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -45,8 +53,7 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
           confirmation: field("confirmation"),
         });
         setEmail(field("email"));
-        setMode("verify");
-      } else {
+      } else if (email !== null) {
         await verifyEmail(email, field("code"));
         onSignedIn();
       }
@@ -57,15 +64,20 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
     }
   }
 
-  const text =
-    mode === "verify"
-      ? `Мы отправили код на ${email}. Введи его, чтобы создать аккаунт.`
-      : "Аккаунт сохраняет прогресс и открывает его на любом устройстве.";
+  const text = email === null
+    ? undefined
+    : `Мы отправили код на ${email}. Введи его, чтобы создать аккаунт.`;
   return (
-    <>
+    <div className="account-auth">
       <PageHeader title={TITLES[mode]} text={text} />
       {error && <ErrorBanner text={error} onClose={() => setError("")} />}
-      <form key={mode} className="panel form-panel" onSubmit={(event) => void submit(event)}>
+      {mode !== "verify" && (
+        <div className="account-auth-methods">
+          <GoogleAuthOption mode={mode} />
+          <p>Или используй почту</p>
+        </div>
+      )}
+      <form key={mode} className="panel form-panel account-auth-form" onSubmit={(event) => void submit(event)}>
         {mode === "register" && (
           <label>
             Имя
@@ -126,12 +138,12 @@ export function AuthScreen({ onSignedIn }: { onSignedIn: () => void }) {
             type="button"
             className="subtle"
             disabled={busy}
-            onClick={() => setMode(mode === "login" ? "register" : "login")}
+            onClick={() => onModeChange(mode === "login" ? "register" : "login")}
           >
             {mode === "login" ? "Создать аккаунт" : "Уже есть аккаунт? Войти"}
           </button>
         )}
       </form>
-    </>
+    </div>
   );
 }
