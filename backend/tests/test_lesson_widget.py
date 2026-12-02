@@ -35,7 +35,7 @@ HONEST_WIDGET_PARTS = (
     "<rect fill='url(#g)' width='4' height='4'/></svg>",
     "<p>HTTP: запрос и ответ. Цикл fetch-decode-execute.</p>",
     "<script>let location = 0; const box = {top: {open: 1}}; box.top.open += location;",
-    "const src = 'abc'; if (src == 'abc') location = 1;",
+    "const src = 'abc'; if (src == 'abc') location = 1; const action = 'left';",
     "document.createElementNS('http://www.w3.org/1999/xhtml', 'div');</script>",
 )
 
@@ -90,6 +90,7 @@ class WidgetContentTests(TestCase):
             "data script": {"html": "<script src='data:text/javascript,alert(1)'></script>"},
             "eval": {"html": "<script>new Function('return 1')()</script>"},
             "document write": {"html": "<script>document.write('<p>x</p>')</script>"},
+            "image srcset": {"html": "<img srcset='a.png 2x'>"},
             "nested frame": {"html": "<iframe></iframe>"},
             "too long": {"html": "x" * (MAX_WIDGET_HTML_LENGTH + 1)},
             "too low": {"height": 20},

@@ -279,7 +279,7 @@ _FORBIDDEN_WIDGET_PATTERNS = tuple(re.compile(pattern, re.IGNORECASE) for patter
     # Even a "#id" link reloads the lesson page inside the frame, so widgets use buttons.
     r"<\s*a\b[^>]*\bhref\b",
     r"\.\s*href\s*=(?!=)",
-    r"(?<![\w-])(?:action|formaction|srcset|poster)\s*=",
+    r"(?:\.|<[^>]*\s)(?:action|formaction|srcset|poster)\s*=(?!=)",
     r"url\((?!\s*[\"']?\s*(?:data:|#))",
     r"@import",
     r"<\s*(?:iframe|frame|object|embed|link|base|form|meta)\b",

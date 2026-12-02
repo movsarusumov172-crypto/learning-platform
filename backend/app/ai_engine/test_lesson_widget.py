@@ -169,7 +169,7 @@ class LessonWidgetTests(unittest.IsolatedAsyncioTestCase):
         inline = (
             "<img src = 'data:image/png;base64,AAAA'><svg><use href='#dot'/></svg>"
             "<p>HTTP: запрос. Цикл fetch-decode-execute.</p>"
-            "<script>let location = 0; box.top.open = location;</script>"
+            "<script>let location = 0; box.top.open = location; const action = 1;</script>"
         )
         for widget in (widget_block(), widget_block(html=inline)):
             with self.subTest(html=widget["content"]["html"]):
