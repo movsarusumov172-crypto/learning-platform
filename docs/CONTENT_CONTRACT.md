@@ -104,10 +104,63 @@ single-line input respectively. These presentation defaults do not affect evalua
 `language` and `instructions` are optional. A practice submission is text, typically source text;
 execution and sandboxing are outside this contract and must not be inferred by the client.
 
+### `widget` — proposed v1.1 extension
+
+**Status:** Proposal, awaiting owner approval. It is an additive change: no existing block or
+field changes meaning. Until the owner approves v1.1, responses keep `contract_version` `1.0`;
+a client that does not know `widget` shows its unsupported-block notice instead.
+
+A widget is a small interactive illustration (visualization, demonstration, mini simulator)
+that AI Engine may add to a generated lesson. It is informational, like `theory` and `code`:
+it is not answerable and has no private assessment record.
+
+```json
+{
+  "id": "block-widget-01",
+  "type": "widget",
+  "content": {
+    "title": "Counter",
+    "description": "Press the button and watch the stored value change.",
+    "html": "<p id='value'>0</p><button id='add'>+1</button><script>...</script>",
+    "height": 240
+  }
+}
+```
+
+- `title`: non-empty, at most 100 characters; also the accessible name of the frame.
+- `description`: non-empty, at most 300 characters; a text alternative shown under the widget.
+- `html`: non-empty, at most 3000 characters. A self-contained `<body>` fragment with inline
+  `<style>` and `<script>`. It must not load or send anything: no `http(s)`, `ws(s)` or
+  `javascript:` URLs, no `src` other than `data:image/…`, no `<a href>` links (even `#…` reloads
+  the lesson page inside the frame; widgets use buttons), no other `href` than SVG `#id`
+  references, no `url(...)` other than `data:`/`#`, no `@import`, `fetch`, `XMLHttpRequest`,
+  `WebSocket`, `EventSource`, `sendBeacon`, dynamic `import()`, `eval`/`new Function`, browser
+  storage, cookies, `document.write`, navigation, forms, `iframe`, `object`, `embed`, `link`,
+  `base` or `meta`. XML namespace URIs for SVG, XLink, XHTML and MathML are allowed.
+- `height`: integer pixels from 160 to 560.
+
+Rules:
+
+- At most one widget per lesson. It must not solve the lesson's exercises or reveal their
+  answers. Backend drops an invalid, duplicate or possibly revealing widget and keeps the rest
+  of the lesson; it never fails the whole lesson because of a widget.
+- The client renders `html` only inside `<iframe sandbox="allow-scripts" srcdoc=...>` without
+  `allow-same-origin`, behind its own Content-Security-Policy
+  (`default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:;
+  font-src data:; form-action 'none'; base-uri 'none'`). The client builds the document; model
+  markup goes only into `<body>`. Because a sandboxed frame may still navigate itself (and its
+  own CSP does not survive a navigation), the application pages send
+  `Content-Security-Policy: frame-src 'none'`, which blocks every navigation of the widget frame.
+  The sandbox and both policies are the security boundary; the content checks above only reject
+  widgets that could not work offline.
+- A widget is not an exercise: a generated assessment record for a widget ID is discarded and
+  never fails the lesson.
+- `widget` is not part of diagnostic lessons.
+
 ## Submission values
 
 Submissions reference answerable block IDs. Theory and code blocks are informational and cannot be
-answered in v1.0.
+answered in v1.0. The proposed v1.1 `widget` block is informational as well.
 
 ```json
 {

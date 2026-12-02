@@ -5,6 +5,7 @@ import type { BlockResult } from "@/lib/learning-api";
 import Markdown from "react-markdown";
 import { Notice } from "@/components/ui";
 import { PythonPractice } from "@/components/lesson/python-practice";
+import { WidgetBlock } from "@/components/lesson/widget-block";
 import type { ExerciseContext } from "@/lib/workspace-api";
 import type {
   AnswerValue,
@@ -154,6 +155,7 @@ export const blockRegistry: BlockRegistry = {
   multiple_choice: MultipleChoiceBlock,
   text_input: TextInputBlock,
   practice: PracticeBlock,
+  widget: WidgetBlock,
 };
 
 function RegisteredBlock<K extends BlockType>({

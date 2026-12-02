@@ -767,6 +767,62 @@ textarea.text-input {
   overflow-x: auto;
   font-size: 14px;
 }
+.lesson-widget {
+  --icon-size: 18px;
+
+  margin: 0;
+}
+.lesson-widget svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+.lesson-widget-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  margin-bottom: 10px;
+}
+.lesson-widget-title {
+  font-weight: 700;
+}
+.lesson-widget-frame {
+  display: block;
+
+  width: 100%;
+
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+}
+.lesson-widget-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+
+  padding: 16px;
+
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+.lesson-widget-warning {
+  margin: 8px 0 0;
+
+  color: #8a3b12;
+  font-size: 14px;
+}
+.lesson-widget-description {
+  margin: 8px 0 0;
+
+  color: var(--muted);
+  font-size: 14px;
+}
 .answer-option {
   display: flex;
   align-items: center;

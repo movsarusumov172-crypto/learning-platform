@@ -165,6 +165,13 @@ export function isLessonBlock(value: unknown): value is LessonBlock {
         (content.instructions === undefined ||
           typeof content.instructions === "string")
       );
+    case "widget":
+      return (
+        typeof content.title === "string" &&
+        typeof content.description === "string" &&
+        typeof content.html === "string" &&
+        Number.isFinite(content.height)
+      );
     default:
       return false;
   }
