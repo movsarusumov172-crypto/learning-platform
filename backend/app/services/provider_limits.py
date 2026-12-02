@@ -21,15 +21,20 @@ class RateLimitedProvider:
         self._times = deque()
         self._lock = Lock()
         self._database_path = None
+        self._twins: list[RateLimitedProvider] = []
 
     def bind_database(self, path):
         self._database_path = path
+        for twin in self._twins:
+            twin._database_path = path
 
     def sharing_limit(self, provider) -> "RateLimitedProvider":
         """Wrap another provider, e.g. one with a longer timeout, in this same request budget."""
         twin = RateLimitedProvider(provider, self._error_type, self._limit)
         twin._times = self._times
         twin._lock = self._lock
+        twin._database_path = self._database_path
+        self._twins.append(twin)
         return twin
 
     def __getattr__(self, name):

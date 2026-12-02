@@ -29,3 +29,19 @@ class ProviderLimitTests(TestCase):
    with ThreadPoolExecutor(max_workers=4) as pool:
     results=list(pool.map(run,[left,right,left,right]))
    self.assertEqual(results.count('ok'),2); self.assertEqual(results.count('limited'),2)
+
+
+class GenerationTwinLimitTests(TestCase):
+    def test_generation_twin_counts_against_the_database_budget(self):
+        # Regression: the generation provider is created before main.py binds the database,
+        # so its calls bypassed the shared per-minute budget stored there.
+        with TemporaryDirectory() as root:
+            database = Path(root) / "rate.db"
+            migrate(database)
+            grading = RateLimitedProvider(Provider(), ProviderError, limit=2)
+            generation = grading.sharing_limit(Provider())
+            grading.bind_database(database)
+            self.assertEqual(asyncio.run(generation.generate()), "ok")
+            self.assertEqual(asyncio.run(grading.generate()), "ok")
+            with self.assertRaises(ProviderError):
+                asyncio.run(generation.generate())
