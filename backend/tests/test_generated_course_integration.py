@@ -118,8 +118,8 @@ class GeneratedCourseTests(TestCase):
         self.assertEqual(path['status'], 'failed')
         self.assertEqual([self.count(table) for table in ('stages', 'lessons', 'lesson_blocks')], [0, 0, 0])
 
-    def test_busy_ai_slots_fail_the_course_after_waiting(self):
-        self.engine._slots.acquire(); self.engine._slots.acquire()
+    def test_busy_generation_slots_fail_the_course_after_waiting(self):
+        self.engine._generation_slots.acquire(); self.engine._generation_slots.acquire()
         try:
             with patch("app.services.published_engine.GENERATION_SLOT_WAIT_SECONDS", 0.05):
                 path = self.create()
@@ -127,4 +127,19 @@ class GeneratedCourseTests(TestCase):
             self.assertEqual(self.provider.calls, [])
             self.assertEqual(self.count('stages'), 0)
         finally:
-            self.engine._slots.release(); self.engine._slots.release()
+            self.engine._generation_slots.release(); self.engine._generation_slots.release()
+
+    def test_grading_works_while_background_generation_holds_its_slots(self):
+        # Regression: generation used to share grading's two slots, so building one course
+        # made every learner's answer check fail with assessment_unavailable.
+        path = self.create()
+        first = path['stages'][0]['lessons'][0]
+        url = f"/api/v1/learning-paths/{path['id']}/lessons"
+        self.assertEqual(self.client.post(f"{url}/{first['id']}/start").status_code, 200)
+        self.engine._generation_slots.acquire(); self.engine._generation_slots.acquire()
+        try:
+            submitted = self.client.post(f"/api/v1/lessons/{first['id']}/submissions", json=ANSWERS)
+        finally:
+            self.engine._generation_slots.release(); self.engine._generation_slots.release()
+        self.assertEqual(submitted.status_code, 200, submitted.text)
+        self.assertEqual(submitted.json()['status'], 'completed')

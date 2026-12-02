@@ -28,7 +28,9 @@ logger = logging.getLogger(__name__)
 # server 2 of 4 lessons hit the provider's 30-second default and had to be regenerated.
 # Grading and the mentor keep the short default so that a stuck provider fails them quickly.
 GENERATION_TIMEOUT_SECONDS = 90
-# Generation runs in the background, so it may wait for an AI slot held by grading or the mentor.
+# Background generation has its own slots: a 20-40 s lesson must never take the slots that
+# grading and the mentor need to answer a learner now. The per-minute request limit still applies.
+GENERATION_SLOTS = 2
 GENERATION_SLOT_WAIT_SECONDS = 60
 # Reasons are logged, not shown to users; long ones may quote model output.
 MAX_LOGGED_REASON_LENGTH = 300
@@ -100,6 +102,7 @@ class PublishedEngineCourse(ReferenceCourse):
         self.provider = RateLimitedProvider(provider, module.ProviderError)
         self.generation_provider = self.provider.sharing_limit(generation_provider or provider)
         self._slots = BoundedSemaphore(2)
+        self._generation_slots = BoundedSemaphore(GENERATION_SLOTS)
         try:
             self._intro_blocks = module.validate_public_blocks_json(lesson_file.read_text(encoding="utf-8"))
             self.generate_lesson(LessonContext(INTRO_KEY, "Python", "beginner", ""))
@@ -122,8 +125,8 @@ class PublishedEngineCourse(ReferenceCourse):
         )
 
     def generate_course_draft(self, *, topic: str, goal: str, level: str) -> object:
-        if not self._slots.acquire(timeout=GENERATION_SLOT_WAIT_SECONDS):
-            logger.warning("AI course outline skipped: all AI slots stayed busy")
+        if not self._generation_slots.acquire(timeout=GENERATION_SLOT_WAIT_SECONDS):
+            logger.warning("AI course outline skipped: all generation slots stayed busy")
             raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
         try:
             return asyncio.run(self.module.generate_course(
@@ -135,11 +138,11 @@ class PublishedEngineCourse(ReferenceCourse):
                 503, "generation_unavailable", "Course generation is temporarily unavailable.",
             ) from None
         finally:
-            self._slots.release()
+            self._generation_slots.release()
 
     def generate_content(self, **context: str) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
-        if not self._slots.acquire(timeout=GENERATION_SLOT_WAIT_SECONDS):
-            logger.warning("AI lesson skipped: all AI slots stayed busy")
+        if not self._generation_slots.acquire(timeout=GENERATION_SLOT_WAIT_SECONDS):
+            logger.warning("AI lesson skipped: all generation slots stayed busy")
             raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
         try:
             result = asyncio.run(self.module.generate_lesson(self.generation_provider, **context))
@@ -152,7 +155,7 @@ class PublishedEngineCourse(ReferenceCourse):
                 503, "generation_unavailable", "Course generation is temporarily unavailable.",
             ) from None
         finally:
-            self._slots.release()
+            self._generation_slots.release()
 
     def generate_lesson(self, context: LessonContext) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
         if context.lesson_key != INTRO_KEY:
