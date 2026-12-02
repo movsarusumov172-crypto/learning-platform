@@ -101,16 +101,26 @@ class PublishedEngineCourse(ReferenceCourse):
         if not self._slots.acquire(blocking=False):
             raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
         try:
-            result = asyncio.run(self.module.generate_lesson(self.provider, **context))
-            if not isinstance(result, dict) or set(result) != {"blocks", "assessments"}:
-                raise ValueError("Invalid generated lesson")
-            return validate_generated_lesson(result["blocks"], result["assessments"])
+            return asyncio.run(self._generate_valid_content(**context))
         except (self.module.ProviderError, ValueError, TypeError, KeyError):
             raise ApiError(
                 503, "generation_unavailable", "Course generation is temporarily unavailable.",
             ) from None
         finally:
             self._slots.release()
+
+    async def _generate_valid_content(self, **context: str) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
+        # Retry invalid content once; provider failures are propagated without retry.
+        for attempt in range(2):
+            result = await self.module.generate_lesson(self.provider, **context)
+            try:
+                if not isinstance(result, dict) or set(result) != {"blocks", "assessments"}:
+                    raise ValueError("Invalid generated lesson")
+                return validate_generated_lesson(result["blocks"], result["assessments"])
+            except (ValueError, TypeError, KeyError):
+                if attempt == 1:
+                    raise
+        raise AssertionError("unreachable")
 
     def generate_lesson(self, context: LessonContext) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
         if context.lesson_key != INTRO_KEY:

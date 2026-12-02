@@ -11,6 +11,22 @@ def validate_generated_lesson(blocks: object, assessments: object) -> tuple[list
     """Validate public blocks and private criteria before saving a generated lesson."""
     public = BLOCKS.validate_python(blocks)
     private = ASSESSMENTS.validate_python(assessments)
+    for block in public:
+        if not block.id.strip():
+            raise ValueError("Block IDs must not be empty")
+        if block.type == "theory" and not block.content.body.strip():
+            raise ValueError("Theory must not be empty")
+        if block.type == "code" and (not block.content.language.strip() or not block.content.code.strip()):
+            raise ValueError("Code and its language must not be empty")
+        if block.type in {"multiple_choice", "text_input", "practice"} and not block.content.prompt.strip():
+            raise ValueError("Exercise prompts must not be empty")
+        if block.type == "multiple_choice":
+            options = block.content.options
+            if len(options) < 2 or any(not option.id.strip() or not option.text.strip() for option in options):
+                raise ValueError("Choice exercises require at least two nonempty options")
+            normalized = [" ".join(option.text.split()).casefold() for option in options]
+            if len(set(normalized)) != len(normalized):
+                raise ValueError("Choice option text must be unique")
     block_ids = [block.id for block in public]
     if len(set(block_ids)) != len(block_ids):
         raise ValueError("Block IDs must be unique")
