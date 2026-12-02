@@ -87,7 +87,7 @@ class LessonWidgetTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_widget_is_dropped_but_lesson_is_kept(self) -> None:
         invalid_widgets = {
-            "external script": widget_block(html="<script src='https://cdn.example/x.js'></script>"),
+            "external script": widget_block(html="<script src='https://cdn.example/a.js'>"),
             "relative image": widget_block(html="<img src='/api/v1/auth/me'>"),
             "protocol-relative link": widget_block(html="<a href='//example.org'>x</a>"),
             "fetch": widget_block(html="<script>fetch('/api/v1/progress')</script>"),

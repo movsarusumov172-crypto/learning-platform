@@ -7,8 +7,15 @@ from pydantic import ValidationError
 from app.models.lesson import MAX_WIDGET_HTML_LENGTH, PublicLesson, WidgetContent
 from app.models.submission import validate_submission
 from app.services.generated_lesson import validate_generated_lesson
-from app.services.published_engine import PublishedEngineCourse, find_engine_dir, load_published_module
+from app.services.published_engine import (
+    PublishedEngineCourse,
+    find_engine_dir,
+    load_published_module,
+)
 
+LOGGER = "app.services.generated_lesson"
+WITH_WIDGET = ["theory", "widget", "choice", "text", "practice"]
+WITHOUT_WIDGET = ["theory", "choice", "text", "practice"]
 RUBRIC = "Secret rubric: the answer names a stored value"
 CORRECT_OPTION = "Stores a value under a name"
 WIDGET_HTML = (
@@ -59,7 +66,7 @@ class WidgetContentTests(TestCase):
 
     def test_rejects_network_access_storage_and_bad_sizes(self) -> None:
         invalid = {
-            "external script": {"html": "<script src='https://cdn.example/x.js'></script>"},
+            "external script": {"html": "<script src='https://cdn.example/a.js'></script>"},
             "same-site image": {"html": "<img src='/api/v1/auth/me'>"},
             "link": {"html": "<a href='page'>Next</a>"},
             "css url": {"html": "<style>p { background: url(/x.png); }</style>"},
@@ -79,13 +86,14 @@ class WidgetContentTests(TestCase):
 
     def test_allows_inline_data_and_anchors(self) -> None:
         html = "<img src='data:image/png;base64,AAAA'><a href='#top'>Top</a>"
-        self.assertEqual(WidgetContent.model_validate(widget_block(html=html)["content"]).html, html)
+        content = WidgetContent.model_validate(widget_block(html=html)["content"])
+        self.assertEqual(content.html, html)
 
 
 class GeneratedWidgetTests(TestCase):
     def test_valid_widget_keeps_its_position(self) -> None:
         blocks, _ = validate_generated_lesson(lesson_blocks(), ASSESSMENTS)
-        self.assertEqual([block.id for block in blocks], ["theory", "widget", "choice", "text", "practice"])
+        self.assertEqual([block.id for block in blocks], WITH_WIDGET)
 
     def test_bad_widget_is_dropped_without_logging_private_text(self) -> None:
         bad_widgets = {
@@ -99,15 +107,15 @@ class GeneratedWidgetTests(TestCase):
         for reason, widget in bad_widgets.items():
             blocks = lesson_blocks()
             blocks[1] = widget
-            with self.subTest(reason=reason), self.assertLogs("app.services.generated_lesson") as logs:
+            with self.subTest(reason=reason), self.assertLogs(LOGGER) as logs:
                 public, _ = validate_generated_lesson(blocks, ASSESSMENTS)
-                self.assertEqual([block.id for block in public], ["theory", "choice", "text", "practice"])
+                self.assertEqual([block.id for block in public], WITHOUT_WIDGET)
                 self.assertNotIn(RUBRIC, "\n".join(logs.output))
                 self.assertNotIn("fetch", "\n".join(logs.output))
 
     def test_keeps_only_one_widget(self) -> None:
         blocks = lesson_blocks() + [widget_block(block_id="second")]
-        with self.assertLogs("app.services.generated_lesson"):
+        with self.assertLogs(LOGGER):
             public, _ = validate_generated_lesson(blocks, ASSESSMENTS)
         self.assertEqual([block.type for block in public].count("widget"), 1)
         self.assertEqual(public[1].id, "widget")
@@ -120,7 +128,8 @@ class GeneratedWidgetTests(TestCase):
         blocks, _ = validate_generated_lesson(lesson_blocks(), ASSESSMENTS)
         lesson = PublicLesson.model_validate({
             "contract_version": "1.0", "id": "lesson", "path_id": "path", "title": "Variables",
-            "status": "in_progress", "blocks": [block.model_dump(exclude_none=True) for block in blocks],
+            "status": "in_progress",
+            "blocks": [block.model_dump(exclude_none=True) for block in blocks],
         })
         payload = lesson.to_public_payload()
         self.assertEqual(payload["blocks"][1], widget_block())
@@ -144,7 +153,8 @@ class PublishedEngineWidgetTests(TestCase):
         engine_dir = find_engine_dir()
         module = load_published_module(engine_dir)
         provider = LessonProvider({"blocks": blocks, "assessments": deepcopy(ASSESSMENTS)})
-        engine = PublishedEngineCourse(module, provider, engine_dir / "python_first_lesson.blocks.json")
+        lesson_file = engine_dir / "python_first_lesson.blocks.json"
+        engine = PublishedEngineCourse(module, provider, lesson_file)
         public, _ = engine.generate_content(
             topic="Python", goal="Basics", level="beginner", course_title="Course",
             stage_title="Start", lesson_title="Variables", lesson_objective="Understand variables",
