@@ -7,7 +7,10 @@ Next.js App Router, React, TypeScript (strict), Tailwind CSS v4. Рабочая 
 Сначала из корня репозитория запусти Backend. Гостевая cookie обрабатывается через прокси Frontend, а Backend проверяет origin запросов.
 
 ```powershell
-$env:LEARNING_FRONTEND_ORIGINS = 'http://127.0.0.1:3000,http://127.0.0.1:3100'
+$env:LEARNING_FRONTEND_ORIGINS = @(
+  'http://127.0.0.1:3000', 'http://localhost:3000',
+  'http://127.0.0.1:3100', 'http://localhost:3100'
+) -join ','
 uv run --project backend --locked uvicorn app.main:app --app-dir backend
 ```
 
@@ -23,6 +26,17 @@ npm run dev
 ```
 
 Открыть http://127.0.0.1:3000. Node.js 20.9+ (проверено на 24).
+
+`localhost` и `127.0.0.1` — разные origin, даже если ведут на один компьютер.
+Для запуска на другом порту добавь оба точных адреса в `LEARNING_FRONTEND_ORIGINS`
+перед запуском Backend. Например, для локальной сборки на порту 3101:
+
+```powershell
+$env:LEARNING_FRONTEND_ORIGINS = 'http://127.0.0.1:3101,http://localhost:3101'
+```
+
+Если адрес не разрешён, создание курса вернёт `403 origin_not_allowed`.
+После изменения переменной перезапусти Backend и нажми «Попробовать ещё раз» во Frontend.
 
 ## Готово
 
