@@ -1,0 +1,236 @@
+import { ArrowRight, BookOpen, Code2, Globe, Network, Plus } from "lucide-react";
+import { useEffect, useState } from "react";
+import { errorText } from "../api/http";
+import { createPath, getPath } from "../api/learning";
+import type { Direction, LearningPath, Level } from "../api/types";
+import { ErrorBanner, PageHeader } from "../components/common";
+
+// How often the generating screen asks whether the AI finished the course.
+const GENERATION_POLL_MS = 3000;
+
+const LEVELS: { value: Level; label: string }[] = [
+  { value: "beginner", label: "Начинаю с нуля" },
+  { value: "intermediate", label: "Уже знаю основы" },
+  { value: "advanced", label: "Уверенно разбираюсь" },
+];
+const GOAL_SUGGESTIONS = ["Освоить основы", "Применять на практике", "Для работы"];
+
+export function DirectionIcon({ id }: { id: string }) {
+  if (id === "programming") return <Code2 aria-hidden="true" />;
+  if (id === "english") return <Globe aria-hidden="true" />;
+  if (id === "neural-networks") return <Network aria-hidden="true" />;
+  return <BookOpen aria-hidden="true" />;
+}
+
+export type Draft = { directionId: string | null; topic: string };
+
+type CoursesProps = {
+  directions: Direction[];
+  paths: LearningPath[];
+  currentPathId: string | null;
+  onChoose: (draft: Draft) => void;
+  onOpenPath: (path: LearningPath) => void;
+};
+
+export function CoursesScreen({
+  directions,
+  paths,
+  currentPathId,
+  onChoose,
+  onOpenPath,
+}: CoursesProps) {
+  return (
+    <>
+      <PageHeader
+        title="Курсы и направления"
+        text="Выбери то, что интересно, или создай свой маршрут."
+      />
+      <div className="course-grid">
+        {directions.map((direction) => (
+          <button
+            className="course-card panel"
+            key={direction.id}
+            onClick={() => onChoose({ directionId: direction.id, topic: direction.title })}
+          >
+            <span className="course-icon">
+              <DirectionIcon id={direction.id} />
+            </span>
+            <h2>{direction.title}</h2>
+            <span className="orange">Выбрать направление</span>
+          </button>
+        ))}
+      </div>
+      <button className="outline" onClick={() => onChoose({ directionId: null, topic: "" })}>
+        <Plus size={17} aria-hidden="true" /> Своя тема
+      </button>
+      {paths.length > 0 && (
+        <>
+          <PageHeader
+            title="Мои маршруты"
+            text="Курсы сохранены на сервере и доступны после входа."
+          />
+          <div className="map-list">
+            {paths.map((path) => (
+              <button key={path.id} onClick={() => onOpenPath(path)}>
+                <span className="node-icon">
+                  <BookOpen size={18} aria-hidden="true" />
+                </span>
+                <span>
+                  <strong>{path.title}</strong>
+                  <small>{path.id === currentPathId ? "Текущий маршрут" : "Открыть карту"}</small>
+                </span>
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+    </>
+  );
+}
+
+type PersonalizeProps = {
+  draft: Draft;
+  directions: Direction[];
+  onCreated: (path: LearningPath) => void;
+};
+
+export function PersonalizeScreen({ draft, directions, onCreated }: PersonalizeProps) {
+  const [topic, setTopic] = useState(draft.topic);
+  const [level, setLevel] = useState<Level>("beginner");
+  const [goal, setGoal] = useState("");
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState("");
+
+  async function create() {
+    const cleanTopic = topic.trim();
+    const match = directions.find(
+      (direction) => direction.title.toLowerCase() === cleanTopic.toLowerCase(),
+    );
+    setCreating(true);
+    setError("");
+    try {
+      const path = await createPath({
+        directionId: match?.id ?? (cleanTopic === draft.topic ? draft.directionId : null),
+        topic: cleanTopic,
+        level,
+        // The backend needs a goal; the form leaves it optional.
+        goal: goal.trim() || `Изучить тему «${cleanTopic}»`,
+      });
+      onCreated(path);
+    } catch (cause) {
+      setError(errorText(cause));
+      setCreating(false);
+    }
+  }
+
+  return (
+    <>
+      <PageHeader
+        title="Твой учебный маршрут"
+        text="Несколько деталей помогут настроить обучение под тебя."
+      />
+      {error && <ErrorBanner text={error} onClose={() => setError("")} />}
+      <section className="panel form-panel">
+        <label>
+          Что ты хочешь изучить?
+          <input
+            value={topic}
+            maxLength={120}
+            onChange={(event) => setTopic(event.target.value)}
+            placeholder="Например, история архитектуры"
+          />
+        </label>
+        <label>
+          Текущий уровень
+          <select value={level} onChange={(event) => setLevel(event.target.value as Level)}>
+            {LEVELS.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Твоя цель <span className="muted">необязательно</span>
+          <textarea
+            value={goal}
+            maxLength={500}
+            onChange={(event) => setGoal(event.target.value)}
+            placeholder="Чему ты хочешь научиться?"
+          />
+        </label>
+        <div className="chips">
+          {GOAL_SUGGESTIONS.map((suggestion) => (
+            <button key={suggestion} onClick={() => setGoal(suggestion)}>
+              {suggestion}
+            </button>
+          ))}
+        </div>
+        <button
+          className="primary"
+          disabled={!topic.trim() || creating}
+          onClick={() => void create()}
+        >
+          {creating ? "Создаём маршрут…" : "Создать маршрут"}{" "}
+          <ArrowRight size={17} aria-hidden="true" />
+        </button>
+      </section>
+    </>
+  );
+}
+
+type GeneratingProps = {
+  path: LearningPath;
+  onReady: (path: LearningPath) => void;
+  onBack: () => void;
+};
+
+/** Waits while the AI builds the outline and first lesson in the background. */
+export function GeneratingScreen({ path, onReady, onBack }: GeneratingProps) {
+  const [failed, setFailed] = useState("");
+
+  useEffect(() => {
+    let cancelled = false;
+    const timer = window.setInterval(() => {
+      getPath(path.id)
+        .then((current) => {
+          if (cancelled || current.status === "generating") return;
+          window.clearInterval(timer);
+          if (current.status === "failed") {
+            setFailed("Не получилось собрать курс по этой теме. Попробуй ещё раз.");
+            return;
+          }
+          onReady(current);
+        })
+        .catch((cause: unknown) => {
+          if (cancelled) return;
+          window.clearInterval(timer);
+          setFailed(errorText(cause));
+        });
+    }, GENERATION_POLL_MS);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+    };
+  }, [path.id, onReady]);
+
+  if (failed) {
+    return (
+      <>
+        <ErrorBanner text={failed} onClose={onBack} />
+        <button className="outline" onClick={onBack}>
+          Вернуться к выбору темы
+        </button>
+      </>
+    );
+  }
+  return (
+    <div className="loading">
+      <div className="spinner" />
+      <h1>Собираем твой маршрут</h1>
+      <p>ИИ подбирает последовательность тем для «{path.topic}»</p>
+      <small>Обычно это занимает до минуты</small>
+    </div>
+  );
+}

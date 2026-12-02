@@ -1,0 +1,79 @@
+import { Send } from "lucide-react";
+import { useEffect, useState } from "react";
+import { errorText } from "../api/http";
+import { askMentor, getMentorMessages } from "../api/learning";
+import type { LearningPath, MentorMessage } from "../api/types";
+import { ErrorBanner, PageHeader } from "../components/common";
+
+/** Chat with the AI mentor; the conversation of each course is stored on the server. */
+export function MentorScreen({ path }: { path: LearningPath | null }) {
+  const [messages, setMessages] = useState<MentorMessage[] | null>(null);
+  const [question, setQuestion] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    getMentorMessages(path?.id ?? null)
+      .then(setMessages)
+      .catch((cause: unknown) => setError(`Не удалось загрузить переписку. ${errorText(cause)}`));
+  }, [path?.id]);
+
+  async function send() {
+    const text = question.trim();
+    if (!text || sending) return;
+    setSending(true);
+    setError("");
+    try {
+      const answer = await askMentor(text, path);
+      const now = Math.floor(Date.now() / 1000);
+      setMessages((current) => [
+        ...(current ?? []),
+        { role: "learner", text, created_at: now },
+        { role: "mentor", text: answer, created_at: now },
+      ]);
+      setQuestion("");
+    } catch (cause) {
+      // The question stays in the field so it can be sent again.
+      setError(errorText(cause));
+    } finally {
+      setSending(false);
+    }
+  }
+
+  const topic = path ? `«${path.topic}»` : "учёбой и платформой";
+  return (
+    <>
+      <PageHeader title="ИИ-наставник" text="Задай вопрос о своей теме и получи подсказку." />
+      {error && <ErrorBanner text={error} onClose={() => setError("")} />}
+      <section className="panel chat">
+        <div className="chat-messages" aria-live="polite">
+          <div className="bubble ai">Привет! Я помогу тебе разобраться с {topic}.</div>
+          {messages?.map((message, index) => (
+            <div key={index} className={`bubble ${message.role === "learner" ? "user" : "ai"}`}>
+              {message.text}
+            </div>
+          ))}
+          {sending && <div className="bubble ai">Думаю над ответом…</div>}
+        </div>
+        <form
+          className="search"
+          onSubmit={(event) => {
+            event.preventDefault();
+            void send();
+          }}
+        >
+          <input
+            aria-label="Сообщение наставнику"
+            value={question}
+            maxLength={2000}
+            onChange={(event) => setQuestion(event.target.value)}
+            placeholder="Задай вопрос..."
+          />
+          <button aria-label="Отправить" disabled={!question.trim() || sending}>
+            <Send size={17} aria-hidden="true" />
+          </button>
+        </form>
+      </section>
+    </>
+  );
+}
