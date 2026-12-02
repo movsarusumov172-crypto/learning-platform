@@ -8,6 +8,7 @@ from fastapi.testclient import TestClient
 from app.config import Settings
 from app.database.connection import connect
 from app.main import create_app
+from reference_snapshot import seed_reference_snapshot
 
 PREFIX = "/api/v1"
 CREATE_PATH = {
@@ -31,6 +32,7 @@ class LearningApiTests(TestCase):
         response = client.post(f"{PREFIX}/learning-paths", json=CREATE_PATH)
         self.assertEqual(response.status_code, 201, response.text)
         path = response.json()
+        seed_reference_snapshot(self.settings.database_path, path["id"])
         first, second = path["stages"][0]["lessons"][:2]
         return path["id"], first["id"], second["id"], response
 
@@ -39,7 +41,7 @@ class LearningApiTests(TestCase):
             "direction_id": "english", "current_level": "beginner", "learning_goal": "Учиться",
         })
         self.assertEqual(response.status_code, 201)
-        self.assertEqual(len(response.json()["stages"][0]["lessons"]), 10)
+        self.assertEqual(sum(len(stage["lessons"]) for stage in response.json()["stages"]), 10)
 
     def test_reference_course_from_guest_to_completed_after_restart(self) -> None:
         directions = self.client.get(f"{PREFIX}/directions").json()["directions"]
@@ -87,7 +89,10 @@ class LearningApiTests(TestCase):
         with TestClient(create_app(self.settings)) as restarted:
             restarted.cookies.update(self.client.cookies)
             path = restarted.get(path_url).json()
-            self.assertEqual([lesson["status"] for lesson in path["stages"][0]["lessons"]], [
+            states = [
+                lesson["status"] for stage in path["stages"] for lesson in stage["lessons"]
+            ]
+            self.assertEqual(states, [
                 "completed", "available", *(["locked"] * 8),
             ])
             self.assertEqual(restarted.get(f"{path_url}/progress").json(), passed.json()["progress"])

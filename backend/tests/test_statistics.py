@@ -7,6 +7,7 @@ from fastapi.testclient import TestClient
 
 from app.config import Settings
 from app.main import create_app
+from reference_snapshot import seed_reference_snapshot
 from test_learning_api import CREATE_PATH, CORRECT_ANSWERS
 
 
@@ -17,6 +18,7 @@ class StatisticsTests(TestCase):
             with TestClient(app) as client:
                 path = client.post("/api/v1/learning-paths", json=CREATE_PATH).json()
                 path_id = path["id"]
+                seed_reference_snapshot(Path(root) / "test.db", path_id)
                 lesson = path["stages"][0]["lessons"][0]["id"]
                 url = f"/api/v1/learning-paths/{path_id}"
                 empty = client.get(url + "/statistics").json()
@@ -37,6 +39,7 @@ class StatisticsTests(TestCase):
                 self.assertEqual(stats["activity"][0]["attempts"], 2)
                 self.assertEqual(stats["weak_topics"][0]["lesson_id"], lesson)
                 self.assertEqual(stats["errors"][0]["block"]["id"], "valid-name")
+                self.assertIsInstance(stats["errors"][0]["attempt_id"], str)
                 self.assertNotIn("expected", str(stats))
                 self.assertEqual(client.get("/api/v1/statistics").json(), stats)
                 with closing(TestClient(app)) as stranger:

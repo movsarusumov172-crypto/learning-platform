@@ -20,6 +20,8 @@ class Provider:
         if self.fail:
             raise ValueError("provider failed")
         data = json.loads(user_data)
+        if "answer" in data:
+            return json.dumps({"is_correct": data["answer"] == "correct"})
         if "lesson_number" not in data:
             return json.dumps({"answer": "Переменная хранит значение.", "kind": "learning"})
         blocks = []
@@ -89,12 +91,9 @@ class MentorDiagnosticTests(TestCase):
                     assessments = json.loads(row["assessments_json"])
                     answers = {"answers": []}
                     for index, record in enumerate(assessments):
-                        options = lesson["blocks"][index]["content"]["options"]
-                        expected = record["correct_option_id"]
-                        selected = next(option["id"] for option in options if option["id"] != expected)
                         answers["answers"].append({
                             "block_id": record["block_id"],
-                            "value": {"option_id": selected if index < 4 else expected},
+                            "value": {"text": "wrong" if index < 4 else "correct"},
                         })
                     target = f"{base}/{lesson['id']}/submissions"
                     result = client.post(target, json=answers)

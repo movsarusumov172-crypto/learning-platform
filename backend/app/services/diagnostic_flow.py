@@ -48,7 +48,9 @@ def start_diagnostic(service, credentials: Credentials, path_id: str, level: str
         previous = tuple(block["content"]["prompt"] for row in rows for block in json.loads(row["blocks_json"]))
         number = len(rows) + 1
 
-    draft = starter_diagnostic(path["topic"], number)
+    draft = starter_diagnostic(
+        path["topic"], current_level=path["current_level"], difficulty=level, lesson_number=number
+    )
     if draft is None:
         engine = service.engine
         if not isinstance(engine, PublishedEngineCourse):

@@ -23,3 +23,35 @@ test("семь заданий, ожидание проверки и совет �
   await expect(page.getByText(/Можешь попробовать более лёгкую проверку/)).toBeVisible();
   await expect(page.getByRole("button", { name: "Попробовать легче" })).toBeVisible();
 });
+
+test("ошибка AI сохраняет письменные ответы в форме", async ({ page }) => {
+  await page.route("**/api/v1/auth/csrf", (route) => route.fulfill({
+    json: { csrf_token: "test-token" },
+  }));
+  const blocks = Array.from({ length: 7 }, (_, index) => ({
+    id: `q${index + 1}`,
+    type: "practice",
+    content: { prompt: `Задание ${index + 1}`, language: "python" },
+  }));
+  await page.route("**/api/v1/learning-paths/p/diagnostics", (route) => route.fulfill({
+    json: {
+      contract_version: "1.0", id: "d", path_id: "p", title: "Проверка уровня",
+      status: "in_progress", blocks,
+    },
+  }));
+  await page.route("**/api/v1/learning-paths/p/diagnostics/d/submissions", (route) => {
+    return route.fulfill({
+      status: 503,
+      json: { error: { code: "diagnostic_unavailable", message: "Unavailable", details: {} } },
+    });
+  });
+  await page.goto("/courses/p/diagnostics");
+  await page.getByRole("button", { name: "Нормальный", exact: true }).click();
+  for (let index = 1; index <= 7; index++) {
+    await page.getByLabel(`Задание ${index}`, { exact: true }).fill("print(1)");
+  }
+  await page.getByRole("button", { name: "Проверить ответы", exact: true }).click();
+  await expect(page.getByRole("alert")).toContainText("Ответы остались в форме");
+  await expect(page.getByLabel("Задание 1", { exact: true })).toHaveValue("print(1)");
+  await expect(page.getByRole("button", { name: "Проверить ответы", exact: true })).toBeEnabled();
+});

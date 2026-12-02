@@ -137,6 +137,8 @@ class TookenProvider:
             raise ProviderError("Provider returned an invalid response") from None
 
 
+ASSESSMENT_OUTPUT_TOKEN_LIMIT = 1024
+
 SYSTEM_PROMPTS = {
     "course": (
         "Ты разрабатываешь программу обучения по цели, уровню и предмету ученика. "
@@ -538,8 +540,10 @@ async def evaluate_answer(
     for field, value in (("question", question), ("answer", answer), ("criteria", criteria)):
         _check_text(value, field)
     prompt = SYSTEM_PROMPTS["evaluate"] + ' Верни только JSON: {"is_correct": true или false}.'
+    # Reasoning providers count internal reasoning in this budget, even for a boolean result.
     result = await _request_json(
-        provider, prompt, {"question": question, "answer": answer, "criteria": criteria}, 128
+        provider, prompt, {"question": question, "answer": answer, "criteria": criteria},
+        ASSESSMENT_OUTPUT_TOKEN_LIMIT,
     )
     if set(result) != {"is_correct"} or not isinstance(result["is_correct"], bool):
         raise ProviderError("Model returned an invalid assessment")

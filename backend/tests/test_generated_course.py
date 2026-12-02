@@ -110,7 +110,7 @@ class GeneratedCourseTests(TestCase):
                 })
                 self.assertEqual(result.status_code, 201, result.text)
                 self.assertEqual(result.json()["topic"], topic)
-                self.assertEqual(len(result.json()["stages"][0]["lessons"]), 10)
+                self.assertEqual(sum(len(stage["lessons"]) for stage in result.json()["stages"]), 10)
                 self.assertEqual(len(self.provider.calls), before)
 
     def test_unknown_specialization_is_rejected(self):
