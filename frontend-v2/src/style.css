@@ -85,3 +85,12 @@
   white-space: pre-wrap;
   background: #090a0d;
 }
+
+.floating-mentor{position:fixed;right:18px;bottom:28px;z-index:50;display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.floating-mentor-trigger{width:98px;height:86px;padding:0;border:0;background:transparent;cursor:pointer}
+.floating-mentor-trigger img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 6px 12px #0009)}
+.floating-mentor-panel{width:min(380px,calc(100vw - 32px));max-height:calc(100dvh - 150px);overflow:auto;border:1px solid #49403b;border-radius:18px;background:#141417;box-shadow:0 15px 50px #000b;padding:14px}
+.floating-mentor-panel>header{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.floating-mentor-panel .chat{padding:10px}
+.floating-mentor-panel .chat-messages{height:min(310px,calc(100dvh - 290px))}
+@media(max-width:700px){.floating-mentor{right:10px;bottom:calc(70px + env(safe-area-inset-bottom))}.floating-mentor-trigger{width:70px;height:62px}.floating-mentor-panel{max-height:calc(100dvh - 160px)}}

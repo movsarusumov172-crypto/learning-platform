@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { errorText } from "../api/http";
-import { askMentor, getMentorMessages } from "../api/learning";
+import { askMentor, getMentorMessages, type MentorContext } from "../api/learning";
 import type { LearningPath, MentorMessage } from "../api/types";
 import { ErrorBanner, PageHeader } from "../components/common";
 
 /** Chat with the AI mentor; the conversation of each course is stored on the server. */
-export function MentorScreen({ path }: { path: LearningPath | null }) {
+export function MentorScreen({ path, context, compact = false }: { path: LearningPath | null; context: MentorContext; compact?: boolean }) {
   const [messages, setMessages] = useState<MentorMessage[] | null>(null);
   const [question, setQuestion] = useState("");
   const [sending, setSending] = useState(false);
@@ -32,7 +32,7 @@ export function MentorScreen({ path }: { path: LearningPath | null }) {
     setSending(true);
     setError("");
     try {
-      const answer = await askMentor(text, path);
+      const answer = await askMentor(text, context);
       const now = Math.floor(Date.now() / 1000);
       setMessages((current) => [
         ...(current ?? []),
@@ -51,7 +51,7 @@ export function MentorScreen({ path }: { path: LearningPath | null }) {
   const topic = path ? `«${path.topic}»` : "учёбой и платформой";
   return (
     <>
-      <PageHeader title="ИИ-наставник" text="Задай вопрос о своей теме и получи подсказку." />
+      {!compact && <PageHeader title="ИИ-наставник" text="Задай вопрос о своей теме и получи подсказку." />}
       {error && <ErrorBanner text={error} onClose={() => setError("")} />}
       <section className="panel chat">
         <div className="chat-messages" aria-live="polite">

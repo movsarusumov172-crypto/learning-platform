@@ -115,10 +115,9 @@ export async function getMentorMessages(pathId: string | null): Promise<MentorMe
   return checked(payload.messages, isMentorHistory, "переписку с наставником");
 }
 
-export async function askMentor(question: string, path: LearningPath | null): Promise<string> {
-  const context = path
-    ? { page: "mentor", topic: path.topic, path_id: path.id }
-    : { page: "mentor", topic: "" };
+export type MentorContext = { page: string; topic: string; path_id?: string; lesson_id?: string };
+
+export async function askMentor(question: string, context: MentorContext): Promise<string> {
   const reply = await api<unknown>("/mentor/messages", {
     method: "POST",
     body: { question, context },

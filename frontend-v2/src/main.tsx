@@ -19,7 +19,7 @@ import {
 import React, { useCallback, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { errorText } from "./api/http";
-import { getDirections } from "./api/learning";
+import { getDirections, type MentorContext } from "./api/learning";
 import type { Direction, LearningPath, MapLesson } from "./api/types";
 import { ErrorBanner } from "./components/common";
 import { CourseAccess } from "./components/CourseAccess";
@@ -79,8 +79,16 @@ function App() {
   const { route, navigate } = useAppRoute();
   const { page, pathId: currentPathId } = route;
   const [menu, setMenu] = useState(false);
+  const [mentorOpen, setMentorOpen] = useState(false);
   const [error, setError] = useState("");
   const [draft, setDraft] = useState<Draft>({ directionId: null, topic: "" });
+  const [mentorOrigin, setMentorOrigin] = useState<{ page: Page; pathId: string | null; lessonId: string | null } | null>(() => {
+    try {
+      const stored: unknown = JSON.parse(sessionStorage.getItem("mentor-origin") ?? "null");
+      if (stored && typeof stored === "object" && "page" in stored && typeof stored.page === "string" && "pathId" in stored && (stored.pathId === null || typeof stored.pathId === "string") && "lessonId" in stored && (stored.lessonId === null || typeof stored.lessonId === "string")) return stored as { page: Page; pathId: string | null; lessonId: string | null };
+    } catch { /* The chat remains available without saved navigation context. */ }
+    return null;
+  });
 
   useEffect(() => {
     getDirections()
@@ -96,6 +104,11 @@ function App() {
   const lesson = lessons.find((item) => item.id === route.lessonId) ?? null;
 
   const go = useCallback((next: Page) => {
+    if (next === "mentor" && route.page !== "mentor") {
+      const origin = { page: route.page, pathId: path?.id ?? null, lessonId: route.page === "lesson" ? route.lessonId : null };
+      setMentorOrigin(origin);
+      try { sessionStorage.setItem("mentor-origin", JSON.stringify(origin)); } catch { /* Navigation still works without storage. */ }
+    }
     navigate({ ...route, page: next, pathId: path?.id ?? null });
     setMenu(false);
   }, [navigate, route, path?.id]);
@@ -137,6 +150,20 @@ function App() {
     );
   }
 
+  const originPath = mentorOrigin?.pathId ? paths.find((item) => item.id === mentorOrigin.pathId) ?? null : null;
+  const contextPath = originPath?.id === path?.id ? originPath : path;
+  const mentorContext: MentorContext = {
+    page: mentorOrigin?.page ?? "mentor",
+    topic: contextPath?.topic ?? "",
+    ...(contextPath ? { path_id: contextPath.id } : {}),
+    ...(mentorOrigin?.page === "lesson" && originPath && originPath.id === contextPath?.id && pathLessons(originPath).some((item) => item.id === mentorOrigin.lessonId) && mentorOrigin.lessonId ? { lesson_id: mentorOrigin.lessonId } : {}),
+  };
+  const floatingContext: MentorContext = {
+    page: route.page,
+    topic: path?.topic ?? "",
+    ...(path ? { path_id: path.id } : {}),
+    ...(route.page === "lesson" && path && lesson ? { lesson_id: lesson.id } : {}),
+  };
   const lessonIndex = lesson ? lessons.findIndex((item) => item.id === lesson.id) : -1;
 
   return (
@@ -268,7 +295,7 @@ function App() {
           )}
           {page === "history" && <HistoryScreen onOpenMap={() => go("map")} />}
           {page === "achievements" && <AchievementsScreen learner={learner} />}
-          {page === "mentor" && <MentorScreen path={path} />}
+          {page === "mentor" && <MentorScreen path={path} context={mentorContext} />}
           {page === "profile" && (
             <ProfileScreen
               learner={learner}
@@ -289,6 +316,17 @@ function App() {
             <AuthScreen onSignedIn={() => void reload().then(() => go("profile"))} />
           )}
         </main>
+        {learner.preferences.show_mentor && page !== "mentor" && (
+          <div className="floating-mentor">
+            {mentorOpen && <section className="floating-mentor-panel" aria-label="Чат с наставником">
+              <header><strong>ИИ-наставник</strong><button type="button" className="icon" onClick={() => setMentorOpen(false)} aria-label="Закрыть наставника"><X size={18} /></button></header>
+              <MentorScreen path={path} context={floatingContext} compact />
+            </section>}
+            <button type="button" className="floating-mentor-trigger" onClick={() => setMentorOpen((value) => !value)} aria-label={mentorOpen ? "Закрыть наставника" : "Открыть наставника"} aria-expanded={mentorOpen}>
+              <img src={mentorOpen ? "/mentor-awake.webp" : "/mentor-sleep.webp"} alt="" />
+            </button>
+          </div>
+        )}
         <nav className="mobile-nav">
           {MOBILE_NAV.map(({ id, label, icon: Icon }) => (
             <button key={id} className={page === id ? "active" : ""} onClick={() => go(id)}>

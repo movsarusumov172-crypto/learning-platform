@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { afterEach, test } from "node:test";
 import { ApiError, api } from "../src/api/http.ts";
 import {
-  createPath, ensureLearner, getDirections, getPath, startLesson,
+  askMentor, createPath, ensureLearner, getDirections, getPath, startLesson,
 } from "../src/api/learning.ts";
 import {
   chooseDiagnosticLevel, completeDiagnostic, submitDiagnostic,
@@ -139,4 +139,16 @@ test("Python restores the server's saved code and checks only the addressed exer
   assert.deepEqual(await checkExercise(address, "print('edited')"), result);
   globalThis.fetch = async () => json({ widget: { kind: "python" } });
   await assert.rejects(getWorkspace(address), (error) => error.code === "invalid_response");
+});
+
+
+test("mentor request includes the originating screen and lesson", async () => {
+  const context = { page: "lesson", topic: "Python", path_id: "course", lesson_id: "lesson-1" };
+  globalThis.fetch = async (url, options) => {
+    if (url.endsWith("/auth/csrf")) return json({ csrf_token: "token" });
+    assert.equal(url, "/api/v1/mentor/messages");
+    assert.deepEqual(JSON.parse(options.body), { question: "Объясни", context });
+    return json({ answer: "Ответ" });
+  };
+  assert.equal(await askMentor("Объясни", context), "Ответ");
 });
