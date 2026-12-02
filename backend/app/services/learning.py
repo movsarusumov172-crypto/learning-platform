@@ -185,9 +185,11 @@ class LearningService:
                 owner, new_token = new_guest(connection)
 
             connection.execute(
-                """INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal)
-                   VALUES (?, ?, ?, ?, ?, ?)""",
-                (path_id, owner, program.title, topic, request.current_level, request.learning_goal),
+                "INSERT INTO learning_paths "
+                "(id, guest_id, title, topic, current_level, learning_goal, diagnostic_level) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (path_id, owner, program.title, topic, request.current_level, request.learning_goal,
+                 request.diagnostic_level),
             )
             for position, stage in enumerate(program.stages):
                 save_starter_stage(connection, path_id, position, stage)
@@ -216,9 +218,11 @@ class LearningService:
             if owner is None:
                 owner, new_token = new_guest(connection)
             connection.execute(
-                "INSERT INTO learning_paths (id, guest_id, title, topic, current_level, learning_goal) "
-                "VALUES (?, ?, ?, ?, ?, ?)",
-                (path_id, owner, course.title, topic, request.current_level, request.learning_goal),
+                "INSERT INTO learning_paths "
+                "(id, guest_id, title, topic, current_level, learning_goal, diagnostic_level) "
+                "VALUES (?, ?, ?, ?, ?, ?, ?)",
+                (path_id, owner, course.title, topic, request.current_level, request.learning_goal,
+                 request.diagnostic_level),
             )
             for stage_index, stage in enumerate(course.stages):
                 stage_id = uuid4().hex
@@ -260,10 +264,13 @@ class LearningService:
             return progress_for(path_lessons(connection, path_id))
 
     def start_lesson(self, credentials: Credentials, path_id: str, lesson_id: str) -> PublicLesson:
+        from app.services.diagnostic_state import require_lesson_access
+
         with connect(self.database_path) as connection:
             lesson = owned_lesson(connection, require_learning_owner(connection, credentials), lesson_id)
             if lesson is None or lesson["path_id"] != path_id:
                 raise ApiError(404, "lesson_not_found", "Lesson not found.")
+            require_lesson_access(connection, credentials, path_id)
             if lesson["status"] == "locked":
                 raise ApiError(409, "lesson_locked", "Complete the previous lesson first.")
             if lesson["status"] == "completed":

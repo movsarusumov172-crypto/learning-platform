@@ -5,12 +5,18 @@ from app.database.connection import connect
 from app.database.identity import learning_owner, new_guest
 from app.models.learning import CreatePath, Directions, ErrorEnvelope, LearningPath, Progress
 from app.models.lesson import PublicLesson
+from app.models.diagnostic import DiagnosticChoice, DiagnosticLevelChange, DiagnosticSubmission
 from app.models.mentor import DiagnosticStart, MentorRequest
 from app.models.submission import Submission, SubmissionResult
 from app.services.learning import LearningService
 from app.services.directions import learning_directions
 from app.services.statistics import statistics
 from app.services.diagnostic_flow import start_diagnostic, submit_diagnostic
+from app.services.diagnostic_state import (
+    choose_diagnostic_level,
+    complete_diagnostic,
+    get_diagnostic_state,
+)
 from app.services.mentor import mentor_message
 
 router = APIRouter(
@@ -44,8 +50,30 @@ def diagnostic(path_id: str, payload: DiagnosticStart, request: Request) -> dict
 
 
 @router.post("/learning-paths/{path_id}/diagnostics/{lesson_id}/submissions")
-def diagnostic_submission(path_id: str, lesson_id: str, payload: Submission, request: Request) -> dict:
+def diagnostic_submission(
+    path_id: str, lesson_id: str, payload: DiagnosticSubmission, request: Request
+) -> dict:
     return submit_diagnostic(service(request), credentials(request), path_id, lesson_id, payload)
+
+
+@router.get("/learning-paths/{path_id}/diagnostics/state")
+def diagnostic_state(path_id: str, request: Request) -> dict:
+    return get_diagnostic_state(service(request), credentials(request), path_id)
+
+
+@router.post("/learning-paths/{path_id}/diagnostics/{lesson_id}/complete")
+def diagnostic_completion(path_id: str, lesson_id: str, request: Request) -> dict:
+    return complete_diagnostic(service(request), credentials(request), path_id, lesson_id)
+
+
+@router.post("/learning-paths/{path_id}/diagnostics/{lesson_id}/level-choice")
+def diagnostic_level_choice(
+    path_id: str, lesson_id: str, payload: DiagnosticChoice, request: Request
+) -> dict:
+    return choose_diagnostic_level(
+        service(request), credentials(request),
+        DiagnosticLevelChange(path_id=path_id, lesson_id=lesson_id, level=payload.level),
+    )
 
 
 @router.get("/statistics")

@@ -7,8 +7,9 @@ from app.database.connection import connect
 from app.database.identity import Credentials, require_learning_owner
 from app.database.learning_store import owned_path
 from app.models.lesson import PublicLesson
-from app.models.submission import ChoiceValue, validate_submission
-from app.services.diagnostic import WARNING
+from app.models.submission import ChoiceValue
+from app.models.diagnostic import UnknownValue, validate_diagnostic_submission
+from app.services.diagnostic_state import assessment_result, state_for_path
 from app.services.errors import ApiError
 from app.services.published_engine import PublishedEngineCourse
 from app.services.starter_courses import starter_diagnostic
@@ -38,6 +39,11 @@ def public_diagnostic(row) -> dict:
 def start_diagnostic(service, credentials: Credentials, path_id: str, level: str) -> dict:
     with connect(service.database_path) as connection:
         path, _ = owned_diagnostic(connection, credentials, path_id)
+        state = state_for_path(connection, path)
+        if path["diagnostic_level"] is not None and level != path["diagnostic_level"]:
+            raise ApiError(409, "diagnostic_level_mismatch", "Use the selected diagnostic level.")
+        if state["status"] == "decision_required":
+            raise ApiError(409, "diagnostic_choice_required", "Choose how to continue first.")
         rows = connection.execute(
             "SELECT * FROM diagnostics WHERE path_id = ? AND level = ? ORDER BY lesson_number", (path_id, level),
         ).fetchall()
@@ -89,10 +95,10 @@ def start_diagnostic(service, credentials: Credentials, path_id: str, level: str
 
 def submit_diagnostic(service, credentials: Credentials, path_id: str, diagnostic_id: str, payload: object) -> dict:
     with connect(service.database_path) as connection:
-        _, row = owned_diagnostic(connection, credentials, path_id, diagnostic_id)
+        path, row = owned_diagnostic(connection, credentials, path_id, diagnostic_id)
         lesson = PublicLesson.model_validate(public_diagnostic(row))
         try:
-            submission = validate_submission(lesson, payload)
+            submission = validate_diagnostic_submission(lesson, payload)
         except ValueError:
             raise ApiError(422, "invalid_answers", "Answers do not match diagnostic blocks.") from None
         if len(submission.answers) != 7:
@@ -115,7 +121,9 @@ def submit_diagnostic(service, credentials: Credentials, path_id: str, diagnosti
     for block in lesson.blocks:
         answer = answers[block.id]
         record = criteria[block.id]
-        if isinstance(answer, ChoiceValue):
+        if isinstance(answer, UnknownValue):
+            correct = False
+        elif isinstance(answer, ChoiceValue):
             correct = answer.option_id == record["correct_option_id"]
         elif not answer.text.strip():
             correct = False
@@ -144,17 +152,14 @@ def submit_diagnostic(service, credentials: Credentials, path_id: str, diagnosti
             return json.loads(prior["result_json"])
         if current["completed"]:
             raise ApiError(409, "diagnostic_complete", "Diagnostic lesson is already complete.")
-        errors = sum(not result["is_correct"] for result in results)
-        previous_results = connection.execute(
-            """SELECT a.result_json FROM diagnostic_attempts a JOIN diagnostics d ON d.id = a.diagnostic_id
-               WHERE d.path_id = ? AND d.level = ? AND d.completed = 1""", (path_id, current["level"]),
-        ).fetchall()
-        high_error_lessons = sum(json.loads(item["result_json"])["incorrect_count"] > 3 for item in previous_results)
-        suggest = high_error_lessons + (errors > 3) >= 2
-        result = {"lesson_id": diagnostic_id, "level": current["level"], "lesson_number": current["lesson_number"],
-                  "incorrect_count": errors, "results": results, "warning": WARNING if errors > 3 else None,
-                  "suggest_lower_level": suggest}
-        connection.execute("UPDATE diagnostics SET completed = 1 WHERE id = ?", (diagnostic_id,))
+        # Optional legacy diagnostics finish on submission; required tests finish explicitly.
+        completed = path["diagnostic_level"] is None
+        result = assessment_result(connection, current, results, completed=completed)
+        if completed:
+            connection.execute(
+                "UPDATE diagnostics SET completed = 1, completion_json = ? WHERE id = ?",
+                (json.dumps(result), diagnostic_id),
+            )
         connection.execute("INSERT INTO diagnostic_attempts (diagnostic_id, fingerprint, result_json) VALUES (?, ?, ?)",
                            (diagnostic_id, fingerprint, json.dumps(result)))
         return result

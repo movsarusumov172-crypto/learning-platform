@@ -54,7 +54,7 @@ test("the live Backend grades catalog answers, unlocks lessons and restores prog
   await fields.nth(2).fill("price = 40\nquantity = 3\nprint(price * quantity)");
   await check.click();
   await expect(page.getByText("Верных ответов: 3 из 3.")).toBeVisible({ timeout: 100_000 });
-  await page.getByRole("link", { name: "К карте курса", exact: true }).click();
+  await page.getByRole("link", { name: "Карта курса", exact: true }).click();
   await expect(page.getByText("Пройдено 2 из 10 уроков")).toBeVisible();
   await page.goto(mapUrl);
   await expect(page.getByText("Пройдено 2 из 10 уроков")).toBeVisible();

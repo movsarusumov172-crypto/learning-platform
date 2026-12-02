@@ -17,13 +17,13 @@ class MigrationTests(TestCase):
         migrate(self.path)
         migrate(self.path)
         with connect(self.path) as connection:
-            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 6)
+            self.assertEqual(connection.execute("PRAGMA user_version").fetchone()[0], 7)
             names = {row[0] for row in connection.execute("SELECT name FROM sqlite_schema WHERE type = 'table'")}
             self.assertEqual(names, {
                 "guest_sessions", "learning_paths", "stages", "lessons", "lesson_blocks",
                 "assessment_records", "lesson_progress", "attempts",
                 "accounts", "account_sessions", "pending_registrations", "password_resets", "auth_rate_limits",
-                "diagnostics", "diagnostic_attempts",
+                "diagnostics", "diagnostic_attempts", "diagnostic_choices",
                 "external_identities",
             })
 

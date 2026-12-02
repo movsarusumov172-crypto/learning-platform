@@ -50,7 +50,6 @@ const errorMessages: Record<string, string> = {
   diagnostic_required: "Сначала заверши обязательную проверку знаний.",
   diagnostic_choice_required: "Выбери, как продолжить проверку знаний.",
   diagnostic_completed: "Эта проверка уже завершена.",
-  diagnostic_unavailable: "Проверка знаний временно недоступна. Попробуй ещё раз позже.",
   invalid_answers:
     "Сервис не смог принять ответы. Проверь их и попробуй снова.",
   incomplete_submission: "Ответь на все задания перед проверкой.",

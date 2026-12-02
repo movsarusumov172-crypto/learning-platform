@@ -12,6 +12,7 @@ class CreatePath(ContractModel):
     specialization_id: str | None = None
     custom_topic: str | None = None
     current_level: Level
+    diagnostic_level: Literal["easy", "normal", "hard"] | None = None
     learning_goal: str
 
     @model_validator(mode="after")
