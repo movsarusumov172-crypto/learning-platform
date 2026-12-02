@@ -11,5 +11,7 @@ export default defineConfig([
     "next-env.d.ts",
     "playwright-report/**",
     "test-results/**",
+    // Copied third-party interpreter assets, not application source.
+    "public/python-runtime/**",
   ]),
 ]);

@@ -107,6 +107,10 @@ def assessment_result(
 ) -> dict:
     wrong_ids = _incorrect_ids(results)
     for attempt in connection.execute(
+        "SELECT result_json FROM exercise_attempts WHERE diagnostic_id = ?", (row["id"],)
+    ):
+        wrong_ids.update(_incorrect_ids([json.loads(attempt["result_json"])]))
+    for attempt in connection.execute(
         "SELECT result_json FROM diagnostic_attempts WHERE diagnostic_id = ?", (row["id"],)
     ):
         wrong_ids.update(_incorrect_ids(json.loads(attempt["result_json"])["results"]))
@@ -122,6 +126,15 @@ def assessment_result(
         )
     if completed:
         errors_by_lesson[row["id"]] = wrong_ids
+    for attempt in connection.execute(
+        "SELECT a.diagnostic_id, a.result_json FROM exercise_attempts a "
+        "JOIN diagnostics d ON d.id = a.diagnostic_id "
+        "WHERE d.path_id = ? AND d.level = ? AND d.completed = 1",
+        (row["path_id"], row["level"]),
+    ):
+        errors_by_lesson.setdefault(attempt["diagnostic_id"], set()).update(
+            _incorrect_ids([json.loads(attempt["result_json"])])
+        )
     high_error_lessons = sum(
         len(errors) >= MINIMUM_ERRORS_FOR_WARNING for errors in errors_by_lesson.values()
     )

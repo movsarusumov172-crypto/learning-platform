@@ -10,6 +10,16 @@ const config: NextConfig = {
     // Seven sequential AI assessments can exceed the default 30-second proxy timeout.
     proxyTimeout: aiAssessmentTimeoutMs,
   },
+  async headers() {
+    // Only public runtime assets are readable by the opaque sandbox iframe.
+    return [{
+      source: "/python-runtime/:path*",
+      headers: [
+        { key: "Access-Control-Allow-Origin", value: "*" },
+        { key: "Cross-Origin-Resource-Policy", value: "cross-origin" },
+      ],
+    }];
+  },
   async rewrites() {
     const backend = process.env.LEARNING_API_ORIGIN;
     if (!backend) return [];

@@ -166,7 +166,7 @@ export function isLessonBlock(value: unknown): value is LessonBlock {
   }
 }
 
-async function request(
+export async function request(
   url: string,
   signal: AbortSignal,
   options?: { method: "POST"; body?: object; timeoutMs?: number },

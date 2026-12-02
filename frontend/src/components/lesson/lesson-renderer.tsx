@@ -4,6 +4,8 @@ import type { ComponentType } from "react";
 import type { BlockResult } from "@/lib/learning-api";
 import Markdown from "react-markdown";
 import { Notice } from "@/components/ui";
+import { PythonPractice } from "@/components/lesson/python-practice";
+import type { ExerciseContext } from "@/lib/workspace-api";
 import type {
   AnswerValue,
   BlockContent,
@@ -17,6 +19,8 @@ type BlockProps<K extends BlockType> = {
   value?: AnswerValue;
   disabled?: boolean;
   onChange: (value: AnswerValue) => void;
+  context?: ExerciseContext;
+  onPassed?: (id: string) => void;
 };
 type BlockRegistry = { [K in BlockType]: ComponentType<BlockProps<K>> };
 
@@ -101,7 +105,20 @@ function PracticeBlock({
   value,
   disabled,
   onChange,
+  context,
+  onPassed,
 }: BlockProps<"practice">) {
+  if (content.language === "python" && context) {
+    return <PythonPractice
+      id={id}
+      prompt={content.prompt}
+      value={value}
+      disabled={disabled}
+      context={context}
+      onChange={onChange}
+      onPassed={onPassed}
+    />;
+  }
   return (
     <div className="lesson-question">
       <label className="field-label" htmlFor={id}>
@@ -144,11 +161,15 @@ function RegisteredBlock<K extends BlockType>({
   value,
   disabled,
   onChange,
+  context,
+  onPassed,
 }: {
   block: { id: string; type: K; content: BlockContent[K] };
   value?: AnswerValue;
   disabled?: boolean;
   onChange: (value: AnswerValue) => void;
+  context?: ExerciseContext;
+  onPassed?: (id: string) => void;
 }) {
   if (!Object.prototype.hasOwnProperty.call(blockRegistry, block.type))
     return (
@@ -164,6 +185,8 @@ function RegisteredBlock<K extends BlockType>({
       value={value}
       disabled={disabled}
       onChange={onChange}
+      context={context}
+      onPassed={onPassed}
     />
   );
 }
@@ -175,6 +198,8 @@ export function LessonRenderer({
   disabled,
   allowUnknown = false,
   onAnswer,
+  context,
+  onPracticePassed,
 }: {
   blocks: LessonBlock[];
   answers: Record<string, AnswerValue>;
@@ -182,6 +207,8 @@ export function LessonRenderer({
   disabled?: boolean;
   allowUnknown?: boolean;
   onAnswer: (blockId: string, value: AnswerValue) => void;
+  context?: ExerciseContext;
+  onPracticePassed?: (id: string) => void;
 }) {
   if (!blocks.length)
     return (
@@ -207,6 +234,8 @@ export function LessonRenderer({
               value={answers[block.id]}
               disabled={disabled}
               onChange={(value) => onAnswer(block.id, value)}
+              context={context}
+              onPassed={onPracticePassed}
             />
             {allowUnknown && (
               <button

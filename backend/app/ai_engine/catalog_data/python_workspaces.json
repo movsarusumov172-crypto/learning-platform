@@ -1,0 +1,782 @@
+{
+  "4. Практика с поддержкой. Исправь print('Привет), чтобы вывести Привет.": {
+    "kind": "python",
+    "starter_code": "print('Привет)",
+    "stdin": ""
+  },
+  "Напиши программу, которая двумя вызовами print выводит Учусь и Python на отдельных строках.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь total == 10; print(total), чтобы создать переменную total со значением 10.": {
+    "kind": "python",
+    "starter_code": "total == 10\nprint(total)",
+    "stdin": ""
+  },
+  "Сохрани цену 40 и количество 3 в двух переменных и выведи стоимость покупки.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь minutes = 125 / 60, если нужны только полные часы.": {
+    "kind": "python",
+    "starter_code": "minutes = 125 / 60\nprint(minutes)",
+    "stdin": ""
+  },
+  "В переменной total_minutes хранится 135. Выведи часы и оставшиеся минуты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь age = input(); print(age + 1) для корректного целого ввода.": {
+    "kind": "python",
+    "starter_code": "age = input()\nprint(age + 1)",
+    "stdin": ""
+  },
+  "Прочитай две целые цены с отдельных строк и выведи сумму.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь условие age > 18, если доступ разрешён с 18 лет включительно.": {
+    "kind": "python",
+    "starter_code": "age = 18\nif age > 18:\n    print('Доступ разрешён')",
+    "stdin": ""
+  },
+  "Прочитай целое число и выведи плюс, минус или ноль в зависимости от знака.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь for number in range(1, 5): print(number), чтобы вывести от 1 до 5 включительно.": {
+    "kind": "python",
+    "starter_code": "for number in range(1, 5):\n    print(number)",
+    "stdin": ""
+  },
+  "Прочитай положительное n и циклом посчитай сумму чисел от 1 до n.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь word[0] = 'p' для word = 'Python', чтобы получить python.": {
+    "kind": "python",
+    "starter_code": "word = 'Python'\nword[0] = 'p'\nprint(word)",
+    "stdin": ""
+  },
+  "Прочитай строку, убери пробелы по краям и выведи длину результата.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь numbers = [1]; numbers = numbers.append(2), чтобы сохранить список.": {
+    "kind": "python",
+    "starter_code": "numbers = [1]\nnumbers = numbers.append(2)\nprint(numbers)",
+    "stdin": ""
+  },
+  "Из списка [-2, 0, 3, 5] собери новый список только положительных чисел.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь функцию def square(x): print(x*x), чтобы её результат можно было складывать.": {
+    "kind": "python",
+    "starter_code": "def add(a, b):\n    print(a + b)\n\nresult = add(2, 3)\nprint(result)",
+    "stdin": ""
+  },
+  "Напиши функцию is_even(number), возвращающую bool для целого числа.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь расчёт total = 0 внутри цикла по расходам, из-за которого остаётся только последний расход.": {
+    "kind": "python",
+    "starter_code": "expenses = [100, 50, 25]\ntotal = 0\nfor expense in expenses:\n    total = expense\nprint(total)",
+    "stdin": ""
+  },
+  "Напиши функцию total_expenses(amounts), возвращающую сумму целых неотрицательных расходов циклом.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь print('Привет), чтобы вывести Привет.": {
+    "kind": "python",
+    "starter_code": "print('Привет)",
+    "stdin": ""
+  },
+  "Исправь total == 10; print(total), чтобы создать переменную total со значением 10.": {
+    "kind": "python",
+    "starter_code": "total == 10\nprint(total)",
+    "stdin": ""
+  },
+  "Исправь minutes = 125 / 60, если нужны только полные часы.": {
+    "kind": "python",
+    "starter_code": "minutes = 125 / 60\nprint(minutes)",
+    "stdin": ""
+  },
+  "Исправь age = input(); print(age + 1) для корректного целого ввода.": {
+    "kind": "python",
+    "starter_code": "age = input()\nprint(age + 1)",
+    "stdin": ""
+  },
+  "Исправь условие age > 18, если доступ разрешён с 18 лет включительно.": {
+    "kind": "python",
+    "starter_code": "age = 18\nif age > 18:\n    print('Доступ разрешён')",
+    "stdin": ""
+  },
+  "Исправь for number in range(1, 5): print(number), чтобы вывести от 1 до 5 включительно.": {
+    "kind": "python",
+    "starter_code": "for number in range(1, 5):\n    print(number)",
+    "stdin": ""
+  },
+  "Исправь word[0] = 'p' для word = 'Python', чтобы получить python.": {
+    "kind": "python",
+    "starter_code": "word = 'Python'\nword[0] = 'p'\nprint(word)",
+    "stdin": ""
+  },
+  "Исправь numbers = [1]; numbers = numbers.append(2), чтобы сохранить список.": {
+    "kind": "python",
+    "starter_code": "numbers = [1]\nnumbers = numbers.append(2)\nprint(numbers)",
+    "stdin": ""
+  },
+  "Исправь функцию def square(x): print(x*x), чтобы её результат можно было складывать.": {
+    "kind": "python",
+    "starter_code": "def add(a, b):\n    print(a + b)\n\nresult = add(2, 3)\nprint(result)",
+    "stdin": ""
+  },
+  "Исправь расчёт total = 0 внутри цикла по расходам, из-за которого остаётся только последний расход.": {
+    "kind": "python",
+    "starter_code": "expenses = [100, 50, 25]\ntotal = 0\nfor expense in expenses:\n    total = expense\nprint(total)",
+    "stdin": ""
+  },
+  "Итоговая проверка, две независимые части.\n1. Напиши функцию is_even(number), возвращающую bool для целого числа.\n2. Напиши функцию total_expenses(amounts), возвращающую сумму целых неотрицательных расходов циклом.\nПокажи обе части и проверь результаты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Выведи строку с обеими разновидностями кавычек: Он сказал: \"I'm ready\".": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь print('Привет), чтобы вывести Привет.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "print('Привет)",
+    "stdin": ""
+  },
+  "Сохрани первоначальные баллы 7 отдельно, добавь 5 к текущим и выведи оба значения.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь total == 10; print(total), чтобы создать переменную total со значением 10.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "total == 10\nprint(total)",
+    "stdin": ""
+  },
+  "Для 3671 секунды выведи часы, минуты и секунды без потери остатка.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь minutes = 125 / 60, если нужны только полные часы.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "minutes = 125 / 60\nprint(minutes)",
+    "stdin": ""
+  },
+  "Прочитай целые длину и ширину, затем выведи площадь и периметр прямоугольника.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь age = input(); print(age + 1) для корректного целого ввода.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "age = input()\nprint(age + 1)",
+    "stdin": ""
+  },
+  "Рассчитай скидку: покупка от 1000 рублей получает 10%, меньшая без скидки. Выведи сумму целыми копейками.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь условие age > 18, если доступ разрешён с 18 лет включительно.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "age = 18\nif age > 18:\n    print('Доступ разрешён')",
+    "stdin": ""
+  },
+  "Выведи сумму только чётных чисел от 1 до n включительно, без sum и без списка.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь for number in range(1, 5): print(number), чтобы вывести от 1 до 5 включительно.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "for number in range(1, 5):\n    print(number)",
+    "stdin": ""
+  },
+  "Прочитай строку и безопасно выведи первый и последний символ после strip; для пустой выведи пусто.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь word[0] = 'p' для word = 'Python', чтобы получить python.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "word = 'Python'\nword[0] = 'p'\nprint(word)",
+    "stdin": ""
+  },
+  "Напиши цикл, который удаляет повторы из [3, 1, 3, 2, 1], сохраняя порядок первого появления.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь numbers = [1]; numbers = numbers.append(2), чтобы сохранить список.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "numbers = [1]\nnumbers = numbers.append(2)\nprint(numbers)",
+    "stdin": ""
+  },
+  "Напиши функцию rectangle_area(width, height): отрицательный размер даёт None, нулевой допускается.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь функцию def square(x): print(x*x), чтобы её результат можно было складывать.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def add(a, b):\n    print(a + b)\n\nresult = add(2, 3)\nprint(result)",
+    "stdin": ""
+  },
+  "Напиши summary(amounts), возвращающую сумму и количество расходов больше 100; исходный список не меняй.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь расчёт total = 0 внутри цикла по расходам, из-за которого остаётся только последний расход.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "expenses = [100, 50, 25]\ntotal = 0\nfor expense in expenses:\n    total = expense\nprint(total)",
+    "stdin": ""
+  },
+  "Итоговая проверка, две независимые части.\n1. Напиши функцию rectangle_area(width, height): отрицательный размер даёт None, нулевой допускается.\n2. Напиши summary(amounts), возвращающую сумму и количество расходов больше 100; исходный список не меняй.\nПокажи обе части и проверь результаты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь history = [[]] * 3, чтобы добавление в первый список не меняло остальные.": {
+    "kind": "python",
+    "starter_code": "history = [[]] * 3\nhistory[0].append(1)\nprint(history)",
+    "stdin": ""
+  },
+  "Напиши copy_rows(rows), копирующую список списков целых чисел с независимыми строками.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь counts[word] += 1 для нового пустого словаря при первом появлении слова.": {
+    "kind": "python",
+    "starter_code": "counts = {}\nword = 'python'\ncounts[word] += 1\nprint(counts)",
+    "stdin": ""
+  },
+  "Напиши frequencies(words), возвращающую частоты строк без изменения регистра.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь def collect(x, items=[]): items.append(x); return items, убрав общее состояние между вызовами.": {
+    "kind": "python",
+    "starter_code": "def collect(x, items=[]):\n    items.append(x)\n    return items\n\nprint(collect(1))\nprint(collect(2))",
+    "stdin": ""
+  },
+  "Напиши append_item(items, item), возвращающую новый список с добавленным элементом.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь два sum(g) подряд, если второй должен суммировать те же элементы.": {
+    "kind": "python",
+    "starter_code": "g = (number for number in range(4))\nprint(sum(g))\nprint(sum(g))",
+    "stdin": ""
+  },
+  "Напиши генератор positive(values), выдающий только числа >0.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь except Exception: return 0 в преобразовании цены, чтобы неверный ввод не выглядел бесплатным товаром.": {
+    "kind": "python",
+    "starter_code": "def parse_price(text):\n    try:\n        return int(text)\n    except Exception:\n        return 0\n\nprint(parse_price('ошибка'))",
+    "stdin": ""
+  },
+  "Напиши parse_count(text), принимающую строку с целым неотрицательным числом и возбуждающую ValueError иначе.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь загрузчик, который после любой ошибки JSON возвращает {}, скрывая повреждение файла.": {
+    "kind": "python",
+    "starter_code": "import json\n\ndef load_record(text):\n    try:\n        return json.loads(text)\n    except Exception:\n        return {}\n\nprint(load_record('{broken'))",
+    "stdin": ""
+  },
+  "Напиши load_names(path), читающую UTF-8 JSON-массив строк; другие значения отклонять.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь сортировку рейтинга по (score,name), если баллы должны убывать, а имена возрастать.": {
+    "kind": "python",
+    "starter_code": "rating = [(10, 'Борис'), (20, 'Ада'), (20, 'Анна')]\nprint(sorted(rating, key=lambda item: (item[0], item[1])))",
+    "stdin": ""
+  },
+  "Напиши rank(users), сортирующую словари по score убыванию и name возрастанию.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь тест assert total([1,2]) == total([1,2]), который не проверяет ожидаемую сумму.": {
+    "kind": "python",
+    "starter_code": "def total(numbers):\n    return sum(numbers) + 1\n\nassert total([1, 2]) == total([1, 2])",
+    "stdin": ""
+  },
+  "Напиши unittest-тесты для clamp(x,low,high): ограничение включительно, low>high даёт ValueError.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь withdraw, сначала уменьшающий balance, а затем проверяющий отрицательный остаток.": {
+    "kind": "python",
+    "starter_code": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        self.balance -= amount\n        if self.balance < 0:\n            raise ValueError(\"Недостаточно средств\")\n\naccount = Account(10)\ntry:\n    account.withdraw(20)\nexcept ValueError:\n    print(account.balance)",
+    "stdin": ""
+  },
+  "Напиши класс Counter с increment и read; у двух экземпляров независимые значения.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь totals[user_id] = amount при накоплении заказов одного пользователя.": {
+    "kind": "python",
+    "starter_code": "orders = [('ada', 10), ('ada', 20), ('boris', 5)]\ntotals = {}\nfor user_id, amount in orders:\n    totals[user_id] = amount\nprint(totals)",
+    "stdin": ""
+  },
+  "Напиши totals_by_user(orders) и два теста: повтор пользователя и пустой список.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь history = [[]] * 3, чтобы добавление в первый список не меняло остальные.": {
+    "kind": "python",
+    "starter_code": "history = [[]] * 3\nhistory[0].append(1)\nprint(history)",
+    "stdin": ""
+  },
+  "Исправь counts[word] += 1 для нового пустого словаря при первом появлении слова.": {
+    "kind": "python",
+    "starter_code": "counts = {}\nword = 'python'\ncounts[word] += 1\nprint(counts)",
+    "stdin": ""
+  },
+  "Исправь def collect(x, items=[]): items.append(x); return items, убрав общее состояние между вызовами.": {
+    "kind": "python",
+    "starter_code": "def collect(x, items=[]):\n    items.append(x)\n    return items\n\nprint(collect(1))\nprint(collect(2))",
+    "stdin": ""
+  },
+  "Исправь два sum(g) подряд, если второй должен суммировать те же элементы.": {
+    "kind": "python",
+    "starter_code": "g = (number for number in range(4))\nprint(sum(g))\nprint(sum(g))",
+    "stdin": ""
+  },
+  "Исправь except Exception: return 0 в преобразовании цены, чтобы неверный ввод не выглядел бесплатным товаром.": {
+    "kind": "python",
+    "starter_code": "def parse_price(text):\n    try:\n        return int(text)\n    except Exception:\n        return 0\n\nprint(parse_price('ошибка'))",
+    "stdin": ""
+  },
+  "Исправь загрузчик, который после любой ошибки JSON возвращает {}, скрывая повреждение файла.": {
+    "kind": "python",
+    "starter_code": "import json\n\ndef load_record(text):\n    try:\n        return json.loads(text)\n    except Exception:\n        return {}\n\nprint(load_record('{broken'))",
+    "stdin": ""
+  },
+  "Исправь сортировку рейтинга по (score,name), если баллы должны убывать, а имена возрастать.": {
+    "kind": "python",
+    "starter_code": "rating = [(10, 'Борис'), (20, 'Ада'), (20, 'Анна')]\nprint(sorted(rating, key=lambda item: (item[0], item[1])))",
+    "stdin": ""
+  },
+  "Исправь тест assert total([1,2]) == total([1,2]), который не проверяет ожидаемую сумму.": {
+    "kind": "python",
+    "starter_code": "def total(numbers):\n    return sum(numbers) + 1\n\nassert total([1, 2]) == total([1, 2])",
+    "stdin": ""
+  },
+  "Исправь withdraw, сначала уменьшающий balance, а затем проверяющий отрицательный остаток.": {
+    "kind": "python",
+    "starter_code": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        self.balance -= amount\n        if self.balance < 0:\n            raise ValueError(\"Недостаточно средств\")\n\naccount = Account(10)\ntry:\n    account.withdraw(20)\nexcept ValueError:\n    print(account.balance)",
+    "stdin": ""
+  },
+  "Исправь totals[user_id] = amount при накоплении заказов одного пользователя.": {
+    "kind": "python",
+    "starter_code": "orders = [('ada', 10), ('ada', 20), ('boris', 5)]\ntotals = {}\nfor user_id, amount in orders:\n    totals[user_id] = amount\nprint(totals)",
+    "stdin": ""
+  },
+  "Итоговая проверка, две независимые части.\n1. Напиши класс Counter с increment и read; у двух экземпляров независимые значения.\n2. Напиши totals_by_user(orders) и два теста: повтор пользователя и пустой список.\nПокажи обе части и проверь результаты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Объясни и исправь копирование [[{'score':1}]], если изменяться будет score во внутреннем словаре.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь history = [[]] * 3, чтобы добавление в первый список не меняло остальные.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "history = [[]] * 3\nhistory[0].append(1)\nprint(history)",
+    "stdin": ""
+  },
+  "Найди самое частое слово; при равенстве выбери лексикографически меньшее, для пустого списка верни None.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь counts[word] += 1 для нового пустого словаря при первом появлении слова.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "counts = {}\nword = 'python'\ncounts[word] += 1\nprint(counts)",
+    "stdin": ""
+  },
+  "Напиши apply_discount(prices, *, percent), проверяя диапазон 0..100 и не меняя prices.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь def collect(x, items=[]): items.append(x); return items, убрав общее состояние между вызовами.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def collect(x, items=[]):\n    items.append(x)\n    return items\n\nprint(collect(1))\nprint(collect(2))",
+    "stdin": ""
+  },
+  "Напиши генератор batches(values,size), выдающий списки до size элементов, включая последний неполный.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь два sum(g) подряд, если второй должен суммировать те же элементы.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "g = (number for number in range(4))\nprint(sum(g))\nprint(sum(g))",
+    "stdin": ""
+  },
+  "Напиши parse_ratio(text): число строго между 0 и 1; nan и inf недопустимы.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь except Exception: return 0 в преобразовании цены, чтобы неверный ввод не выглядел бесплатным товаром.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def parse_price(text):\n    try:\n        return int(text)\n    except Exception:\n        return 0\n\nprint(parse_price('ошибка'))",
+    "stdin": ""
+  },
+  "Напиши проверку JSON-списка товаров с обязательными name:str и price:int>=0; bool за цену не принимать.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь загрузчик, который после любой ошибки JSON возвращает {}, скрывая повреждение файла.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "import json\n\ndef load_record(text):\n    try:\n        return json.loads(text)\n    except Exception:\n        return {}\n\nprint(load_record('{broken'))",
+    "stdin": ""
+  },
+  "Сгруппируй заказы по user_id и отсортируй группы по общей сумме убыванию, при ничьей по id.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь сортировку рейтинга по (score,name), если баллы должны убывать, а имена возрастать.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "rating = [(10, 'Борис'), (20, 'Ада'), (20, 'Анна')]\nprint(sorted(rating, key=lambda item: (item[0], item[1])))",
+    "stdin": ""
+  },
+  "Для unique(items), сохраняющей порядок, предложи реализацию и тесты, ловящие сортировку и общую изменяемую память.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь тест assert total([1,2]) == total([1,2]), который не проверяет ожидаемую сумму.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def total(numbers):\n    return sum(numbers) + 1\n\nassert total([1, 2]) == total([1, 2])",
+    "stdin": ""
+  },
+  "Напиши Wallet для целых копеек с deposit/withdraw; запрети bool, отрицательные и нулевые суммы.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь withdraw, сначала уменьшающий balance, а затем проверяющий отрицательный остаток.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "class Account:\n    def __init__(self, balance):\n        self.balance = balance\n\n    def withdraw(self, amount):\n        self.balance -= amount\n        if self.balance < 0:\n            raise ValueError(\"Недостаточно средств\")\n\naccount = Account(10)\ntry:\n    account.withdraw(20)\nexcept ValueError:\n    print(account.balance)",
+    "stdin": ""
+  },
+  "Напиши полный расчёт лидеров: валидация неотрицательных целых сумм, топ-3, ничья по user_id.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь totals[user_id] = amount при накоплении заказов одного пользователя.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "orders = [('ada', 10), ('ada', 20), ('boris', 5)]\ntotals = {}\nfor user_id, amount in orders:\n    totals[user_id] = amount\nprint(totals)",
+    "stdin": ""
+  },
+  "Итоговая проверка, две независимые части.\n1. Напиши Wallet для целых копеек с deposit/withdraw; запрети bool, отрицательные и нулевые суммы.\n2. Напиши полный расчёт лидеров: валидация неотрицательных целых сумм, топ-3, ничья по user_id.\nПокажи обе части и проверь результаты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь валидатор положительного id, принимающий True через isinstance(value,int).": {
+    "kind": "python",
+    "starter_code": "def valid_id(value):\n    return isinstance(value, int) and value > 0\n\nprint(valid_id(True))",
+    "stdin": ""
+  },
+  "Напиши parse_ids(value:object)->list[int], принимающую только список положительных int.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь if list(values): return sum(values), если values может быть генератором.": {
+    "kind": "python",
+    "starter_code": "def total(values):\n    if list(values):\n        return sum(values)\n    return 0\n\nprint(total(number for number in [1, 2, 3]))",
+    "stdin": ""
+  },
+  "Напиши mean(values), вычисляющую среднее за один проход; пустой поток вызывает ValueError.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь менеджер, вызывающий close после yield без finally.": {
+    "kind": "python",
+    "starter_code": "from contextlib import contextmanager\n\n@contextmanager\ndef managed(resource):\n    yield resource\n    resource.close()",
+    "stdin": ""
+  },
+  "Напиши contextmanager managed(resource), вызывающий resource.close ровно один раз после блока.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь async def pause(): time.sleep(1), чтобы не блокировать цикл.": {
+    "kind": "python",
+    "starter_code": "import asyncio\nimport time\n\nasync def pause():\n    time.sleep(1)\n\nasyncio.run(pause())",
+    "stdin": ""
+  },
+  "Напиши async limited_call(semaphore,operation), выполняющую await operation() под семафором.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь бесконечный retry с except Exception без задержки и лимита.": {
+    "kind": "python",
+    "starter_code": "def retry(operation):\n    while True:\n        try:\n            return operation()\n        except Exception:\n            continue",
+    "stdin": ""
+  },
+  "Напиши async retry(operation,attempts) для TimeoutError: максимум attempts вызовов, attempts>0.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь кэш профиля по ключу locale, раскрывающий профиль другого пользователя.": {
+    "kind": "python",
+    "starter_code": "cache = {}\n\ndef profile(user_id, locale, load):\n    if locale not in cache:\n        cache[locale] = load(user_id)\n    return cache[locale]",
+    "stdin": ""
+  },
+  "Напиши маленький TTL-кэш с внедряемыми часами и операциями get/put.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь Decimal(0.1), когда источник — строка цены '0.1'.": {
+    "kind": "python",
+    "starter_code": "from decimal import Decimal\n\nprice = Decimal(0.1)\nprint(price)",
+    "stdin": ""
+  },
+  "Напиши parse_money(text), возвращающую целые копейки; больше двух десятичных знаков запрещены.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь перевод с commit после списания, но до зачисления.": {
+    "kind": "python",
+    "starter_code": "def transfer(connection, sender, recipient, amount):\n    connection.execute('UPDATE accounts SET balance = balance - ? WHERE id = ?', (amount, sender))\n    connection.commit()\n    connection.execute('UPDATE accounts SET balance = balance + ? WHERE id = ?', (amount, recipient))\n    connection.commit()",
+    "stdin": ""
+  },
+  "Напиши Python-функцию insert_event(connection,event_id,text) с параметризованным SQLite-запросом.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь поиск общих элементов через вложенные циклы, сохраняя порядок первого списка и повторы.": {
+    "kind": "python",
+    "starter_code": "def common(first, second):\n    result = []\n    for item in first:\n        for candidate in second:\n            if item == candidate:\n                result.append(item)\n    return result\n\nprint(common([3, 1, 3], [3, 3, 2]))",
+    "stdin": ""
+  },
+  "Напиши intersection_preserving(left,right) для хешируемых элементов.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "4. Практика с поддержкой. Исправь обработчик, отмечающий событие обработанным до успешной записи результата.": {
+    "kind": "python",
+    "starter_code": "def process_event(event, handled, save):\n    if event[\"id\"] in handled:\n        return\n    handled.add(event[\"id\"])\n    save(event)",
+    "stdin": ""
+  },
+  "Напиши validate_event(value), принимающую id:str непустой и amount:int>=0, bool запрещён.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь валидатор положительного id, принимающий True через isinstance(value,int).": {
+    "kind": "python",
+    "starter_code": "def valid_id(value):\n    return isinstance(value, int) and value > 0\n\nprint(valid_id(True))",
+    "stdin": ""
+  },
+  "Исправь if list(values): return sum(values), если values может быть генератором.": {
+    "kind": "python",
+    "starter_code": "def total(values):\n    if list(values):\n        return sum(values)\n    return 0\n\nprint(total(number for number in [1, 2, 3]))",
+    "stdin": ""
+  },
+  "Исправь менеджер, вызывающий close после yield без finally.": {
+    "kind": "python",
+    "starter_code": "from contextlib import contextmanager\n\n@contextmanager\ndef managed(resource):\n    yield resource\n    resource.close()",
+    "stdin": ""
+  },
+  "Исправь async def pause(): time.sleep(1), чтобы не блокировать цикл.": {
+    "kind": "python",
+    "starter_code": "import asyncio\nimport time\n\nasync def pause():\n    time.sleep(1)\n\nasyncio.run(pause())",
+    "stdin": ""
+  },
+  "Исправь бесконечный retry с except Exception без задержки и лимита.": {
+    "kind": "python",
+    "starter_code": "def retry(operation):\n    while True:\n        try:\n            return operation()\n        except Exception:\n            continue",
+    "stdin": ""
+  },
+  "Исправь кэш профиля по ключу locale, раскрывающий профиль другого пользователя.": {
+    "kind": "python",
+    "starter_code": "cache = {}\n\ndef profile(user_id, locale, load):\n    if locale not in cache:\n        cache[locale] = load(user_id)\n    return cache[locale]",
+    "stdin": ""
+  },
+  "Исправь Decimal(0.1), когда источник — строка цены '0.1'.": {
+    "kind": "python",
+    "starter_code": "from decimal import Decimal\n\nprice = Decimal(0.1)\nprint(price)",
+    "stdin": ""
+  },
+  "Исправь перевод с commit после списания, но до зачисления.": {
+    "kind": "python",
+    "starter_code": "def transfer(connection, sender, recipient, amount):\n    connection.execute('UPDATE accounts SET balance = balance - ? WHERE id = ?', (amount, sender))\n    connection.commit()\n    connection.execute('UPDATE accounts SET balance = balance + ? WHERE id = ?', (amount, recipient))\n    connection.commit()",
+    "stdin": ""
+  },
+  "Исправь поиск общих элементов через вложенные циклы, сохраняя порядок первого списка и повторы.": {
+    "kind": "python",
+    "starter_code": "def common(first, second):\n    result = []\n    for item in first:\n        for candidate in second:\n            if item == candidate:\n                result.append(item)\n    return result\n\nprint(common([3, 1, 3], [3, 3, 2]))",
+    "stdin": ""
+  },
+  "Исправь обработчик, отмечающий событие обработанным до успешной записи результата.": {
+    "kind": "python",
+    "starter_code": "def process_event(event, handled, save):\n    if event[\"id\"] in handled:\n        return\n    handled.add(event[\"id\"])\n    save(event)",
+    "stdin": ""
+  },
+  "Итоговая проверка, две независимые части.\n1. Напиши intersection_preserving(left,right) для хешируемых элементов.\n2. Напиши validate_event(value), принимающую id:str непустой и amount:int>=0, bool запрещён.\nПокажи обе части и проверь результаты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Расширь parse_ids: уникальность обязательна, ошибка содержит индекс, исходник не меняется; напиши тесты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь валидатор положительного id, принимающий True через isinstance(value,int).\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def valid_id(value):\n    return isinstance(value, int) and value > 0\n\nprint(valid_id(True))",
+    "stdin": ""
+  },
+  "Напиши moving_average(values,size) с памятью O(size), проверкой size>0 и выдачей только полных окон.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь if list(values): return sum(values), если values может быть генератором.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def total(values):\n    if list(values):\n        return sum(values)\n    return 0\n\nprint(total(number for number in [1, 2, 3]))",
+    "stdin": ""
+  },
+  "Для фабрики resource_factory напиши менеджер и тесты ошибки получения, ошибки блока и нормального выхода.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь менеджер, вызывающий close после yield без finally.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "from contextlib import contextmanager\n\n@contextmanager\ndef managed(resource):\n    yield resource\n    resource.close()",
+    "stdin": ""
+  },
+  "Напиши обработку 100 входов не более чем 3 рабочими задачами; освобождай их при отмене.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь async def pause(): time.sleep(1), чтобы не блокировать цикл.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "import asyncio\nimport time\n\nasync def pause():\n    time.sleep(1)\n\nasyncio.run(pause())",
+    "stdin": ""
+  },
+  "Добавь общий timeout и ограниченную задержку, объясни защиту от повторной оплаты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь бесконечный retry с except Exception без задержки и лимита.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def retry(operation):\n    while True:\n        try:\n            return operation()\n        except Exception:\n            continue",
+    "stdin": ""
+  },
+  "Добавь ограничение ёмкости и тесты независимости пользователей, истечения и отсутствия общей мутации результата.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь кэш профиля по ключу locale, раскрывающий профиль другого пользователя.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "cache = {}\n\ndef profile(user_id, locale, load):\n    if locale not in cache:\n        cache[locale] = load(user_id)\n    return cache[locale]",
+    "stdin": ""
+  },
+  "Распредели 100 копеек поровну между тремя получателями детерминированно, сохранив общую сумму.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь Decimal(0.1), когда источник — строка цены '0.1'.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "from decimal import Decimal\n\nprice = Decimal(0.1)\nprint(price)",
+    "stdin": ""
+  },
+  "Опиши и напиши атомарный перевод с запретом отрицательного баланса и идемпотентным transfer_id.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь перевод с commit после списания, но до зачисления.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def transfer(connection, sender, recipient, amount):\n    connection.execute('UPDATE accounts SET balance = balance - ? WHERE id = ?', (amount, sender))\n    connection.commit()\n    connection.execute('UPDATE accounts SET balance = balance + ? WHERE id = ?', (amount, recipient))\n    connection.commit()",
+    "stdin": ""
+  },
+  "Спроектируй benchmark списка против set с учётом времени построения и разных размеров, без выдуманных цифр.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь поиск общих элементов через вложенные циклы, сохраняя порядок первого списка и повторы.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def common(first, second):\n    result = []\n    for item in first:\n        for candidate in second:\n            if item == candidate:\n                result.append(item)\n    return result\n\nprint(common([3, 1, 3], [3, 3, 2]))",
+    "stdin": ""
+  },
+  "Спроектируй и реализуй process_event с идемпотентностью SQLite и тестами повторов/отката/невалидного ввода.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  },
+  "Исправь обработчик, отмечающий событие обработанным до успешной записи результата.\n\nПосле исправления объясни причину ошибки и покажи проверку на другом примере, который обнаружил бы исходную ошибку. Раздели в ответе решение, объяснение и проверку.": {
+    "kind": "python",
+    "starter_code": "def process_event(event, handled, save):\n    if event[\"id\"] in handled:\n        return\n    handled.add(event[\"id\"])\n    save(event)",
+    "stdin": ""
+  },
+  "Итоговая проверка, две независимые части.\n1. Спроектируй benchmark списка против set с учётом времени построения и разных размеров, без выдуманных цифр.\n2. Спроектируй и реализуй process_event с идемпотентностью SQLite и тестами повторов/отката/невалидного ввода.\nПокажи обе части и проверь результаты.": {
+    "kind": "python",
+    "starter_code": "",
+    "stdin": ""
+  }
+}

@@ -99,7 +99,8 @@ export function DiagnosticScreen({ pathId }: { pathId: string }) {
 
   const submission = lesson?.blocks.flatMap<LessonAnswer>((block) => {
     const value = answers[block.id];
-    return value ? [{ block_id: block.id, value }] : [];
+    if (!value || ("text" in value && !value.text.trim())) return [];
+    return [{ block_id: block.id, value }];
   }) ?? [];
 
   async function check() {
@@ -205,7 +206,21 @@ export function DiagnosticScreen({ pathId }: { pathId: string }) {
         {level ? levelNames[level] : "Выбранный"} уровень · урок{" "}
         {result?.lesson_number ?? (state?.completed_lessons ?? 0) + 1} из 3 · 7 заданий
       </p>
-      <LessonRenderer blocks={lesson.blocks} answers={answers} allowUnknown disabled={busy} feedback={result?.results.map((item) => ({ ...item, feedback: item.is_correct ? "Верно" : "Есть ошибка", hint: null }))} onAnswer={(id, value) => { setAnswers((current) => ({ ...current, [id]: value })); setResult(undefined); setError(""); }} />
+      <LessonRenderer
+        blocks={lesson.blocks}
+        answers={answers}
+        context={{ pathId, lessonId: lesson.id, diagnostic: true }}
+        allowUnknown
+        disabled={busy}
+        feedback={result?.results.map((item) => ({
+          ...item, feedback: item.is_correct ? "Верно" : "Есть ошибка", hint: null,
+        }))}
+        onAnswer={(id, value) => {
+          setAnswers((current) => ({ ...current, [id]: value }));
+          setResult(undefined);
+          setError("");
+        }}
+      />
       {!result && <div className="learning-submit"><span>Ответов: {submission.length} из 7</span><Button type="submit" disabled={busy || submission.length !== 7}>Проверить ответы</Button></div>}
       {result && !needsLevelChoice && <div className="learning-result" role="status"><Notice title="Ответы проверены"><p>Ошибочных заданий: {result.incorrect_count} из 7.</p>{result.warning && <p>{result.warning}</p>}<p>Можно исправить ответы и проверить ещё раз. Первые ошибки сохраняются в результате диагностики.</p></Notice><div className="diagnostic-next"><Button variant="secondary" onClick={() => void check()} disabled={busy}>Проверить исправления</Button><Button onClick={() => void finishLesson()} disabled={busy}>Завершить диагностический урок</Button></div></div>}
     </form>}

@@ -1,5 +1,11 @@
 import { expect, test } from "@playwright/test";
 
+test.beforeEach(async ({ page }) => {
+  await page.route("**/blocks/*/workspace", (route) => route.fulfill({
+    json: { widget: { kind: "python", starter_code: "", stdin: "" }, answer: null, result: null },
+  }));
+});
+
 test("выбор остаться после третьей проверки открывает уроки курса", async ({ page }) => {
   let choiceAccepted = false;
   let diagnosticStarts = 0;
@@ -164,6 +170,6 @@ test("ошибка AI сохраняет письменные ответы в ф
   await page.getByRole("button", { name: "Проверить ответы", exact: true }).click();
   await expect(page.getByRole("alert").filter({ hasText: "AI-проверка" }))
     .toContainText("Ответы остались в форме");
-  await expect(page.getByLabel("Задание 1", { exact: true })).toHaveValue("print(1)");
+  await expect(page.getByLabel("Задание 1", { exact: true })).toHaveText("print(1)");
   await expect(page.getByRole("button", { name: "Проверить ответы", exact: true })).toBeEnabled();
 });

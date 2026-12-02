@@ -1,0 +1,142 @@
+.python-practice {
+  --python-background: #17202e;
+  --python-surface: #202b3c;
+  --python-line: #34425a;
+  --python-text: #e5eaf4;
+  --icon-size: 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.python-workspace {
+  overflow: hidden;
+  border: 1px solid var(--python-line);
+  border-radius: 12px;
+  background: var(--python-background);
+  color: var(--python-text);
+}
+
+.python-filebar,
+.python-terminal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--python-line);
+  background: var(--python-surface);
+  font-size: 12px;
+}
+
+.python-filebar {
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.python-editor .cm-editor {
+  background: var(--python-background);
+  color: var(--python-text);
+}
+
+.python-editor .cm-scroller {
+  overflow: auto;
+  min-height: 190px;
+  max-height: 450px;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 14px;
+  line-height: 1.7;
+}
+
+.python-editor .cm-content {
+  padding: 14px 0;
+}
+
+.python-editor .cm-gutters {
+  border: 0;
+  background: #141c28;
+  color: #8c9ab3;
+}
+
+.python-editor .cm-activeLine,
+.python-editor .cm-activeLineGutter {
+  background: #25334b;
+}
+
+.python-editor .cm-cursor {
+  border-left-color: #fff;
+}
+
+.python-editor .cm-selectionBackground {
+  background: #3a476b;
+}
+
+.python-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 12px;
+  border-top: 1px solid var(--python-line);
+  background: var(--surface);
+}
+
+.python-toolbar .button {
+  min-height: 36px;
+  padding: 7px 12px;
+  font-size: 12px;
+}
+
+.python-practice svg {
+  width: var(--icon-size);
+  height: var(--icon-size);
+}
+
+.python-input {
+  display: grid;
+  padding: 10px 16px;
+  border-top: 1px solid var(--python-line);
+  font-size: 12px;
+}
+
+.python-input summary {
+  cursor: pointer;
+}
+
+.python-input textarea {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  padding: 8px;
+  border: 1px solid var(--python-line);
+  border-radius: 6px;
+  background: var(--python-surface);
+  color: var(--python-text);
+  font-family: Consolas, "Courier New", monospace;
+}
+
+.python-terminal {
+  border-top: 1px solid var(--python-line);
+}
+
+.python-terminal-heading span:first-child {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.python-terminal pre {
+  overflow: auto;
+  min-height: 72px;
+  max-height: 250px;
+  margin: 0;
+  padding: 14px 16px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-family: Consolas, "Courier New", monospace;
+  font-size: 13px;
+}
+
+.python-runtime-note {
+  color: var(--muted);
+  font-size: 12px;
+}

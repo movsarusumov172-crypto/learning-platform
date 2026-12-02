@@ -12,6 +12,7 @@ venv/
 # Node.js
 node_modules/
 .next/
+frontend/public/python-runtime/
 
 # Local databases
 *.sqlite
