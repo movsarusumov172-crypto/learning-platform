@@ -1,0 +1,50 @@
+.scene {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  padding: 0 160px;
+}
+
+.kicker {
+  margin: 0;
+
+  color: var(--accent);
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lines {
+  display: grid;
+  gap: 36px;
+
+  margin-top: 56px;
+}
+
+.line {
+  max-width: 1400px;
+  margin: 0;
+
+  color: var(--ink);
+  font-size: 72px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+
+.hasImage .line {
+  max-width: 900px;
+}
+
+.image {
+  position: absolute;
+  right: 100px;
+  bottom: 0;
+
+  height: 820px;
+}

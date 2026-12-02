@@ -1,0 +1,57 @@
+/*
+ * Palette of the product interface (frontend-v2, branch feature/frontend-v2-connected):
+ * near-black graphite, warm white text and the orange of the «Точка роста» accent.
+ */
+:root {
+  --bg: #090a0d;
+  --surface: #151519;
+  --line: #29292f;
+  --ink: #f5f3f1;
+  --muted: #a7a3a2;
+  --accent: #ff8240;
+  --accent-glow: #ff712a;
+
+  /* The mark: ribbon from deep orange to warm yellow, the point as a glowing sun. */
+  --brand-ribbon-start: #e8561a;
+  --brand-ribbon-end: #ffc23a;
+  --brand-crease: rgb(184 63 16 / 60%);
+  --brand-sun-core: #ffd36b;
+  --brand-sun: #ff9a1f;
+
+  /* Meaning colours. Error is a cool red so it never reads as the orange accent. */
+  --tone-error: #ff4d6d;
+  --tone-hint: #ffd23f;
+  --tone-success: #a5d795;
+  --tone-growth: var(--accent);
+
+  --icon-size: 20px;
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  overflow: hidden;
+
+  color: var(--ink);
+  font-family: "Manrope Variable", system-ui, sans-serif;
+  background: var(--bg);
+
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}

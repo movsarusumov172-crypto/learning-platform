@@ -1,0 +1,114 @@
+.overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+
+  display: flex;
+  flex-direction: column;
+
+  background: var(--bg);
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  padding: 28px 48px 8px;
+}
+
+.title {
+  margin: 0;
+
+  font-size: 22px;
+  font-weight: 650;
+}
+
+.close {
+  display: grid;
+  place-items: center;
+
+  width: 44px;
+  height: 44px;
+
+  color: var(--muted);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+
+  cursor: pointer;
+}
+
+.close:hover {
+  color: var(--ink);
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 32px;
+
+  margin: 0;
+  padding: 24px 48px 48px;
+
+  overflow-y: auto;
+
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+
+  width: 100%;
+  padding: 0;
+
+  color: var(--muted);
+  font: inherit;
+  text-align: left;
+
+  background: none;
+  border: 0;
+
+  cursor: pointer;
+}
+
+.preview {
+  position: relative;
+
+  display: block;
+
+  aspect-ratio: 16 / 9;
+
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+
+  transition: border-color 0.2s;
+}
+
+.isCurrent {
+  color: var(--ink);
+}
+
+.isCurrent .preview {
+  border-color: var(--accent);
+}
+
+.card:hover .preview {
+  border-color: var(--muted);
+}
+
+.caption {
+  display: flex;
+  gap: 12px;
+
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+}

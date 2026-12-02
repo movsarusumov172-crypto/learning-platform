@@ -1,0 +1,81 @@
+.scene {
+  position: absolute;
+  inset: 0;
+}
+
+.canvas {
+  position: absolute;
+  inset: 0;
+
+  width: 100%;
+  height: 100%;
+
+  overflow: visible;
+}
+
+/* Inside a mask white means «visible»; this is mask logic, not a palette colour. */
+.revealStroke {
+  fill: none;
+  stroke: #fff;
+  stroke-linecap: butt;
+  stroke-linejoin: round;
+}
+
+/* A round start covers the tip of the peak, which lies beyond the end of the climb. */
+.revealStrokeRound {
+  stroke-linecap: round;
+}
+
+.glowBreathing {
+  animation: glowBreathing 5s ease-in-out infinite;
+}
+
+.wordmark {
+  position: absolute;
+  top: 584px;
+  left: 0;
+
+  width: 100%;
+
+  text-align: center;
+}
+
+.brandName {
+  margin: 0;
+
+  color: var(--ink);
+  font-size: 136px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+
+  opacity: 0;
+}
+
+.tagline {
+  margin: 40px 0 0;
+
+  color: var(--muted);
+  font-size: 34px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+
+  opacity: 0;
+}
+
+@keyframes glowBreathing {
+  0%,
+  100% {
+    opacity: 1;
+  }
+
+  50% {
+    opacity: 0.72;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .glowBreathing {
+    animation: none;
+  }
+}

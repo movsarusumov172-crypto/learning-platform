@@ -1,0 +1,17 @@
+.deck {
+  position: fixed;
+  inset: 0;
+
+  overflow: hidden;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+
+.isIdle {
+  cursor: none;
+}
+
+.sceneLayer {
+  position: absolute;
+  inset: 0;
+}

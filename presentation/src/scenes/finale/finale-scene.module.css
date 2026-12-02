@@ -1,0 +1,67 @@
+.scene {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 64px;
+
+  overflow: hidden;
+
+  text-align: center;
+}
+
+/* With a photo on the right the text moves left, as on the frontend-v2 home screen. */
+.hasBackdrop {
+  align-items: flex-start;
+
+  padding-left: 160px;
+
+  text-align: left;
+}
+
+.backdrop {
+  position: absolute;
+  top: 0;
+  right: 0;
+
+  width: 1500px;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: right center;
+
+  /* Fades the photo into the graphite so the text stays readable on the left. */
+  mask-image: linear-gradient(90deg, transparent 0%, #000 55%);
+}
+
+.mark {
+  position: relative;
+
+  display: block;
+
+  width: 300px;
+}
+
+.brandName {
+  position: relative;
+
+  margin: 0;
+
+  color: var(--ink);
+  font-size: 120px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.message {
+  position: relative;
+
+  margin: 36px 0 0;
+
+  color: var(--muted);
+  font-size: 40px;
+}

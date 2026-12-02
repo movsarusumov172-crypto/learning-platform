@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1254 1254">
+  <!-- The «Точка роста» mark from src/brand/logo-geometry.ts; colours from globals.css. -->
+  <defs>
+    <linearGradient id="ribbon" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#e8561a" />
+      <stop offset="0.55" stop-color="#ff8240" />
+      <stop offset="1" stop-color="#ffc23a" />
+    </linearGradient>
+    <radialGradient id="sun" cx="0.42" cy="0.38" r="0.65">
+      <stop offset="0" stop-color="#ffd36b" />
+      <stop offset="1" stop-color="#ff9a1f" />
+    </radialGradient>
+  </defs>
+  <rect width="1254" height="1254" rx="260" fill="#090a0d" />
+  <path
+    fill="url(#ribbon)"
+    d="M 163 987 L 430 640 Q 455 608 495 608 L 680 608 L 842 410 Q 852 398 862 410 L 1090 714 L 897 553 Q 885 543 873 556 L 765 703 Q 748 727 718 727 L 562 727 Q 542 727 528 745 L 373 987 Z"
+  />
+  <path
+    fill="#b83f10"
+    fill-opacity="0.6"
+    d="M 320 795 Q 420 728 640 719 L 562 727 Q 542 727 528 745 L 470 830 Q 400 790 320 795 Z"
+  />
+  <circle cx="853" cy="310" r="58" fill="url(#sun)" />
+</svg>

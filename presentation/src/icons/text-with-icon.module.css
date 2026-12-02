@@ -1,0 +1,11 @@
+.lastWord {
+  white-space: nowrap;
+
+  --icon-size: 0.86em;
+}
+
+.lastWord > svg {
+  margin-left: 0.26em;
+
+  vertical-align: -0.1em;
+}

@@ -1,0 +1,91 @@
+.scene {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 120px;
+
+  padding: 0 160px;
+}
+
+.kicker {
+  margin: 0;
+
+  color: var(--accent);
+  font-size: 26px;
+  font-weight: 650;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.heading {
+  margin: 24px 0 0;
+
+  color: var(--ink);
+  font-size: 104px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+
+.items {
+  display: grid;
+  grid-auto-columns: 1fr;
+  grid-auto-flow: column;
+  gap: 48px;
+
+  margin: 0;
+  padding: 0;
+
+  list-style: none;
+}
+
+.rule {
+  position: relative;
+
+  display: block;
+
+  height: 1px;
+
+  background: var(--line);
+}
+
+.point {
+  position: absolute;
+  top: -9px;
+  left: 0;
+
+  width: 19px;
+  height: 19px;
+
+  background: var(--accent);
+  border-radius: 50%;
+  box-shadow: 0 0 24px var(--accent-glow);
+}
+
+.itemTitle {
+  margin: 44px 0 0;
+
+  color: var(--ink);
+  font-size: 42px;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+
+  /* Titles are one or two short words; unbroken titles keep the columns balanced. */
+  white-space: nowrap;
+}
+
+.itemTitle svg {
+  color: var(--accent);
+}
+
+.itemText {
+  margin: 18px 0 0;
+
+  color: var(--muted);
+  font-size: 30px;
+  line-height: 1.4;
+}

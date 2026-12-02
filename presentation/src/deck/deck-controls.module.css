@@ -1,0 +1,76 @@
+.bar {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 10;
+
+  display: flex;
+  gap: 4px;
+  align-items: center;
+
+  padding: 6px 6px 6px 18px;
+
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+
+/* Only keyboard focus keeps the bar on screen; a mouse click must let it hide again. */
+.isVisible,
+.bar:has(:focus-visible) {
+  opacity: 1;
+  transform: none;
+  pointer-events: auto;
+}
+
+.position {
+  display: flex;
+  gap: 10px;
+  align-items: baseline;
+
+  margin: 0 10px 0 0;
+
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.counter {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.step {
+  color: var(--muted);
+  font-weight: 500;
+}
+
+.button {
+  display: grid;
+  place-items: center;
+
+  width: 40px;
+  height: 40px;
+
+  color: var(--muted);
+  background: transparent;
+  border: 0;
+  border-radius: 999px;
+
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+.button:hover {
+  color: var(--ink);
+  background: var(--line);
+}

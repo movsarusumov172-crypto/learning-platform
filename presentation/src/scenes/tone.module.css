@@ -1,0 +1,16 @@
+/* Shared by every scene that paints text, icons or SVG lines in a meaning colour. */
+.error {
+  color: var(--tone-error);
+}
+
+.hint {
+  color: var(--tone-hint);
+}
+
+.success {
+  color: var(--tone-success);
+}
+
+.growth {
+  color: var(--tone-growth);
+}

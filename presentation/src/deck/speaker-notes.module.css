@@ -1,0 +1,41 @@
+.panel {
+  position: fixed;
+  top: 24px;
+  left: 24px;
+  z-index: 10;
+
+  width: min(440px, calc(100vw - 48px));
+  padding: 20px 22px;
+
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+}
+
+.meta {
+  margin: 0;
+
+  color: var(--accent);
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: 0.04em;
+}
+
+.notes {
+  margin: 10px 0 0;
+
+  color: var(--ink);
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.next {
+  margin: 14px 0 0;
+  padding-top: 12px;
+
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.4;
+
+  border-top: 1px solid var(--line);
+}

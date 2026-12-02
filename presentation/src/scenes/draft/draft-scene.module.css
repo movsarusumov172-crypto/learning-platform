@@ -1,0 +1,39 @@
+.scene {
+  position: absolute;
+  inset: 0;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  padding: 0 200px;
+}
+
+.label {
+  margin: 0;
+
+  color: var(--accent);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.title {
+  margin: 28px 0 0;
+
+  color: var(--ink);
+  font-size: 152px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.summary {
+  max-width: 1100px;
+  margin: 48px 0 0;
+
+  color: var(--muted);
+  font-size: 40px;
+  line-height: 1.35;
+}
