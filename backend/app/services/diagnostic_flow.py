@@ -1,5 +1,6 @@
 import asyncio
 import json
+import logging
 from hashlib import sha256
 from uuid import uuid4
 
@@ -11,8 +12,11 @@ from app.models.submission import ChoiceValue
 from app.models.diagnostic import UnknownValue, validate_diagnostic_submission
 from app.services.diagnostic_state import assessment_result, state_for_path
 from app.services.errors import ApiError
-from app.services.published_engine import PublishedEngineCourse
+from app.services.published_engine import PublishedEngineCourse, failure_reason
 from app.services.starter_courses import starter_diagnostic
+
+
+logger = logging.getLogger(__name__)
 
 
 def owned_diagnostic(connection, credentials: Credentials, path_id: str, diagnostic_id: str | None = None):
@@ -68,7 +72,8 @@ def start_diagnostic(service, credentials: Credentials, path_id: str, level: str
                 engine.provider, topic=path["topic"], goal=path["learning_goal"], level=level,
                 lesson_number=number, previous_questions=previous,
             ))
-        except (engine.module.ProviderError, ValueError, TypeError, KeyError):
+        except (engine.module.ProviderError, ValueError, TypeError, KeyError) as error:
+            logger.warning("AI diagnostic lesson failed: %s", failure_reason(error))
             raise ApiError(503, "diagnostic_unavailable", "Diagnostics are temporarily unavailable.") from None
         finally:
             engine._slots.release()
@@ -150,7 +155,8 @@ def submit_diagnostic(service, credentials: Credentials, path_id: str, diagnosti
                 correct = asyncio.run(engine.module.evaluate_answer(
                     engine.provider, question=block.content.prompt, answer=answer.text, criteria=record["criteria"],
                 ))
-            except (engine.module.ProviderError, ValueError):
+            except (engine.module.ProviderError, ValueError) as error:
+                logger.warning("AI diagnostic grading failed: %s", failure_reason(error))
                 raise ApiError(503, "diagnostic_unavailable", "Diagnostics are temporarily unavailable.") from None
             finally:
                 engine._slots.release()

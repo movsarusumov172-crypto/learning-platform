@@ -17,6 +17,7 @@ MIGRATIONS = (
     "014_answer_events.sql",
     "015_mistake_history.sql",
     "016_diagnostic_flow.sql", "017_exercise_workspaces.sql", "018_exercise_selection.sql",
+    "019_course_generation.sql",
 )
 MIGRATION_DIR = Path(__file__).with_name("migrations")
 
@@ -45,6 +46,8 @@ def _already_applied(connection: Connection, filename: str) -> bool:
         return has_workspace
     if filename == "018_exercise_selection.sql":
         return "selected_order" in _columns(connection, "exercise_attempts")
+    if filename == "019_course_generation.sql":
+        return "generation_status" in _columns(connection, "learning_paths")
     return False
 
 

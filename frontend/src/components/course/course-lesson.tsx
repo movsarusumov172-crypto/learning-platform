@@ -23,7 +23,10 @@ import type {
 type Screen =
   | { kind: "loading" }
   | { kind: "lesson"; lesson: PublicLesson }
-  | { kind: "message" | "error" | "diagnostic"; message: string };
+  | { kind: "message" | "error" | "diagnostic" | "generating"; message: string };
+
+// The AI writes the lesson in the background; ask again until it is ready.
+const LESSON_RETRY_DELAY_MS = 5000;
 
 export function CourseLessonPage({
   pathId,
@@ -67,6 +70,10 @@ export function CourseLessonPage({
         if (!request.signal.aborted) setScreen({ kind: "lesson", lesson });
       } catch (error) {
         if (request.signal.aborted) return;
+        if (error instanceof LearningApiError && error.code === "lesson_generating") {
+          setScreen({ kind: "generating", message: error.message });
+          return;
+        }
         const unavailable =
           error instanceof LearningApiError &&
           ["lesson_locked", "lesson_completed", "lesson_not_found"].includes(
@@ -85,12 +92,22 @@ export function CourseLessonPage({
     return () => request.abort();
   }, [pathId, lessonId, attempt]);
 
+  useEffect(() => {
+    if (screen.kind !== "generating") return;
+    const timer = window.setTimeout(
+      () => setAttempt((value) => value + 1),
+      LESSON_RETRY_DELAY_MS,
+    );
+    return () => window.clearTimeout(timer);
+  }, [screen]);
+
   return (
     <main id="main" className="shell learning-shell">
       <Link href={courseUrl(pathId)} className="text-link learning-back">
         <ArrowLeft size={17} /> Карта курса
       </Link>
       {screen.kind === "loading" && <p role="status">Открываем урок…</p>}
+      {screen.kind === "generating" && <p role="status">{screen.message}</p>}
       {(screen.kind === "message" || screen.kind === "error" || screen.kind === "diagnostic") && (
         <Notice
           tone={screen.kind === "error" ? "error" : "info"}

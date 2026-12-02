@@ -2,6 +2,7 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase
+from unittest.mock import patch
 
 from fastapi.testclient import TestClient
 from app.config import Settings
@@ -21,21 +22,34 @@ LESSON = {"blocks": [
     {"block_id": "text", "evaluation_mode": "semantic", "criteria": {"rubric": "PRIVATE_RUBRIC"}},
     {"block_id": "practice", "evaluation_mode": "semantic", "criteria": {"rubric": "PRIVATE_RUBRIC"}},
 ]}
+ANSWERS = {"answers": [
+    {"block_id": "choice", "value": {"option_id": "a"}},
+    {"block_id": "text", "value": {"text": "Yes"}},
+    {"block_id": "practice", "value": {"text": "Yes"}},
+]}
+
 
 class Provider:
     def __init__(self, error):
         self.error, self.fail, self.calls = error, False, []
+        self.failing_objectives: set[str] = set()
 
     async def generate(self, *, system_prompt, user_data, max_output_tokens):
         data = json.loads(user_data)
         self.calls.append(data)
-        if self.fail:
+        if self.fail or data.get("lesson_objective") in self.failing_objectives:
             raise self.error("PRIVATE_PROVIDER_ERROR")
         if "criteria" in data:
             return '{"is_correct": true}'
         if "lesson_title" in data:
             return json.dumps(LESSON)
         return json.dumps(COURSE)
+
+
+def run_now(job):
+    """Run background course work inline, so each test sees its finished result."""
+    job()
+
 
 class GeneratedCourseTests(TestCase):
     def setUp(self):
@@ -45,31 +59,44 @@ class GeneratedCourseTests(TestCase):
         module = load_published_module(folder)
         self.provider = Provider(module.ProviderError)
         self.engine = PublishedEngineCourse(module, self.provider, folder / "python_first_lesson.blocks.json")
-        self.client = self.enterContext(TestClient(create_app(self.settings, engine=self.engine)))
+        self.client = self.enterContext(TestClient(
+            create_app(self.settings, engine=self.engine, run_in_background=run_now),
+        ))
         self.payload = {"custom_topic": "English", "current_level": "beginner", "learning_goal": "Speak"}
 
-    def test_create_complete_and_generate_next_on_demand(self):
+    def create(self):
         created = self.client.post('/api/v1/learning-paths', json=self.payload)
         self.assertEqual(created.status_code, 201, created.text)
-        path = created.json(); first, second = path['stages'][0]['lessons']
-        self.assertEqual(len(self.provider.calls), 2)
+        self.assertEqual(created.json()['status'], 'generating')
+        self.assertNotIn('PRIVATE_PROVIDER_ERROR', created.text)
+        return self.client.get(f"/api/v1/learning-paths/{created.json()['id']}").json()
+
+    def count(self, table):
+        with connect(self.settings.database_path) as connection:
+            return connection.execute(f'SELECT count(*) FROM {table}').fetchone()[0]
+
+    def test_create_complete_and_generate_next_on_demand(self):
+        # The second lesson cannot be written ahead, so opening it must generate it.
+        self.provider.failing_objectives = {"Use words"}
+        path = self.create()
+        self.assertEqual(path['status'], 'active')
+        first, second, _exam = path['stages'][0]['lessons']
         url = f"/api/v1/learning-paths/{path['id']}/lessons"
         opened = self.client.post(f"{url}/{first['id']}/start")
         self.assertEqual(opened.status_code, 200)
         self.assertNotIn('PRIVATE_RUBRIC', opened.text)
-        answers = {"answers": [{"block_id": "choice", "value": {"option_id": "a"}}, {"block_id": "text", "value": {"text": "Yes"}}, {"block_id": "practice", "value": {"text": "Yes"}}]}
-        submitted = self.client.post(f"/api/v1/lessons/{first['id']}/submissions", json=answers)
+        submitted = self.client.post(f"/api/v1/lessons/{first['id']}/submissions", json=ANSWERS)
         self.assertEqual(submitted.status_code, 200, submitted.text)
         self.assertEqual(submitted.json()['status'], 'completed')
-        self.assertEqual(len(self.provider.calls), 4)
-        self.assertEqual(self.client.post(f"/api/v1/lessons/{first['id']}/submissions", json=answers).json(), submitted.json())
-        self.assertEqual(len(self.provider.calls), 4)
-        self.provider.fail = True
+        calls = len(self.provider.calls)
+        self.assertEqual(self.client.post(f"/api/v1/lessons/{first['id']}/submissions", json=ANSWERS).json(), submitted.json())
+        self.assertEqual(len(self.provider.calls), calls)
         failure = self.client.post(f"{url}/{second['id']}/start")
         self.assertEqual(failure.status_code, 503)
+        self.assertEqual(failure.json()['error']['code'], 'generation_unavailable')
         self.assertNotIn('PRIVATE_PROVIDER_ERROR', failure.text)
         self.assertEqual(self.client.get(f"/api/v1/learning-paths/{path['id']}").json()['stages'][0]['lessons'][1]['status'], 'available')
-        self.provider.fail = False
+        self.provider.failing_objectives = set()
         self.assertEqual(self.client.post(f"{url}/{second['id']}/start").status_code, 200)
         call_count = len(self.provider.calls)
         self.assertEqual(self.client.post(f"{url}/{second['id']}/start").status_code, 200)
@@ -78,33 +105,26 @@ class GeneratedCourseTests(TestCase):
             self.assertEqual(stranger.post(f"{url}/{second['id']}/start").status_code, 401)
         self.assertEqual(self.client.get(f"/api/v1/learning-paths/{path['id']}/progress").json()['completed_lessons'], 1)
 
-    def test_failure_does_not_save_path(self):
+    def test_provider_failure_marks_course_failed_without_a_plan(self):
         self.provider.fail = True
-        response = self.client.post('/api/v1/learning-paths', json=self.payload)
-        self.assertEqual(response.status_code, 503)
-        self.assertNotIn('PRIVATE_PROVIDER_ERROR', response.text)
-        with connect(self.settings.database_path) as connection:
-            self.assertEqual(connection.execute('SELECT count(*) FROM learning_paths').fetchone()[0], 0)
+        path = self.create()
+        self.assertEqual(path['status'], 'failed')
+        self.assertEqual(path['stages'], [])
+        self.assertEqual([self.count(table) for table in ('stages', 'lessons', 'lesson_blocks')], [0, 0, 0])
 
     def test_first_lesson_failure_does_not_save_plan(self):
-        original = self.provider.generate
-        async def fail_lesson(**kwargs):
-            if "lesson_title" in json.loads(kwargs["user_data"]):
-                raise self.provider.error("PRIVATE_PROVIDER_ERROR")
-            return await original(**kwargs)
-        self.provider.generate = fail_lesson
-        response = self.client.post('/api/v1/learning-paths', json=self.payload)
-        self.assertEqual(response.status_code, 503)
-        with connect(self.settings.database_path) as connection:
-            self.assertEqual(connection.execute('SELECT count(*) FROM learning_paths').fetchone()[0], 0)
+        self.provider.failing_objectives = {"Learn words"}
+        path = self.create()
+        self.assertEqual(path['status'], 'failed')
+        self.assertEqual([self.count(table) for table in ('stages', 'lessons', 'lesson_blocks')], [0, 0, 0])
 
-    def test_generation_busy_fails_without_creating_course(self):
+    def test_busy_ai_slots_fail_the_course_after_waiting(self):
         self.engine._slots.acquire(); self.engine._slots.acquire()
         try:
-            response=self.client.post('/api/v1/learning-paths',json=self.payload)
-            self.assertEqual(response.status_code,503)
-            self.assertEqual(response.json()['error']['code'],'generation_unavailable')
-            with connect(self.settings.database_path) as connection:
-                self.assertEqual(connection.execute('SELECT count(*) FROM learning_paths').fetchone()[0],0)
+            with patch("app.services.published_engine.GENERATION_SLOT_WAIT_SECONDS", 0.05):
+                path = self.create()
+            self.assertEqual(path['status'], 'failed')
+            self.assertEqual(self.provider.calls, [])
+            self.assertEqual(self.count('stages'), 0)
         finally:
             self.engine._slots.release(); self.engine._slots.release()

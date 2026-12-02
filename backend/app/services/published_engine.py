@@ -1,8 +1,11 @@
 import asyncio
+import logging
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 from threading import BoundedSemaphore
 from types import ModuleType
+
+from pydantic import ValidationError
 
 from app.config import BACKEND_DIR
 from app.models.lesson import PublicBlock
@@ -18,6 +21,17 @@ from app.services.errors import ApiError
 from app.services.generated_lesson import validate_generated_lesson
 from app.services.reference_course import BLOCK_LIST, ReferenceCourse
 from app.services.provider_limits import RateLimitedProvider
+
+logger = logging.getLogger(__name__)
+
+# A full lesson (up to 4096 output tokens) usually takes 15-35 s; in a check on the production
+# server 2 of 4 lessons hit the provider's 30-second default and had to be regenerated.
+# Grading and the mentor keep the short default so that a stuck provider fails them quickly.
+GENERATION_TIMEOUT_SECONDS = 90
+# Generation runs in the background, so it may wait for an AI slot held by grading or the mentor.
+GENERATION_SLOT_WAIT_SECONDS = 60
+# Reasons are logged, not shown to users; long ones may quote model output.
+MAX_LOGGED_REASON_LENGTH = 300
 
 INTRO_KEY = "programming-intro"
 # Backend records for the published first lesson's IDs. These never enter the public block list.
@@ -38,6 +52,21 @@ INTRO_ASSESSMENTS = (
         "hint": "Для каждой строки вывода нужна своя команда.",
     }),
 )
+
+
+def failure_reason(error: BaseException) -> str:
+    """Describe an AI failure for the server log without generated text or credentials.
+
+    Engine and Backend checks raise short fixed messages ("Provider returned HTTP 429",
+    "Lesson requires theory"). Pydantic validation errors quote the generated text,
+    so for them only the number of failed checks is logged.
+    """
+    if isinstance(error, ValidationError):
+        return f"generated data failed {error.error_count()} schema checks"
+    reason = f"{type(error).__name__}: {error}"
+    if error.__cause__ is not None:
+        reason += f" <- {failure_reason(error.__cause__)}"
+    return reason[:MAX_LOGGED_REASON_LENGTH]
 
 
 def find_engine_dir() -> Path:
@@ -63,9 +92,13 @@ def load_published_module(engine_dir: Path) -> ModuleType:
 class PublishedEngineCourse(ReferenceCourse):
     lessons = ((INTRO_KEY, "Основы программирования"), *ReferenceCourse.lessons)
 
-    def __init__(self, module: ModuleType, provider: object, lesson_file: Path) -> None:
+    def __init__(
+        self, module: ModuleType, provider: object, lesson_file: Path,
+        generation_provider: object | None = None,
+    ) -> None:
         self.module = module
         self.provider = RateLimitedProvider(provider, module.ProviderError)
+        self.generation_provider = self.provider.sharing_limit(generation_provider or provider)
         self._slots = BoundedSemaphore(2)
         try:
             self._intro_blocks = module.validate_public_blocks_json(lesson_file.read_text(encoding="utf-8"))
@@ -79,18 +112,25 @@ class PublishedEngineCourse(ReferenceCourse):
         module = load_published_module(source)
         try:
             provider = module.TookenProvider.from_environment()
+            generation_provider = module.TookenProvider.from_environment(
+                timeout=GENERATION_TIMEOUT_SECONDS,
+            )
         except ValueError:
             raise RuntimeError("AI requires LEARNING_LLM_PROVIDER configuration: tooken uses TOOKEN_API_KEY; vsellm uses VSELLM_API_KEY.") from None
-        return cls(module, provider, source / "python_first_lesson.blocks.json")
+        return cls(
+            module, provider, source / "python_first_lesson.blocks.json", generation_provider,
+        )
 
     def generate_course_draft(self, *, topic: str, goal: str, level: str) -> object:
-        if not self._slots.acquire(blocking=False):
+        if not self._slots.acquire(timeout=GENERATION_SLOT_WAIT_SECONDS):
+            logger.warning("AI course outline skipped: all AI slots stayed busy")
             raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
         try:
             return asyncio.run(self.module.generate_course(
-                self.provider, topic=topic, goal=goal, level=level,
+                self.generation_provider, topic=topic, goal=goal, level=level,
             ))
-        except (self.module.ProviderError, ValueError):
+        except (self.module.ProviderError, ValueError) as error:
+            logger.warning("AI course outline failed: %s", failure_reason(error))
             raise ApiError(
                 503, "generation_unavailable", "Course generation is temporarily unavailable.",
             ) from None
@@ -98,14 +138,16 @@ class PublishedEngineCourse(ReferenceCourse):
             self._slots.release()
 
     def generate_content(self, **context: str) -> tuple[list[PublicBlock], list[PrivateAssessment]]:
-        if not self._slots.acquire(blocking=False):
+        if not self._slots.acquire(timeout=GENERATION_SLOT_WAIT_SECONDS):
+            logger.warning("AI lesson skipped: all AI slots stayed busy")
             raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
         try:
-            result = asyncio.run(self.module.generate_lesson(self.provider, **context))
+            result = asyncio.run(self.module.generate_lesson(self.generation_provider, **context))
             if not isinstance(result, dict) or set(result) != {"blocks", "assessments"}:
                 raise ValueError("Invalid generated lesson")
             return validate_generated_lesson(result["blocks"], result["assessments"])
-        except (self.module.ProviderError, ValueError, TypeError, KeyError):
+        except (self.module.ProviderError, ValueError, TypeError, KeyError) as error:
+            logger.warning("AI lesson failed: %s", failure_reason(error))
             raise ApiError(
                 503, "generation_unavailable", "Course generation is temporarily unavailable.",
             ) from None
@@ -188,13 +230,15 @@ class PublishedEngineCourse(ReferenceCourse):
             return EvaluationResult(is_correct=False, feedback="Ответ пустой.", hint=str(private_assessment.criteria.get("hint", "Перечитайте условие и попробуйте ещё раз.")))
 
         if not self._slots.acquire(blocking=False):
+            logger.warning("AI grading skipped: all AI slots are busy")
             raise AssessmentUnavailable("AI grader is busy")
         try:
             correct = asyncio.run(self.module.evaluate_answer(
                 self.provider, question=block.content.prompt, answer=answer.text,
                 criteria=str(private_assessment.criteria["rubric"]),
             ))
-        except self.module.ProviderError:
+        except self.module.ProviderError as error:
+            logger.warning("AI grading failed: %s", failure_reason(error))
             raise AssessmentUnavailable("AI grader did not return a result") from None
         except ValueError:
             raise AssessmentInputError("The AI grader could not accept this answer") from None

@@ -50,6 +50,7 @@ const errorMessages: Record<string, string> = {
   lesson_completed: "Этот урок уже пройден.",
   lesson_locked: "Сначала пройди предыдущий урок.",
   lesson_not_started: "Сначала открой урок.",
+  lesson_generating: "Урок ещё готовится. Откроем его автоматически через несколько секунд.",
   diagnostic_required: "Сначала заверши обязательную проверку знаний.",
   diagnostic_choice_required: "Выбери, как продолжить проверку знаний.",
   diagnostic_completed: "Эта проверка уже завершена.",

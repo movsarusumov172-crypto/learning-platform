@@ -1,5 +1,8 @@
 from sqlite3 import Connection, Row
 
+from app.models.lesson import PublicBlock
+from app.services.lesson_engine import PrivateAssessment
+
 
 def owned_path(connection: Connection, guest_id: int, path_id: str) -> Row | None:
     return connection.execute(
@@ -40,4 +43,22 @@ def path_lessons(connection: Connection, path_id: str) -> list[Row]:
 def set_status(connection: Connection, lesson_id: str, status: str) -> None:
     connection.execute(
         "UPDATE lesson_progress SET status = ? WHERE lesson_id = ?", (status, lesson_id)
+    )
+
+
+def save_content(
+    connection: Connection,
+    lesson_id: str,
+    blocks: list[PublicBlock],
+    assessments: list[PrivateAssessment],
+) -> None:
+    connection.executemany(
+        "INSERT INTO lesson_blocks (lesson_id, block_id, position, public_json) "
+        "VALUES (?, ?, ?, ?)",
+        [(lesson_id, block.id, index, block.model_dump_json(exclude_none=True))
+         for index, block in enumerate(blocks)],
+    )
+    connection.executemany(
+        "INSERT INTO assessment_records (lesson_id, block_id, private_json) VALUES (?, ?, ?)",
+        [(lesson_id, record.block_id, record.model_dump_json()) for record in assessments],
     )

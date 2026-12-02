@@ -6,13 +6,15 @@ from uuid import uuid4
 
 from app.database.connection import connect
 from app.database.identity import Credentials, learning_owner, new_guest, require_account, require_learning_owner
-from app.database.learning_store import owned_lesson, owned_path, path_lessons, set_status
-from pydantic import Field, ValidationError
-
-from app.models import ContractModel
+from app.database.learning_store import (
+    owned_lesson, owned_path, path_lessons, save_content, set_status,
+)
 from app.models.learning import CreatePath, LearningPath, MapLesson, MapStage, Progress
-from app.models.lesson import PublicBlock, PublicLesson
+from app.models.lesson import PublicLesson
 from app.models.submission import BlockResult, Score, SubmissionResult, validate_submission
+from app.services.course_builder import (
+    LESSONS_PER_STEP, BackgroundRunner, CourseBuilder, revealed_count,
+)
 from app.services.directions import catalog_topic, starter_direction_for_topic
 from app.services.errors import ApiError
 from app.services.lesson_engine import LessonEngine, PrivateAssessment
@@ -20,55 +22,6 @@ from app.services.published_engine import PublishedEngineCourse
 from app.services.starter_courses import StarterStage, starter_program
 
 ANSWERABLE = {"multiple_choice", "text_input", "practice"}
-
-
-class CourseLesson(ContractModel):
-    title: str = Field(min_length=1)
-    objective: str = Field(min_length=1)
-
-
-class CourseStage(ContractModel):
-    title: str = Field(min_length=1)
-    lessons: list[CourseLesson] = Field(min_length=1)
-
-
-class CourseDraft(ContractModel):
-    title: str = Field(min_length=1)
-    stages: list[CourseStage] = Field(min_length=1)
-
-
-def checked_course(value: object) -> CourseDraft:
-    try:
-        course = CourseDraft.model_validate(value)
-        texts = [course.title]
-        for stage in course.stages:
-            texts.append(stage.title)
-            for lesson in stage.lessons:
-                texts.extend((lesson.title, lesson.objective))
-        if any(not text.strip() for text in texts):
-            raise ValueError("Course fields must not be blank")
-        return course
-    except (ValidationError, ValueError):
-        raise ApiError(
-            503, "generation_unavailable", "Course generation is temporarily unavailable.",
-        ) from None
-
-
-def save_content(
-    connection: Connection,
-    lesson_id: str,
-    blocks: list[PublicBlock],
-    assessments: list[PrivateAssessment],
-) -> None:
-    connection.executemany(
-        "INSERT INTO lesson_blocks (lesson_id, block_id, position, public_json) VALUES (?, ?, ?, ?)",
-        [(lesson_id, block.id, index, block.model_dump_json(exclude_none=True))
-         for index, block in enumerate(blocks)],
-    )
-    connection.executemany(
-        "INSERT INTO assessment_records (lesson_id, block_id, private_json) VALUES (?, ?, ?)",
-        [(lesson_id, record.block_id, record.model_dump_json()) for record in assessments],
-    )
 
 
 def save_starter_stage(
@@ -107,21 +60,29 @@ def progress_for(lessons: list[Row]) -> Progress:
     )
 
 
+def path_status(path: Row, progress: Progress) -> str:
+    if path["generation_status"] == "generating":
+        return "generating"
+    if path["generation_status"] == "failed":
+        return "failed"
+    return "completed" if progress.completed_lessons == progress.total_lessons else "active"
+
+
 def map_path(path: Row, lessons: list[Row]) -> LearningPath:
+    progress = progress_for(lessons)
+    shown = revealed_count(progress.completed_lessons, path["lesson_window"], len(lessons))
     stages: dict[str, MapStage] = {}
-    for lesson in lessons:
+    for lesson in lessons[:shown]:
         stage_id = lesson["stage_id"]
         if stage_id not in stages:
             stages[stage_id] = MapStage(id=stage_id, title=lesson["stage_title"], lessons=[])
         status = "in_progress" if lesson["status"] == "submitted" else lesson["status"]
         stages[stage_id].lessons.append(MapLesson(id=lesson["id"], title=lesson["title"], status=status))
 
-    progress = progress_for(lessons)
     return LearningPath(
         id=path["id"], title=path["title"], topic=path["topic"],
         current_level=path["current_level"], learning_goal=path["learning_goal"],
-        status="completed" if progress.completed_lessons == progress.total_lessons else "active",
-        stages=list(stages.values()),
+        status=path_status(path, progress), stages=list(stages.values()),
     )
 
 
@@ -158,9 +119,15 @@ def replay_or_check_open(connection: Connection, lesson: Row, fingerprint: str) 
 
 
 class LearningService:
-    def __init__(self, database_path: Path, engine: LessonEngine) -> None:
+    def __init__(
+        self,
+        database_path: Path,
+        engine: LessonEngine,
+        run_in_background: BackgroundRunner | None = None,
+    ) -> None:
         self.database_path = database_path
         self.engine = engine
+        self.builder = CourseBuilder(database_path, engine, run_in_background)
 
     def create_path(self, credentials: Credentials, request: CreatePath) -> tuple[LearningPath, str | None]:
         if request.custom_topic is not None:
@@ -199,18 +166,10 @@ class LearningService:
     def create_generated_path(
         self, credentials: Credentials, request: CreatePath, topic: str,
     ) -> tuple[LearningPath, str | None]:
-        if not isinstance(self.engine, PublishedEngineCourse):
-            raise RuntimeError("Generated courses require an AI engine")
-        course = checked_course(self.engine.generate_course_draft(
-            topic=topic, goal=request.learning_goal, level=request.current_level,
-        ))
-        first_stage = course.stages[0]
-        first_lesson = first_stage.lessons[0]
-        blocks, assessments = self.engine.generate_content(
-            topic=topic, goal=request.learning_goal, level=request.current_level,
-            course_title=course.title, stage_title=first_stage.title,
-            lesson_title=first_lesson.title, lesson_objective=first_lesson.objective,
-        )
+        """Save the path at once and let the builder generate the course in the background.
+
+        The outline and the first lesson take 20-40 s, longer than the web proxy waits.
+        """
         path_id = uuid4().hex
         new_token = None
         with connect(self.database_path, write=True) as connection:
@@ -219,32 +178,13 @@ class LearningService:
                 owner, new_token = new_guest(connection)
             connection.execute(
                 "INSERT INTO learning_paths "
-                "(id, guest_id, title, topic, current_level, learning_goal, diagnostic_level) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (path_id, owner, course.title, topic, request.current_level, request.learning_goal,
-                 request.diagnostic_level),
+                "(id, guest_id, title, topic, current_level, learning_goal, diagnostic_level, "
+                "generation_status, lesson_window) VALUES (?, ?, ?, ?, ?, ?, ?, 'generating', ?)",
+                (path_id, owner, topic, topic, request.current_level, request.learning_goal,
+                 request.diagnostic_level, LESSONS_PER_STEP),
             )
-            for stage_index, stage in enumerate(course.stages):
-                stage_id = uuid4().hex
-                connection.execute(
-                    "INSERT INTO stages (id, path_id, position, title) VALUES (?, ?, ?, ?)",
-                    (stage_id, path_id, stage_index, stage.title),
-                )
-                for lesson_index, lesson in enumerate(stage.lessons):
-                    lesson_id = uuid4().hex
-                    first = stage_index == 0 and lesson_index == 0
-                    connection.execute(
-                        "INSERT INTO lessons (id, stage_id, position, title, objective) "
-                        "VALUES (?, ?, ?, ?, ?)",
-                        (lesson_id, stage_id, lesson_index, lesson.title, lesson.objective),
-                    )
-                    connection.execute(
-                        "INSERT INTO lesson_progress (lesson_id, status) VALUES (?, ?)",
-                        (lesson_id, "available" if first else "locked"),
-                    )
-                    if first:
-                        save_content(connection, lesson_id, blocks, assessments)
-            response = map_path(require_path(connection, owner, path_id), path_lessons(connection, path_id))
+            response = map_path(require_path(connection, owner, path_id), [])
+        self.builder.start_course(path_id)
         return response, new_token
 
     def list_account_paths(self, token: str | None) -> list[LearningPath]:
@@ -295,24 +235,18 @@ class LearningService:
                 raise ApiError(409, "lesson_locked", "Complete the previous lesson first.")
             if lesson["status"] == "completed":
                 raise ApiError(409, "lesson_completed", "This lesson is already completed.")
-            context = connection.execute(
-                "SELECT lp.topic, lp.learning_goal, lp.current_level, lp.title AS course_title, "
-                "s.title AS stage_title, l.title AS lesson_title, l.objective "
-                "FROM lessons l JOIN stages s ON s.id = l.stage_id "
-                "JOIN learning_paths lp ON lp.id = s.path_id WHERE l.id = ?", (lesson_id,),
-            ).fetchone()
+            objective = connection.execute(
+                "SELECT objective FROM lessons WHERE id = ?", (lesson_id,),
+            ).fetchone()["objective"]
             has_blocks = connection.execute(
                 "SELECT 1 FROM lesson_blocks WHERE lesson_id = ? LIMIT 1", (lesson_id,),
             ).fetchone() is not None
-        content = None
         if not has_blocks:
-            if context["objective"] is None or not isinstance(self.engine, PublishedEngineCourse):
+            if objective is None or not isinstance(self.engine, PublishedEngineCourse):
                 raise ApiError(503, "generation_unavailable", "Course generation is temporarily unavailable.")
-            content = self.engine.generate_content(
-                topic=context["topic"], goal=context["learning_goal"], level=context["current_level"],
-                course_title=context["course_title"], stage_title=context["stage_title"],
-                lesson_title=context["lesson_title"], lesson_objective=context["objective"],
-            )
+            # Usually the builder has written the lesson ahead; otherwise it is queued now.
+            if not self.builder.wait_for_lesson(lesson_id):
+                raise ApiError(503, "lesson_generating", "The lesson is still being generated.")
         with connect(self.database_path, write=True) as connection:
             lesson = owned_lesson(connection, require_learning_owner(connection, credentials), lesson_id)
             if lesson is None or lesson["path_id"] != path_id:
@@ -321,10 +255,6 @@ class LearningService:
                 raise ApiError(409, "lesson_locked", "Complete the previous lesson first.")
             if lesson["status"] == "completed":
                 raise ApiError(409, "lesson_completed", "This lesson is already completed.")
-            if content is not None and connection.execute(
-                "SELECT 1 FROM lesson_blocks WHERE lesson_id = ? LIMIT 1", (lesson_id,),
-            ).fetchone() is None:
-                save_content(connection, lesson_id, *content)
             set_status(connection, lesson_id, "in_progress")
             return public_lesson(connection, lesson, "in_progress")
 
@@ -433,4 +363,7 @@ class LearningService:
                 "INSERT OR IGNORE INTO review_items(lesson_id,block_id,due_at) VALUES (?,?,unixepoch()+?)",
                 [(lesson_id, block.id, initial_interval() * 86400) for block in blocks],
             )
-            return result
+        if completed:
+            # Passing a step's exam reveals the next lessons; generate them before they are opened.
+            self.builder.prefetch_revealed_lessons(lesson["path_id"])
+        return result

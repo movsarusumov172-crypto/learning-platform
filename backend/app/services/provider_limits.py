@@ -20,6 +20,13 @@ class RateLimitedProvider:
         self._times = deque()
         self._lock = Lock()
 
+    def sharing_limit(self, provider) -> "RateLimitedProvider":
+        """Wrap another provider, e.g. one with a longer timeout, in this same request budget."""
+        twin = RateLimitedProvider(provider, self._error_type, self._limit)
+        twin._times = self._times
+        twin._lock = self._lock
+        return twin
+
     def __getattr__(self, name):
         return getattr(self._provider, name)
 
