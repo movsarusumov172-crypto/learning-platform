@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Request, Response
+from fastapi import APIRouter, Depends, Query, Request, Response
 from typing import Literal
 
 from app.api.security import credentials, protect_learning, set_guest_cookie
@@ -160,8 +160,19 @@ def create_path(payload: CreatePath, request: Request, response: Response) -> Le
 
 
 @router.get("/learning-paths")
-def list_paths(request: Request, lifecycle: Literal["active", "archived"] = "active") -> list[LearningPath]:
-    return service(request).list_paths(credentials(request), lifecycle)
+def list_paths(
+    request: Request, lifecycle: Literal["active", "archived"] = "active",
+    status: Literal["active", "completed"] | None = None,
+    search: str | None = Query(default=None, max_length=200),
+    sort: Literal["title_asc", "title_desc"] | None = None,
+) -> list[LearningPath]:
+    paths = service(request).list_paths(credentials(request), lifecycle)
+    query = search.strip().casefold() if search else ""
+    paths = [path for path in paths if (status is None or path.status == status)
+             and (not query or query in path.title.casefold() or query in path.topic.casefold())]
+    if sort:
+        paths.sort(key=lambda path: path.title.casefold(), reverse=sort == "title_desc")
+    return paths
 
 
 @router.post("/learning-paths/{path_id}/archive", status_code=204)
