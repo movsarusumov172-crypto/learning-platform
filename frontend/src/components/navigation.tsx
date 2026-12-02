@@ -3,7 +3,8 @@
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { Home, LogIn, Route } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Home, LogIn, Route, ChartNoAxesCombined } from "lucide-react";
 
 const items = [
   { href: "/", label: "Главная", icon: Home },
@@ -13,6 +14,17 @@ const items = [
 
 export function Navigation() {
   const pathname = usePathname();
+  const [authenticated, setAuthenticated] = useState(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("/api/v1/auth/me", { credentials: "include", cache: "no-store", signal: controller.signal })
+      .then((response) => setAuthenticated(response.ok))
+      .catch(() => { if (!controller.signal.aborted) setAuthenticated(false); });
+    return () => controller.abort();
+  }, [pathname]);
+  const navigationItems = authenticated
+    ? [...items.slice(0, 2), { href: "/account", label: "Мой прогресс", icon: ChartNoAxesCombined }]
+    : items;
 
   return (
     <header className="site-header">
@@ -22,7 +34,7 @@ export function Navigation() {
           Точка<span>роста</span>
         </Link>
         <nav className="site-nav" aria-label="Основная навигация">
-          {items.map(({ href, label, icon: Icon }) => (
+          {navigationItems.map(({ href, label, icon: Icon }) => (
             <Link
               key={href}
               href={href}
