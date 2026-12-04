@@ -238,7 +238,7 @@ export async function createLearningPath(
       custom_topic: draft.source ? null : draft.topic,
       current_level: draft.level,
       diagnostic_level: draft.diagnosticLevel === "start_from_zero" ? null : draft.diagnosticLevel || null,
-      learning_goal: draft.goal,
+      learning_goal: draft.goal.trim() || `Изучить ${draft.topic.trim()}`,
     },
   });
   if (!isLearningPath(response))

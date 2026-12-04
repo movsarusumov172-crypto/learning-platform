@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import { EyeOff, MessageCircle, Send, X } from "lucide-react";
 import { askMentor } from "@/lib/mentor-api";
 
@@ -31,10 +31,8 @@ function panelPosition(rect: DOMRect): Point {
 
 export function SiteAssistant() {
   const [open, setOpen] = useState(false);
-  const [moving, setMoving] = useState(false);
   const [hidden, setHidden] = useState(false);
   const [menu, setMenu] = useState<Point | null>(null);
-  const [position, setPosition] = useState<Point | null>(null);
   const [panel, setPanel] = useState<Point | null>(null);
   const [message, setMessage] = useState("");
   const [material, setMaterial] = useState<{ name: string; text: string } | null>(null);
@@ -45,8 +43,6 @@ export function SiteAssistant() {
   const menuRef = useRef<HTMLDivElement>(null);
   const chat = useRef<HTMLDivElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const drag = useRef<{ x: number; y: number; left: number; top: number; width: number; height: number; moved: boolean } | null>(null);
-  const suppressClick = useRef(false);
 
   function updatePanel() {
     if (trigger.current) setPanel(panelPosition(trigger.current.getBoundingClientRect()));
@@ -71,7 +67,6 @@ export function SiteAssistant() {
   }, []);
   useEffect(() => {
     function resize() {
-      setPosition(null);
       setMenu(null);
       const small = window.innerWidth <= 600;
       const width = small ? 68 : 104;
@@ -96,33 +91,7 @@ export function SiteAssistant() {
     menuRef.current?.querySelector<HTMLButtonElement>("button")?.focus();
     return () => { window.removeEventListener("pointerdown", dismiss); window.removeEventListener("keydown", escape); };
   }, [menu]);
-  function hideAssistant() { setOpen(false); setMenu(null); setHidden(true); setPosition(null); }
-  function startDrag(event: PointerEvent<HTMLButtonElement>) {
-    if (event.button !== 0) return;
-    setMenu(null);
-    setMoving(true);
-    const rect = event.currentTarget.getBoundingClientRect();
-    drag.current = { x: event.clientX, y: event.clientY, left: rect.left, top: rect.top, width: rect.width, height: rect.height, moved: false };
-    event.currentTarget.setPointerCapture(event.pointerId);
-  }
-  function moveDrag(event: PointerEvent<HTMLButtonElement>) {
-    if (!drag.current) return;
-    const d = drag.current;
-    const dx = event.clientX - d.x;
-    const dy = event.clientY - d.y;
-    if (Math.abs(dx) + Math.abs(dy) > 6) d.moved = true;
-    if (d.moved) {
-      const x = Math.max(0, Math.min(window.innerWidth - d.width, d.left + dx));
-      const y = Math.max(0, Math.min(usableBottom() - d.height - 8, d.top + dy));
-      setPosition({ x, y });
-      if (open) setPanel(panelPosition(new DOMRect(x, y, d.width, d.height)));
-    }
-  }
-  function endDrag() {
-    setMoving(false);
-    suppressClick.current = Boolean(drag.current?.moved);
-    drag.current = null;
-  }
+  function hideAssistant() { setOpen(false); setMenu(null); setHidden(true); }
   async function sendMessage() {
     const question = message.trim();
     if (!question || sending.current || material) return;
@@ -144,7 +113,6 @@ export function SiteAssistant() {
     }
   }
   function toggle() {
-    if (suppressClick.current) { suppressClick.current = false; return; }
     updatePanel();
     setOpen((value) => !value);
   }
@@ -171,10 +139,10 @@ export function SiteAssistant() {
         </form>
       </section>}
       {menu && !hidden && <div ref={menuRef} className="assistant-context-menu" role="menu" style={{ left: menu.x, top: menu.y }}><button type="button" role="menuitem" onClick={hideAssistant}><EyeOff size={16} /> Скрыть наставника</button></div>}
-      {hidden ? <button type="button" className="assistant-restore" aria-label="Вернуть наставника" title="Вернуть наставника" onClick={() => setHidden(false)}><MessageCircle size={19} /></button> : <button ref={trigger} type="button" onContextMenu={(event) => { event.preventDefault(); setMoving(false); drag.current = null; setMenu({ x: Math.max(8, Math.min(event.clientX, window.innerWidth - 200)), y: Math.max(8, Math.min(event.clientY, window.innerHeight - 60)) }); }} className={`assistant-trigger ${open || moving ? "is-awake" : "is-sleeping"}`} style={position ? { left: position.x, top: position.y, right: "auto", bottom: "auto" } : undefined} onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag} onClick={toggle} aria-label={open ? "Закрыть помощника" : "Открыть помощника"} aria-expanded={open}>
+      {hidden ? <button type="button" className="assistant-restore" aria-label="Вернуть наставника" title="Вернуть наставника" onClick={() => setHidden(false)}><MessageCircle size={19} /></button> : <button ref={trigger} type="button" onContextMenu={(event) => { event.preventDefault(); setMenu({ x: Math.max(8, Math.min(event.clientX, window.innerWidth - 200)), y: Math.max(8, Math.min(event.clientY, window.innerHeight - 60)) }); }} className={`assistant-trigger ${open ? "is-awake" : "is-sleeping"}`} onClick={toggle} aria-label={open ? "Закрыть помощника" : "Открыть помощника"} aria-expanded={open}>
         <span className="assistant-animal assistant-animal-sleep" aria-hidden="true" />
         <span className="assistant-animal assistant-animal-awake" aria-hidden="true" />
-        {!open && !moving && <span className="assistant-sleep" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>}
+        {!open && <span className="assistant-sleep" aria-hidden="true"><i>z</i><i>z</i><i>z</i></span>}
       </button>}
     </div>
   );
